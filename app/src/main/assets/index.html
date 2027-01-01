@@ -867,9 +867,10 @@ button, input, textarea, select {
   max-width: 740px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 0;
 }
+.tab-bar-inner .tab-btn span { font-size: 10px; letter-spacing: -0.02em; }
 
 .tab-btn {
   height: 52px;
@@ -1368,6 +1369,42 @@ button, input, textarea, select {
     </div>
   </section>
 
+  <!-- CHECKLIST VIEW -->
+  <section id="view-checklist" class="view" aria-label="체크리스트">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">체크리스트</h1>
+        <div class="top-sub" id="chk-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" type="button" id="btn-manage-chklists">+ 목록</button>
+      </div>
+    </div>
+
+    <div class="chip-row" id="chk-chips"></div>
+
+    <div class="card" style="padding:12px;">
+      <div style="display:flex;gap:8px;">
+        <input class="input" id="chk-quick-input" type="text" placeholder="체크할 항목을 바로 추가하세요" style="flex:1;">
+        <button class="btn primary" id="chk-quick-add" type="button" style="white-space:nowrap;">추가</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h2 class="section-title" id="chk-section-title">전체 항목</h2>
+          <span class="section-count" id="chk-section-count"></span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn small" id="chk-uncheck-all">모두 해제</button>
+          <button type="button" class="btn small danger" id="chk-clear-done">완료 정리</button>
+        </div>
+      </div>
+      <div id="chk-list-wrap"></div>
+    </div>
+  </section>
+
   <!-- DIARY VIEW -->
   <section id="view-diary" class="view" aria-label="일기">
     <div class="top-bar">
@@ -1460,6 +1497,10 @@ button, input, textarea, select {
     <button class="tab-btn" data-tab="todo" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
       <span>할일</span>
+    </button>
+    <button class="tab-btn" data-tab="checklist" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+      <span>체크</span>
     </button>
     <button class="tab-btn" data-tab="routine" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
@@ -1651,6 +1692,24 @@ button, input, textarea, select {
       <button class="btn danger" id="mn-delete-btn" type="button" style="display:none;">삭제</button>
       <button class="btn primary" id="mn-save-btn" type="button">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- CHECKLIST GROUP SHEET -->
+<div class="backdrop" id="sheet-chklist" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">체크리스트 목록 관리</h2>
+      <button class="icon-btn" data-close="sheet-chklist" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="chkl-new-input">새 목록 추가</label>
+      <div style="display:flex;gap:8px;">
+        <input class="input" id="chkl-new-input" type="text" placeholder="예: 장보기, 여행 준비, 강아지">
+        <button class="btn primary" id="chkl-add-btn" type="button" style="white-space:nowrap;">추가</button>
+      </div>
+    </div>
+    <div id="chkl-list-wrap" style="margin-top:8px;"></div>
   </div>
 </div>
 
@@ -3609,11 +3668,241 @@ button, input, textarea, select {
     } catch (_) {}
   }
 
+  // CHECKLIST (체크리스트)
+  const STARTER_CHKLISTS = [
+    { id: 'chkl-shop', name: '장보기', order: 0 },
+    { id: 'chkl-bag', name: '외출 준비', order: 1 },
+    { id: 'chkl-trip', name: '여행 준비', order: 2 }
+  ];
+  let chkActiveList = sessionStorage.getItem('hn:chkList') || '전체';
+
+  function getChkLists() {
+    const map = {};
+    STARTER_CHKLISTS.forEach(l => {
+      if (!localStorage.getItem('chkl_del:' + l.id)) map[l.id] = { ...l };
+    });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('chkl:')) continue;
+      const id = k.slice(5);
+      if (localStorage.getItem('chkl_del:' + id)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.name) map[id] = { ...obj, id };
+      } catch (e) {}
+    }
+    return Object.values(map).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  }
+  function getChkItems() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('chk:')) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.title) out.push(obj);
+      } catch (e) {}
+    }
+    return out.sort((a, b) => {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      return (a.createdAt || '').localeCompare(b.createdAt || '');
+    });
+  }
+  function addChkItem() {
+    const inp = document.getElementById('chk-quick-input');
+    const title = inp.value.trim();
+    if (!title) return inp.focus();
+    const id = uid('ck');
+    const lists = getChkLists();
+    const listName = chkActiveList === '전체' ? (lists[0] ? lists[0].name : '기본') : chkActiveList;
+    localStorage.setItem('chk:' + id, JSON.stringify({ id, title, list: listName, done: false, createdAt: new Date().toISOString() }));
+    inp.value = '';
+    renderChecklist();
+  }
+  function addChkList() {
+    const inp = document.getElementById('chkl-new-input');
+    const name = inp.value.trim();
+    if (!name || name === '전체') return inp.focus();
+    const lists = getChkLists();
+    if (lists.some(l => l.name === name)) { inp.value = ''; return; }
+    const id = uid('cl');
+    const maxOrder = lists.reduce((m, l) => Math.max(m, l.order ?? 0), -1);
+    localStorage.setItem('chkl:' + id, JSON.stringify({ id, name, order: maxOrder + 1 }));
+    localStorage.removeItem('chkl_del:' + id);
+    inp.value = '';
+    chkActiveList = name;
+    sessionStorage.setItem('hn:chkList', chkActiveList);
+    renderChkListManager();
+    renderChecklist();
+  }
+  function renderChkListManager() {
+    const wrap = document.getElementById('chkl-list-wrap');
+    if (!wrap) return;
+    const lists = getChkLists();
+    const allItems = getChkItems();
+    wrap.innerHTML = lists.map((l, idx) => {
+      const cnt = allItems.filter(x => x.list === l.name).length;
+      return `
+        <div class="list-row" style="justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <span class="row-title" style="font-weight:600;">${esc(l.name)}</span>
+            <span class="section-count">${cnt}개</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="btn small" data-cl-up="${esc(l.id)}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="btn small" data-cl-dn="${esc(l.id)}" ${idx === lists.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="btn small" data-cl-edit="${esc(l.id)}">수정</button>
+            <button type="button" class="btn small danger" data-cl-del="${esc(l.id)}">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div class="empty-line">등록된 목록이 없어요.</div>`;
+
+    const persistOrders = arr => arr.forEach((item, i) => {
+      item.order = i;
+      localStorage.setItem('chkl:' + item.id, JSON.stringify(item));
+    });
+    wrap.querySelectorAll('[data-cl-up]').forEach(b => b.addEventListener('click', () => {
+      const arr = getChkLists();
+      const idx = arr.findIndex(x => x.id === b.dataset.clUp);
+      if (idx > 0) { [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]]; persistOrders(arr); renderChkListManager(); renderChecklist(); }
+    }));
+    wrap.querySelectorAll('[data-cl-dn]').forEach(b => b.addEventListener('click', () => {
+      const arr = getChkLists();
+      const idx = arr.findIndex(x => x.id === b.dataset.clDn);
+      if (idx >= 0 && idx < arr.length - 1) { [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]]; persistOrders(arr); renderChkListManager(); renderChecklist(); }
+    }));
+    wrap.querySelectorAll('[data-cl-edit]').forEach(b => b.addEventListener('click', () => {
+      const arr = getChkLists();
+      const item = arr.find(x => x.id === b.dataset.clEdit);
+      if (!item) return;
+      const row = b.closest('.list-row');
+      row.innerHTML = `
+        <input class="input" id="cl-edit-inp" type="text" value="${esc(item.name)}" style="flex:1;height:36px;">
+        <button type="button" class="btn small primary" id="cl-edit-ok">저장</button>
+        <button type="button" class="btn small" id="cl-edit-no">취소</button>
+      `;
+      const inp = row.querySelector('#cl-edit-inp');
+      inp.focus();
+      row.querySelector('#cl-edit-no').addEventListener('click', renderChkListManager);
+      row.querySelector('#cl-edit-ok').addEventListener('click', () => {
+        const nextName = inp.value.trim();
+        if (!nextName || nextName === item.name || nextName === '전체') return renderChkListManager();
+        if (arr.some(x => x.id !== item.id && x.name === nextName)) return inp.focus();
+        const oldName = item.name;
+        item.name = nextName;
+        localStorage.setItem('chkl:' + item.id, JSON.stringify(item));
+        getChkItems().forEach(it => {
+          if (it.list === oldName) {
+            it.list = nextName;
+            localStorage.setItem('chk:' + it.id, JSON.stringify(it));
+          }
+        });
+        if (chkActiveList === oldName) { chkActiveList = nextName; sessionStorage.setItem('hn:chkList', chkActiveList); }
+        renderChkListManager();
+        renderChecklist();
+      });
+    }));
+    wrap.querySelectorAll('[data-cl-del]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.clDel;
+      const arr = getChkLists();
+      const target = arr.find(x => x.id === id);
+      localStorage.removeItem('chkl:' + id);
+      if (STARTER_CHKLISTS.some(x => x.id === id)) localStorage.setItem('chkl_del:' + id, '1');
+      if (target && chkActiveList === target.name) { chkActiveList = '전체'; sessionStorage.setItem('hn:chkList', chkActiveList); }
+      renderChkListManager();
+      renderChecklist();
+    }));
+  }
+  function renderChecklist() {
+    const subEl = document.getElementById('chk-sub');
+    const chipsEl = document.getElementById('chk-chips');
+    const wrap = document.getElementById('chk-list-wrap');
+    if (!subEl || !chipsEl || !wrap) return;
+
+    const lists = getChkLists();
+    const listNames = lists.map(l => l.name);
+    if (chkActiveList !== '전체' && !listNames.includes(chkActiveList)) {
+      chkActiveList = '전체';
+      sessionStorage.setItem('hn:chkList', chkActiveList);
+    }
+
+    const allItems = getChkItems();
+    const filtered = chkActiveList === '전체' ? allItems : allItems.filter(x => x.list === chkActiveList);
+    const doneCnt = filtered.filter(x => x.done).length;
+
+    subEl.textContent = `완료 ${doneCnt} / ${filtered.length}개`;
+    document.getElementById('chk-section-title').textContent = chkActiveList === '전체' ? '전체 항목' : chkActiveList;
+    document.getElementById('chk-section-count').textContent = filtered.length ? `${filtered.length}개` : '';
+
+    const chipItems = [
+      { key: '전체', label: `전체 ${allItems.length}` },
+      ...lists.map(l => ({ key: l.name, label: `${l.name} ${allItems.filter(x => x.list === l.name).length}` }))
+    ];
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${chkActiveList === c.key ? 'active' : ''}" data-cl="${esc(c.key)}">${esc(c.label)}</button>`).join('');
+    chipsEl.querySelectorAll('[data-cl]').forEach(b => b.addEventListener('click', () => {
+      chkActiveList = b.dataset.cl;
+      sessionStorage.setItem('hn:chkList', chkActiveList);
+      renderChecklist();
+    }));
+
+    if (!filtered.length) {
+      wrap.innerHTML = `<div class="empty-line">체크할 항목이 아직 없어요. 위에서 바로 추가해 보세요!</div>`;
+      return;
+    }
+    wrap.innerHTML = filtered.map(it => `
+      <div class="check-row">
+        <button type="button" class="check-btn" data-toggle-chk="${esc(it.id)}">
+          <span class="check-box ${it.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+          <span class="row-main">
+            <span class="row-title ${it.done ? 'done' : ''}">${esc(it.title)}</span>
+            ${chkActiveList === '전체' && it.list ? `<span class="row-meta"><span class="tag c-blue">${esc(it.list)}</span></span>` : ''}
+          </span>
+        </button>
+        <button type="button" class="row-edit-btn" data-del-chk="${esc(it.id)}" aria-label="삭제" style="color:var(--faint);">
+          <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+    `).join('');
+
+    wrap.querySelectorAll('[data-toggle-chk]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.toggleChk;
+      const raw = localStorage.getItem('chk:' + id);
+      if (!raw) return;
+      try {
+        const obj = JSON.parse(raw);
+        obj.done = !obj.done;
+        localStorage.setItem('chk:' + id, JSON.stringify(obj));
+        renderChecklist();
+      } catch (e) {}
+    }));
+    wrap.querySelectorAll('[data-del-chk]').forEach(b => b.addEventListener('click', () => {
+      localStorage.removeItem('chk:' + b.dataset.delChk);
+      renderChecklist();
+    }));
+  }
+  document.getElementById('chk-quick-add').addEventListener('click', addChkItem);
+  document.getElementById('chk-quick-input').addEventListener('keydown', e => { if (e.key === 'Enter') addChkItem(); });
+  document.getElementById('btn-manage-chklists').addEventListener('click', () => { renderChkListManager(); openSheet('sheet-chklist'); });
+  document.getElementById('chkl-add-btn').addEventListener('click', addChkList);
+  document.getElementById('chkl-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addChkList(); });
+  document.getElementById('chk-uncheck-all').addEventListener('click', () => {
+    const items = getChkItems().filter(x => chkActiveList === '전체' || x.list === chkActiveList);
+    items.forEach(it => { if (it.done) { it.done = false; localStorage.setItem('chk:' + it.id, JSON.stringify(it)); } });
+    renderChecklist();
+  });
+  document.getElementById('chk-clear-done').addEventListener('click', () => {
+    const items = getChkItems().filter(x => x.done && (chkActiveList === '전체' || x.list === chkActiveList));
+    items.forEach(it => localStorage.removeItem('chk:' + it.id));
+    renderChecklist();
+  });
+
   function renderAll() {
     renderCalendar();
     renderMoney();
     renderMemos();
     renderTodos();
+    renderChecklist();
     renderRoutines();
     renderHabits();
     renderDiary();
