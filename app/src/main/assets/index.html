@@ -4804,6 +4804,7 @@ button, input, textarea, select {
           <div class="chk-folder-card memo-tint-${esc(tint)}" data-open-cl="${esc(l.name)}" role="button" tabindex="0">
             <div class="chk-folder-top">
               <div class="chk-folder-name">${esc(l.name)}</div>
+              ${ordBtnPairHtml('data-chkl-move', l.id, idx, lists.length, true)}
               <svg class="glyph" style="color:var(--quiet);opacity:.55;width:16px;height:16px;flex-shrink:0;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
             </div>
             ${previewHtml}
@@ -4814,6 +4815,11 @@ button, input, textarea, select {
           </div>
         `;
       }).join('');
+      folderCardsEl.querySelectorAll('[data-chkl-move]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        swapItemOrder('chkl:', getChkLists(), lists, btn.dataset.ordId, Number(btn.dataset.chklMove));
+        renderChecklist();
+      }));
       folderCardsEl.querySelectorAll('[data-card-toggle]').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const id = btn.dataset.cardToggle;
