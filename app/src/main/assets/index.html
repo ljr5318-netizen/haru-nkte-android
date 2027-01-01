@@ -866,11 +866,108 @@ button, input, textarea, select {
 .tab-bar-inner {
   max-width: 740px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 0;
+  padding: 0 4px;
 }
-.tab-bar-inner .tab-btn span { font-size: 9.5px; letter-spacing: -0.03em; white-space: nowrap; }
+.tab-bar-inner::-webkit-scrollbar { display: none; }
+.tab-bar-inner .tab-btn {
+  flex: 1 0 auto;
+  min-width: 54px;
+  padding: 0 6px;
+}
+.tab-bar-inner .tab-btn span { font-size: 10px; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* Salary (월급) tab styles */
+.sal-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--fill); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 12px; }
+.sal-seg-btn { border: 0; background: transparent; color: var(--quiet); font-size: 13px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.sal-seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+.sal-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.sal-cal-cell {
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  min-height: 58px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--text);
+}
+.sal-cal-cell.empty { pointer-events: none; }
+.sal-cal-cell.today .sal-cal-num { color: var(--accent); font-weight: 800; }
+.sal-cal-num { font-size: 11px; font-weight: 600; line-height: 1.2; }
+.sal-pill {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.sal-pay-lbl { font-size: 9px; color: var(--quiet); font-weight: 600; line-height: 1.1; }
+
+.sal-wp-card {
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 12px;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / .1);
+}
+.sal-wp-card.light { color: #1e293b; }
+.sal-wp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.sal-wp-name { font-size: 16px; font-weight: 800; }
+.sal-wp-sub { font-size: 11px; opacity: .8; }
+.sal-wp-sum { font-size: 26px; font-weight: 800; text-align: center; margin: 12px 0 14px; letter-spacing: -0.02em; }
+.sal-wp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sal-wp-btn {
+  border: 0;
+  background: rgba(255,255,255,.22);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sal-wp-card.light .sal-wp-btn { background: rgba(0,0,0,.07); }
+
+.sal-slip-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid rgba(128,128,128,.12); gap: 8px; }
+.sal-slip-row:last-child { border-bottom: 0; }
+.sal-slip-lbl { font-size: 14px; font-weight: 600; }
+.sal-slip-note { font-size: 11px; color: var(--quiet); margin-top: 2px; }
+.sal-slip-val { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.sal-minus-box {
+  background: rgba(225, 29, 72, .1);
+  color: #e11d48;
+  border-radius: 12px;
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 10px;
+}
+.sal-net-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.sal-net-lbl { font-size: 12px; opacity: .78; font-weight: 600; }
+.sal-net-amt { font-size: 30px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -0.02em; }
+.sal-net-pill { display: inline-block; background: rgba(255,255,255,.15); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 #view-checklist .chk-toolbar {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1711,6 +1808,67 @@ button, input, textarea, select {
       <div id="diary-history-list"></div>
     </div>
   </section>
+  <!-- SALARY (월급) VIEW -->
+  <section id="view-salary" class="view" aria-label="월급">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">월급</h1>
+        <div class="top-sub" id="sal-top-sub"></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn small" type="button" id="sal-add-wp-btn">+ 근무지</button>
+        <button class="icon-btn primary" type="button" id="sal-add-shift-btn" aria-label="근무 등록">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sal-seg" role="tablist">
+      <button type="button" class="sal-seg-btn active" id="sal-tab-cal">근무 달력</button>
+      <button type="button" class="sal-seg-btn" id="sal-tab-slip">급여명세서</button>
+      <button type="button" class="sal-seg-btn" id="sal-tab-wp">근무지</button>
+    </div>
+
+    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+      <div class="diary-cal-head" style="margin-bottom:0;">
+        <button class="icon-btn" id="sal-prev-month" type="button" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div style="text-align:center;">
+          <div style="font-size:16px;font-weight:800;" id="sal-month-label"></div>
+          <div style="font-size:12px;color:var(--accent);font-weight:700;" id="sal-month-total">0원</div>
+        </div>
+        <button class="icon-btn" id="sal-next-month" type="button" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="sal-pane-cal">
+      <div class="card" style="padding:12px 8px;">
+        <div class="diary-cal-weekdays">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="sal-cal-grid" id="sal-cal-grid"></div>
+      </div>
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="sal-day-title">선택한 날 근무</h2>
+          <button type="button" class="btn small primary" id="sal-day-add-btn">+ 이날 근무</button>
+        </div>
+        <div id="sal-day-list"></div>
+      </div>
+    </div>
+
+    <div id="sal-pane-slip" style="display:none;">
+      <div class="chip-row" id="sal-wp-chips"></div>
+      <div id="sal-slip-content"></div>
+    </div>
+
+    <div id="sal-pane-wp" style="display:none;">
+      <div id="sal-wp-list"></div>
+    </div>
+  </section>
 </div>
 
 <!-- Bottom Tab Bar -->
@@ -1747,6 +1905,10 @@ button, input, textarea, select {
     <button class="tab-btn" data-tab="diary" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>
       <span>일기</span>
+    </button>
+    <button class="tab-btn" data-tab="salary" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg>
+      <span>월급</span>
     </button>
   </div>
 </nav>
@@ -1925,6 +2087,66 @@ button, input, textarea, select {
     <div class="sheet-actions">
       <button class="btn danger" id="mn-delete-btn" type="button" style="display:none;">삭제</button>
       <button class="btn primary" id="mn-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORKPLACE SHEET -->
+<div class="backdrop" id="sheet-wp" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-wp-title">근무지 추가</h2>
+      <button class="icon-btn" data-close="sheet-wp" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="wp-name">근무지 이름</label><input class="input" id="wp-name" type="text" placeholder="예: 돌낙집 시청직영점"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="wp-wage">시급 (원)</label><input class="input" id="wp-wage" type="number" inputmode="numeric" placeholder="12000"></div>
+      <div><label class="field-label" for="wp-hours">기본 근무(시간)</label><input class="input" id="wp-hours" type="number" step="0.5" inputmode="decimal" placeholder="4.5"></div>
+    </div>
+    <div class="row-2 field">
+      <div>
+        <label class="field-label" for="wp-tax">세금/공제 방식</label>
+        <select class="select" id="wp-tax">
+          <option value="4ins">4대보험 + 소득세</option>
+          <option value="3.3">3.3% (프리랜서)</option>
+          <option value="none">공제 없음</option>
+        </select>
+      </div>
+      <div><label class="field-label" for="wp-income-tax">소득세 (원, 직접)</label><input class="input" id="wp-income-tax" type="number" inputmode="numeric" placeholder="예: 4630"></div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+      <span style="font-size:14px;font-weight:600;">주휴수당 자동 계산 (주 15시간↑)</span>
+      <button class="switch on" id="wp-juhyu" type="button" role="switch" aria-checked="true"></button>
+    </div>
+    <div class="field"><span class="field-label">카드 색상</span><div class="color-row" id="wp-colors"></div></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="wp-del-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="wp-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHIFT SHEET -->
+<div class="backdrop" id="sheet-shift" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-shift-title">근무 등록</h2>
+      <button class="icon-btn" data-close="sheet-shift" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="sh-wp">근무지</label><select class="select" id="sh-wp"></select></div>
+    <div class="field"><label class="field-label" for="sh-date">날짜</label><input class="input" id="sh-date" type="date"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="sh-hours">시간</label><input class="input" id="sh-hours" type="number" min="0" inputmode="numeric" placeholder="4"></div>
+      <div><label class="field-label" for="sh-mins">분</label><input class="input" id="sh-mins" type="number" min="0" max="59" inputmode="numeric" placeholder="30"></div>
+    </div>
+    <div class="field"><label class="field-label" for="sh-memo">메모 / 추가 수당 설명</label><input class="input" id="sh-memo" type="text" placeholder="선택 입력"></div>
+    <div class="field" style="background:var(--fill);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:var(--quiet);font-weight:600;">예상 일당 (기본급)</span>
+      <span style="font-size:16px;font-weight:800;color:var(--accent);" id="sh-preview">0원</span>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="sh-del-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="sh-save-btn" type="button">저장</button>
     </div>
   </div>
 </div>
@@ -4215,6 +4437,403 @@ button, input, textarea, select {
     renderChecklist();
   });
 
+  // SALARY (월급 계산기 / 근무 관리)
+  const WP_PALETTE = [
+    { id: 'pink', bg: '#f9a8d4', light: true, pillBg: 'rgba(244,114,182,.22)', pillFg: '#be185d' },
+    { id: 'red', bg: '#ef4444', light: false, pillBg: 'rgba(239,68,68,.18)', pillFg: '#b91c1c' },
+    { id: 'dark', bg: '#1e293b', light: false, pillBg: 'rgba(30,41,59,.18)', pillFg: '#0f172a' },
+    { id: 'blue', bg: '#2563eb', light: false, pillBg: 'rgba(37,99,235,.16)', pillFg: '#1d4ed8' },
+    { id: 'green', bg: '#10b981', light: false, pillBg: 'rgba(16,185,129,.18)', pillFg: '#047857' },
+    { id: 'amber', bg: '#f59e0b', light: true, pillBg: 'rgba(245,158,11,.2)', pillFg: '#b45309' },
+    { id: 'purple', bg: '#8b5cf6', light: false, pillBg: 'rgba(139,92,246,.18)', pillFg: '#6d28d9' }
+  ];
+  const getWpStyle = color => WP_PALETTE.find(p => p.id === color) || WP_PALETTE[0];
+
+  let salYear = Number(today.slice(0, 4));
+  let salMonth = Number(today.slice(5, 7)) - 1;
+  let salSelectedDate = today;
+  let salView = sessionStorage.getItem('hn:salView') || 'cal';
+  let salWpFilter = sessionStorage.getItem('hn:salWpFilter') || '전체';
+  let editingWpId = null, wpColor = 'pink', wpJuhyu = true;
+  let editingShiftId = null;
+
+  function getWorkplaces() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('wp:')) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.name) out.push(obj);
+      } catch (e) {}
+    }
+    return out.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+  }
+  function getShifts() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('shift:')) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.date) out.push(obj);
+      } catch (e) {}
+    }
+    return out.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  }
+  function fmtHm(totalMins) {
+    const h = Math.floor(totalMins / 60);
+    const m = Math.round(totalMins % 60);
+    return m ? `${h}시간 ${m}분` : `${h}시간`;
+  }
+  function calcPayslip(wp, shiftsInMonth) {
+    const wage = Number(wp.wage || 0);
+    const totalMins = shiftsInMonth.reduce((s, x) => s + Number(x.hours || 0) * 60 + Number(x.mins || 0), 0);
+    const daysSet = new Set(shiftsInMonth.map(x => x.date));
+    const basePay = Math.round((totalMins / 60) * wage);
+
+    // Group shifts by Mon-based week for 주휴수당 (15h+ weekly)
+    const weekMap = {};
+    shiftsInMonth.forEach(s => {
+      const d = parseDateStr(s.date);
+      const dow = (d.getDay() + 6) % 7; // Mon=0..Sun=6
+      const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+      const wk = `${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}`;
+      weekMap[wk] = (weekMap[wk] || 0) + Number(s.hours || 0) * 60 + Number(s.mins || 0);
+    });
+    const weeks = Object.keys(weekMap).sort().map(wk => {
+      const mins = weekMap[wk];
+      const hrs = mins / 60;
+      const eligible = !!wp.juhyu && hrs >= 15;
+      const jPay = eligible ? Math.round(Math.min(hrs, 40) / 40 * 8 * wage) : 0;
+      return { wk, mins, pay: jPay };
+    });
+    const juhyuPay = weeks.reduce((s, w) => s + w.pay, 0);
+    const gross = basePay + juhyuPay;
+
+    let pension = 0, health = 0, ltc = 0, emp = 0, incTax = 0, locTax = 0;
+    if (wp.tax === '4ins') {
+      pension = Math.floor(gross * 0.0475 / 10) * 10;
+      health = Math.floor(gross * 0.03595 / 10) * 10;
+      ltc = Math.floor(health * 0.1314 / 10) * 10;
+      emp = Math.floor(gross * 0.009 / 10) * 10;
+      incTax = Number(wp.incomeTax || 0);
+      locTax = Math.floor(incTax * 0.1 / 10) * 10;
+    } else if (wp.tax === '3.3') {
+      incTax = Math.floor(gross * 0.03 / 10) * 10;
+      locTax = Math.floor(gross * 0.003 / 10) * 10;
+    }
+    const deductTotal = pension + health + ltc + emp + incTax + locTax;
+    const net = gross - deductTotal;
+    return { days: daysSet.size, totalMins, basePay, weeks, juhyuPay, gross, pension, health, ltc, emp, incTax, locTax, deductTotal, net };
+  }
+
+  function openWpModal(wp) {
+    editingWpId = wp ? wp.id : null;
+    wpColor = wp ? (wp.color || 'pink') : WP_PALETTE[getWorkplaces().length % WP_PALETTE.length].id;
+    wpJuhyu = wp ? wp.juhyu !== false : true;
+    document.getElementById('sheet-wp-title').textContent = wp ? '근무지 수정' : '근무지 추가';
+    document.getElementById('wp-name').value = wp ? wp.name : '';
+    document.getElementById('wp-wage').value = wp ? wp.wage : '12000';
+    document.getElementById('wp-hours').value = wp ? (wp.defaultHours ?? 4.5) : '4.5';
+    document.getElementById('wp-tax').value = wp ? (wp.tax || '4ins') : '4ins';
+    document.getElementById('wp-income-tax').value = wp ? (wp.incomeTax || 0) : '';
+    setSwitch(document.getElementById('wp-juhyu'), wpJuhyu);
+    document.getElementById('wp-del-btn').style.display = wp ? 'inline-flex' : 'none';
+    const cWrap = document.getElementById('wp-colors');
+    cWrap.innerHTML = WP_PALETTE.map(p => `
+      <button type="button" class="color-dot-btn ${p.id === wpColor ? 'selected' : ''}" data-wpc="${p.id}" style="background:${p.bg}" aria-label="${p.id}">
+        ${p.id === wpColor ? '<svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : ''}
+      </button>
+    `).join('');
+    cWrap.querySelectorAll('[data-wpc]').forEach(b => b.addEventListener('click', () => {
+      wpColor = b.dataset.wpc;
+      openWpModal({ ...(wp || {}), name: document.getElementById('wp-name').value, wage: document.getElementById('wp-wage').value, defaultHours: document.getElementById('wp-hours').value, tax: document.getElementById('wp-tax').value, incomeTax: document.getElementById('wp-income-tax').value, juhyu: wpJuhyu, color: wpColor });
+    }));
+    openSheet('sheet-wp');
+  }
+  document.getElementById('wp-juhyu').addEventListener('click', () => {
+    wpJuhyu = !wpJuhyu;
+    setSwitch(document.getElementById('wp-juhyu'), wpJuhyu);
+  });
+  document.getElementById('wp-save-btn').addEventListener('click', () => {
+    const name = document.getElementById('wp-name').value.trim();
+    const wage = Number(document.getElementById('wp-wage').value) || 0;
+    if (!name || !wage) return document.getElementById('wp-name').focus();
+    const id = editingWpId || uid('wp');
+    const existing = editingWpId ? getWorkplaces().find(x => x.id === editingWpId) : null;
+    localStorage.setItem('wp:' + id, JSON.stringify({
+      id, name, wage,
+      defaultHours: Number(document.getElementById('wp-hours').value) || 0,
+      tax: document.getElementById('wp-tax').value,
+      incomeTax: Number(document.getElementById('wp-income-tax').value) || 0,
+      juhyu: wpJuhyu,
+      color: wpColor,
+      createdAt: (existing && existing.createdAt) || new Date().toISOString()
+    }));
+    closeSheet('sheet-wp');
+    renderSalary();
+  });
+  document.getElementById('wp-del-btn').addEventListener('click', () => {
+    if (!editingWpId) return;
+    localStorage.removeItem('wp:' + editingWpId);
+    closeSheet('sheet-wp');
+    renderSalary();
+  });
+
+  function updateShiftPreview() {
+    const wps = getWorkplaces();
+    const wp = wps.find(x => x.id === document.getElementById('sh-wp').value);
+    const h = Number(document.getElementById('sh-hours').value) || 0;
+    const m = Number(document.getElementById('sh-mins').value) || 0;
+    const pay = wp ? Math.round(((h * 60 + m) / 60) * Number(wp.wage || 0)) : 0;
+    document.getElementById('sh-preview').textContent = `${fmtWon(pay)}`;
+  }
+  function openShiftModal(shift, presetWpId, presetDate) {
+    const wps = getWorkplaces();
+    if (!wps.length) { openWpModal(null); return; }
+    editingShiftId = shift ? shift.id : null;
+    document.getElementById('sheet-shift-title').textContent = shift ? '근무 수정' : '근무 등록';
+    const sel = document.getElementById('sh-wp');
+    sel.innerHTML = wps.map(w => `<option value="${esc(w.id)}">${esc(w.name)} (${fmtWon(w.wage)}/시)</option>`).join('');
+    sel.value = (shift && shift.wpId) || presetWpId || wps[0].id;
+    const wp = wps.find(x => x.id === sel.value) || wps[0];
+    document.getElementById('sh-date').value = (shift && shift.date) || presetDate || salSelectedDate || today;
+    const defH = wp ? Number(wp.defaultHours || 4) : 4;
+    document.getElementById('sh-hours').value = shift ? Number(shift.hours || 0) : Math.floor(defH);
+    document.getElementById('sh-mins').value = shift ? Number(shift.mins || 0) : Math.round((defH % 1) * 60);
+    document.getElementById('sh-memo').value = shift ? (shift.memo || '') : '';
+    document.getElementById('sh-del-btn').style.display = shift ? 'inline-flex' : 'none';
+    updateShiftPreview();
+    openSheet('sheet-shift');
+  }
+  ['sh-wp', 'sh-hours', 'sh-mins'].forEach(id => document.getElementById(id).addEventListener('input', updateShiftPreview));
+  document.getElementById('sh-save-btn').addEventListener('click', () => {
+    const wpId = document.getElementById('sh-wp').value;
+    const date = document.getElementById('sh-date').value || today;
+    const hours = Math.max(0, Number(document.getElementById('sh-hours').value) || 0);
+    const mins = Math.max(0, Math.min(59, Number(document.getElementById('sh-mins').value) || 0));
+    if (!wpId || (hours === 0 && mins === 0)) return document.getElementById('sh-hours').focus();
+    const id = editingShiftId || uid('sf');
+    localStorage.setItem('shift:' + id, JSON.stringify({ id, wpId, date, hours, mins, memo: document.getElementById('sh-memo').value.trim() }));
+    salSelectedDate = date;
+    salYear = Number(date.slice(0, 4));
+    salMonth = Number(date.slice(5, 7)) - 1;
+    closeSheet('sheet-shift');
+    renderSalary();
+  });
+  document.getElementById('sh-del-btn').addEventListener('click', () => {
+    if (!editingShiftId) return;
+    localStorage.removeItem('shift:' + editingShiftId);
+    closeSheet('sheet-shift');
+    renderSalary();
+  });
+
+  function renderSalary() {
+    const gridEl = document.getElementById('sal-cal-grid');
+    if (!gridEl) return;
+    const ym = `${salYear}-${pad(salMonth + 1)}`;
+    const wps = getWorkplaces();
+    const wpMap = {};
+    wps.forEach(w => { wpMap[w.id] = w; });
+    const monthShifts = getShifts().filter(s => (s.date || '').startsWith(ym + '-') && wpMap[s.wpId]);
+
+    let totalGross = 0, totalNet = 0;
+    wps.forEach(wp => {
+      const ws = monthShifts.filter(s => s.wpId === wp.id);
+      if (ws.length) {
+        const res = calcPayslip(wp, ws);
+        totalGross += res.gross;
+        totalNet += res.net;
+      }
+    });
+
+    document.getElementById('sal-month-label').textContent = `${salYear}.${pad(salMonth + 1)}`;
+    document.getElementById('sal-month-total').textContent = `실 수령 예상 ${fmtWon(totalNet)}`;
+    document.getElementById('sal-top-sub').textContent = `근무지 ${wps.length}곳 · 총 세전 ${fmtWon(totalGross)}`;
+
+    document.getElementById('sal-tab-cal').classList.toggle('active', salView === 'cal');
+    document.getElementById('sal-tab-slip').classList.toggle('active', salView === 'slip');
+    document.getElementById('sal-tab-wp').classList.toggle('active', salView === 'wp');
+    document.getElementById('sal-pane-cal').style.display = salView === 'cal' ? 'block' : 'none';
+    document.getElementById('sal-pane-slip').style.display = salView === 'slip' ? 'block' : 'none';
+    document.getElementById('sal-pane-wp').style.display = salView === 'wp' ? 'block' : 'none';
+
+    // Calendar pane
+    const firstDow = new Date(salYear, salMonth, 1).getDay();
+    const lastDay = new Date(salYear, salMonth + 1, 0).getDate();
+    let calHtml = '';
+    for (let i = 0; i < firstDow; i++) calHtml += `<div class="sal-cal-cell empty"></div>`;
+    for (let d = 1; d <= lastDay; d++) {
+      const iso = `${ym}-${pad(d)}`;
+      const dayShifts = monthShifts.filter(s => s.date === iso);
+      const dayPay = dayShifts.reduce((sum, s) => {
+        const wp = wpMap[s.wpId];
+        return sum + Math.round(((Number(s.hours || 0) * 60 + Number(s.mins || 0)) / 60) * Number(wp.wage || 0));
+      }, 0);
+      const pills = dayShifts.slice(0, 2).map(s => {
+        const wp = wpMap[s.wpId];
+        const st = getWpStyle(wp.color);
+        return `<span class="sal-pill" style="background:${st.pillBg};color:${st.pillFg};">${esc(wp.name.slice(0, 4))}</span>`;
+      }).join('');
+      const selStyle = iso === salSelectedDate ? 'background:var(--fill-strong);' : '';
+      calHtml += `<button type="button" class="sal-cal-cell ${iso === today ? 'today' : ''}" data-sal-day="${iso}" style="${selStyle}">
+        <span class="sal-cal-num">${d}</span>
+        ${pills}
+        ${dayPay ? `<span class="sal-pay-lbl">${dayPay.toLocaleString('ko-KR')}</span>` : ''}
+      </button>`;
+    }
+    gridEl.innerHTML = calHtml;
+    gridEl.querySelectorAll('[data-sal-day]').forEach(b => b.addEventListener('click', () => {
+      salSelectedDate = b.dataset.salDay;
+      renderSalary();
+    }));
+
+    document.getElementById('sal-day-title').textContent = `${formatDateKo(salSelectedDate)} 근무`;
+    const selShifts = getShifts().filter(s => s.date === salSelectedDate && wpMap[s.wpId]);
+    const dayListEl = document.getElementById('sal-day-list');
+    if (!selShifts.length) {
+      dayListEl.innerHTML = `<div class="empty-line">${wps.length ? '이 날 등록된 근무가 없어요.' : '먼저 오른쪽 위 + 근무지로 근무지를 추가해 주세요!'}</div>`;
+    } else {
+      dayListEl.innerHTML = selShifts.map(s => {
+        const wp = wpMap[s.wpId];
+        const st = getWpStyle(wp.color);
+        const mins = Number(s.hours || 0) * 60 + Number(s.mins || 0);
+        const pay = Math.round((mins / 60) * Number(wp.wage || 0));
+        return `<button type="button" class="list-row" data-edit-shift="${esc(s.id)}">
+          <span class="sal-pill" style="background:${st.pillBg};color:${st.pillFg};font-size:11px;padding:4px 8px;">${esc(wp.name)}</span>
+          <span class="row-main">
+            <span class="row-title">${fmtHm(mins)}</span>
+            ${s.memo ? `<span class="row-meta">${esc(s.memo)}</span>` : ''}
+          </span>
+          <span style="font-weight:800;font-size:14px;">${fmtWon(pay)}</span>
+        </button>`;
+      }).join('');
+      dayListEl.querySelectorAll('[data-edit-shift]').forEach(b => b.addEventListener('click', () => {
+        const s = getShifts().find(x => x.id === b.dataset.editShift);
+        if (s) openShiftModal(s);
+      }));
+    }
+
+    // Payslip pane
+    const chipEl = document.getElementById('sal-wp-chips');
+    const slipEl = document.getElementById('sal-slip-content');
+    if (salWpFilter !== '전체' && !wpMap[salWpFilter]) salWpFilter = '전체';
+    chipEl.innerHTML = [{ id: '전체', name: '전체 합계' }, ...wps].map(c =>
+      `<button type="button" class="chip ${salWpFilter === c.id ? 'active' : ''}" data-swp="${esc(c.id)}">${esc(c.name)}</button>`
+    ).join('');
+    chipEl.querySelectorAll('[data-swp]').forEach(b => b.addEventListener('click', () => {
+      salWpFilter = b.dataset.swp;
+      sessionStorage.setItem('hn:salWpFilter', salWpFilter);
+      renderSalary();
+    }));
+
+    const targetWps = salWpFilter === '전체' ? wps : wps.filter(w => w.id === salWpFilter);
+    if (!targetWps.length) {
+      slipEl.innerHTML = `<div class="card empty-line">아직 근무지가 없어요. + 근무지 버튼으로 추가해 보세요!</div>`;
+    } else {
+      const agg = { days: 0, totalMins: 0, basePay: 0, juhyuPay: 0, gross: 0, pension: 0, health: 0, ltc: 0, emp: 0, incTax: 0, locTax: 0, deductTotal: 0, net: 0, weeks: [] };
+      targetWps.forEach(wp => {
+        const r = calcPayslip(wp, monthShifts.filter(s => s.wpId === wp.id));
+        agg.days += r.days; agg.totalMins += r.totalMins; agg.basePay += r.basePay; agg.juhyuPay += r.juhyuPay;
+        agg.gross += r.gross; agg.pension += r.pension; agg.health += r.health; agg.ltc += r.ltc; agg.emp += r.emp;
+        agg.incTax += r.incTax; agg.locTax += r.locTax; agg.deductTotal += r.deductTotal; agg.net += r.net;
+        if (targetWps.length === 1) agg.weeks = r.weeks;
+      });
+      const weekRows = agg.weeks.map(w =>
+        `<div class="sal-slip-row" style="padding:5px 0 5px 10px;border-bottom:0;">
+          <span style="font-size:12px;color:var(--quiet);">${w.wk.slice(5)} 주 · ${fmtHm(w.mins)}</span>
+          <span style="font-size:12px;font-weight:700;color:${w.pay ? 'var(--text)' : 'var(--quiet)'};">${fmtWon(w.pay)}</span>
+        </div>`
+      ).join('');
+      slipEl.innerHTML = `
+        <div class="sal-net-card">
+          <div class="sal-net-lbl">실 수령액</div>
+          <div class="sal-net-amt">${fmtWon(agg.net)}</div>
+          <span class="sal-net-pill">${agg.days}일 · ${fmtHm(agg.totalMins)}</span>
+        </div>
+        <div class="card">
+          <div class="sal-slip-row">
+            <div><div class="sal-slip-lbl">기본급</div><div class="sal-slip-note">${fmtHm(agg.totalMins)}</div></div>
+            <div class="sal-slip-val">${fmtWon(agg.basePay)}</div>
+          </div>
+          <div class="sal-slip-row" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="sal-slip-lbl">주휴수당</div>
+              <div class="sal-slip-val">${fmtWon(agg.juhyuPay)}</div>
+            </div>
+            ${weekRows}
+          </div>
+          <div class="sal-slip-row" style="background:rgba(37,99,235,.08);margin:6px -6px 0;padding:10px 12px;border-radius:10px;border-bottom:0;">
+            <div class="sal-slip-lbl" style="color:var(--accent);">세전 합계</div>
+            <div class="sal-slip-val" style="color:var(--accent);">${fmtWon(agg.gross)}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <h2 class="section-title">공제내역</h2>
+            <span style="font-size:15px;font-weight:800;">${fmtWon(agg.deductTotal)}</span>
+          </div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">국민연금</div><div class="sal-slip-note">4.75%</div></div><div class="sal-slip-val">${fmtWon(agg.pension)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">건강보험</div><div class="sal-slip-note">3.595%</div></div><div class="sal-slip-val">${fmtWon(agg.health)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">장기요양보험</div><div class="sal-slip-note">건강보험의 13.14%</div></div><div class="sal-slip-val">${fmtWon(agg.ltc)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">고용보험</div><div class="sal-slip-note">0.9%</div></div><div class="sal-slip-val">${fmtWon(agg.emp)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">소득세</div><div class="sal-slip-note">근무지 설정 기준</div></div><div class="sal-slip-val">${fmtWon(agg.incTax)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">지방소득세</div><div class="sal-slip-note">소득세의 10%</div></div><div class="sal-slip-val">${fmtWon(agg.locTax)}</div></div>
+          <div class="sal-minus-box">
+            <span>빠지는 돈</span>
+            <span>-${fmtWon(agg.deductTotal)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Workplaces pane
+    const wpListEl = document.getElementById('sal-wp-list');
+    if (!wps.length) {
+      wpListEl.innerHTML = `<div class="card empty-line">아직 등록된 근무지가 없어요.<br>오른쪽 위 <strong>+ 근무지</strong>로 추가해 보세요!</div>`;
+    } else {
+      wpListEl.innerHTML = wps.map(wp => {
+        const st = getWpStyle(wp.color);
+        const r = calcPayslip(wp, monthShifts.filter(s => s.wpId === wp.id));
+        const taxLbl = wp.tax === '4ins' ? '4대보험' : (wp.tax === '3.3' ? '3.3%' : '공제 없음');
+        return `<div class="sal-wp-card ${st.light ? 'light' : ''}" style="background:${st.bg};">
+          <div class="sal-wp-head">
+            <div>
+              <div class="sal-wp-name">${esc(wp.name)}</div>
+              <div class="sal-wp-sub">시급 ${fmtWon(wp.wage)} · ${taxLbl}${wp.juhyu !== false ? ' · 주휴수당' : ''}</div>
+            </div>
+            <button type="button" class="sal-wp-btn" style="padding:5px 10px;font-size:12px;" data-edit-wp="${esc(wp.id)}">수정</button>
+          </div>
+          <div class="sal-wp-sum">₩ ${r.net.toLocaleString('ko-KR')}</div>
+          <div class="sal-wp-actions">
+            <button type="button" class="sal-wp-btn" data-wp-slip="${esc(wp.id)}">급여명세서</button>
+            <button type="button" class="sal-wp-btn" data-wp-shift="${esc(wp.id)}">근무 등록</button>
+          </div>
+        </div>`;
+      }).join('');
+      wpListEl.querySelectorAll('[data-edit-wp]').forEach(b => b.addEventListener('click', () => {
+        const wp = wps.find(x => x.id === b.dataset.editWp);
+        if (wp) openWpModal(wp);
+      }));
+      wpListEl.querySelectorAll('[data-wp-shift]').forEach(b => b.addEventListener('click', () => openShiftModal(null, b.dataset.wpShift, salSelectedDate)));
+      wpListEl.querySelectorAll('[data-wp-slip]').forEach(b => b.addEventListener('click', () => {
+        salWpFilter = b.dataset.wpSlip; salView = 'slip';
+        sessionStorage.setItem('hn:salWpFilter', salWpFilter);
+        sessionStorage.setItem('hn:salView', 'slip');
+        renderSalary();
+      }));
+    }
+  }
+  document.getElementById('sal-tab-cal').addEventListener('click', () => { salView = 'cal'; sessionStorage.setItem('hn:salView', 'cal'); renderSalary(); });
+  document.getElementById('sal-tab-slip').addEventListener('click', () => { salView = 'slip'; sessionStorage.setItem('hn:salView', 'slip'); renderSalary(); });
+  document.getElementById('sal-tab-wp').addEventListener('click', () => { salView = 'wp'; sessionStorage.setItem('hn:salView', 'wp'); renderSalary(); });
+  document.getElementById('sal-prev-month').addEventListener('click', () => { salMonth--; if (salMonth < 0) { salMonth = 11; salYear--; } renderSalary(); });
+  document.getElementById('sal-next-month').addEventListener('click', () => { salMonth++; if (salMonth > 11) { salMonth = 0; salYear++; } renderSalary(); });
+  document.getElementById('sal-add-wp-btn').addEventListener('click', () => openWpModal(null));
+  document.getElementById('sal-add-shift-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
+  document.getElementById('sal-day-add-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
+
   function renderAll() {
     renderCalendar();
     renderMoney();
@@ -4224,6 +4843,7 @@ button, input, textarea, select {
     renderRoutines();
     renderHabits();
     renderDiary();
+    renderSalary();
     syncAndroidWidget();
   }
 
