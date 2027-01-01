@@ -1041,6 +1041,22 @@ button, input, textarea, select {
   background: var(--fill); color: var(--quiet); flex-shrink: 0;
 }
 .sd-settle-pill.done { background: rgba(22,163,74,.14); color: var(--green); }
+.sd-sub-row {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: var(--card); border: 0; border-top: 8px solid var(--fill);
+  padding: 18px 20px; cursor: pointer; color: var(--text); text-align: left;
+}
+.sd-toggle {
+  position: relative; width: 48px; height: 28px; border-radius: 999px;
+  background: var(--fill-strong); transition: background .18s ease; flex-shrink: 0;
+}
+.sd-toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .18s ease;
+}
+.sd-toggle.on { background: var(--accent); }
+.sd-toggle.on::after { transform: translateX(20px); }
 .sal-settled-badge {
   display: inline-block; font-size: 10px; font-weight: 800;
   padding: 2px 6px; border-radius: 999px; margin-left: 4px;
@@ -2248,6 +2264,10 @@ button, input, textarea, select {
         <span class="sd-row-lbl">근무 날짜</span>
         <span class="sd-row-val" id="sd-date"></span>
       </div>
+      <div class="sd-row" id="sd-time-row" style="display:none;">
+        <span class="sd-row-lbl">근무 시간</span>
+        <span class="sd-row-val" id="sd-time"></span>
+      </div>
       <div class="sd-row">
         <span class="sd-row-lbl">총 급여</span>
         <button type="button" class="sd-row-val accent" id="sd-total-toggle">
@@ -2268,6 +2288,13 @@ button, input, textarea, select {
         <div style="font-size:13px;color:var(--quiet);margin-top:3px;" id="sd-settle-sub">돈을 받았다면 체크해보세요</div>
       </div>
       <span class="sd-settle-pill" id="sd-settle-pill">미정산</span>
+    </button>
+    <button type="button" class="sd-sub-row" id="sd-sub-btn" style="display:none;">
+      <div>
+        <div class="sd-row-lbl" style="font-size:15px;">대타근무</div>
+        <div style="font-size:13px;color:var(--quiet);margin-top:3px;">주휴수당에 포함되지 않아요</div>
+      </div>
+      <span class="sd-toggle" id="sd-sub-toggle"></span>
     </button>
   </div>
 </div>
@@ -4692,7 +4719,7 @@ button, input, textarea, select {
         const startIso = `${sy}-${pad(sm)}-${pad(start)}`;
         const endIso = `${sy}-${pad(sm)}-${pad(end)}`;
         const mins = shiftsInMonth
-          .filter(s => (s.payType || wp.payType || 'hourly') === 'hourly' && s.date >= startIso && s.date <= endIso)
+          .filter(s => (s.payType || wp.payType || 'hourly') === 'hourly' && !s.isSub && s.date >= startIso && s.date <= endIso)
           .reduce((acc, s) => acc + Number(s.hours || 0) * 60 + Number(s.mins || 0), 0);
         const hrs = mins / 60;
         const eligible = !!wp.juhyu && hrs >= 15;
@@ -4898,12 +4925,13 @@ button, input, textarea, select {
     if (editingShiftId) {
       const date = document.getElementById('sh-date').value || today;
       let prevSettled = false;
-      try { const prev = JSON.parse(localStorage.getItem('shift:' + editingShiftId) || '{}'); prevSettled = !!prev.settled; } catch (_) {}
+      let prevIsSub = false;
+      try { const prev = JSON.parse(localStorage.getItem('shift:' + editingShiftId) || '{}'); prevSettled = !!prev.settled; prevIsSub = !!prev.isSub; } catch (_) {}
       localStorage.setItem('shift:' + editingShiftId, JSON.stringify({
         id: editingShiftId, wpId, payType,
         dailyPay: payType === 'daily' ? amt : 0,
         hourlyWage: payType === 'hourly' ? amt : 0,
-        date, hours, mins, extra, memo, settled: prevSettled
+        date, hours, mins, extra, memo, settled: prevSettled, isSub: prevIsSub
       }));
       salSelectedDate = date;
       salYear = Number(date.slice(0, 4));
@@ -4965,6 +4993,16 @@ button, input, textarea, select {
     const bdEl = document.getElementById('sd-breakdown');
     bdEl.style.display = sdBdOpen ? 'block' : 'none';
     const isDaily = (s.payType || wp.payType) === 'daily';
+    const mins = Number(s.hours || 0) * 60 + Number(s.mins || 0);
+    const timeRow = document.getElementById('sd-time-row');
+    if (timeRow) {
+      if (!isDaily && mins > 0) {
+        timeRow.style.display = 'flex';
+        document.getElementById('sd-time').textContent = (s.startTime && s.endTime) ? `${s.startTime}~${s.endTime}` : fmtHm(mins);
+      } else {
+        timeRow.style.display = 'none';
+      }
+    }
     bdEl.innerHTML = `<div class="sd-bd-line"><span>${isDaily ? '일급' : '시급'}</span><span>${fmtWon(base)}</span></div>`
       + (extra ? `<div class="sd-bd-line"><span>추가 수당</span><span>+${fmtWon(extra)}</span></div>` : '');
     const memoEl = document.getElementById('sd-memo-input');
@@ -4975,6 +5013,11 @@ button, input, textarea, select {
     const pill = document.getElementById('sd-settle-pill');
     pill.textContent = done ? '정산 완료 ✓' : '미정산';
     pill.classList.toggle('done', done);
+    const subBtn = document.getElementById('sd-sub-btn');
+    if (subBtn) {
+      subBtn.style.display = !isDaily ? 'flex' : 'none';
+      document.getElementById('sd-sub-toggle').classList.toggle('on', !!s.isSub);
+    }
   }
   function openShiftDetail(shift) {
     if (!shift) return;
@@ -5019,6 +5062,15 @@ button, input, textarea, select {
     const s = getShifts().find(x => x.id === detailShiftId);
     if (!s) return;
     s.settled = !s.settled;
+    localStorage.setItem('shift:' + s.id, JSON.stringify(s));
+    renderShiftDetail();
+    renderSalary();
+  });
+  document.getElementById('sd-sub-btn').addEventListener('click', () => {
+    if (!detailShiftId) return;
+    const s = getShifts().find(x => x.id === detailShiftId);
+    if (!s) return;
+    s.isSub = !s.isSub;
     localStorage.setItem('shift:' + s.id, JSON.stringify(s));
     renderShiftDetail();
     renderSalary();
