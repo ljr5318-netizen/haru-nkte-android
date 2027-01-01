@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하루노트</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --fill-strong: #E8EAEE;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+
+  --red: #E5484D;
+  --blue: #2F7CF6;
+  --green: #16A34A;
+  --amber: #D97706;
+  --pink: #DB2777;
+  --purple: #7C3AED;
+
+  --tint-blue: #EFF6FF;
+  --tint-green: #F0FDF4;
+  --tint-amber: #FFFBEB;
+  --tint-pink: #FDF2F8;
+  --tint-purple: #F5F3FF;
+  --tint-red: #FEF2F2;
+
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --sheet-shadow: 0 10px 34px rgb(0 0 0 / .16);
+  --tab-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --fill-strong: rgb(255 255 255 / .12);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+
+    --red: #F87171;
+    --blue: #60A5FA;
+    --green: #4ADE80;
+    --amber: #FBBF24;
+    --pink: #F472B6;
+    --purple: #A78BFA;
+
+    --tint-blue: rgb(96 165 250 / .14);
+    --tint-green: rgb(74 222 128 / .14);
+    --tint-amber: rgb(251 191 36 / .14);
+    --tint-pink: rgb(244 114 182 / .14);
+    --tint-purple: rgb(167 139 250 / .14);
+    --tint-red: rgb(248 113 113 / .14);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 16px 16px calc(var(--tab-h) + 28px + env(safe-area-inset-bottom));
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  min-height: 44px;
+}
+
+.top-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.top-sub {
+  font-size: 13px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.icon-btn:active, .btn:active, .chip:active, .day-cell:active, .list-row:active, .memo-card:active, .tab-btn:active, .week-pill:active, .color-dot-btn:active {
+  transform: scale(.96);
+}
+
+.icon-btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.btn {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.btn.danger {
+  background: var(--tint-red);
+  color: var(--red);
+}
+
+.btn.small {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+/* Backdrop card for Routine summary */
+.summary-card {
+  background: radial-gradient(120% 140% at 15% 10%, #1F6F66 0%, #12363A 55%, #0F171A 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.summary-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-num {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.summary-unit {
+  font-size: 20px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .72);
+  margin-left: 2px;
+}
+
+.summary-meta {
+  font-size: 13px;
+  color: rgb(255 255 255 / .8);
+  margin-top: 6px;
+}
+
+.summary-track {
+  margin-top: 14px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .22);
+  overflow: hidden;
+}
+
+.summary-fill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 999px;
+  transition: width 200ms ease-out;
+}
+
+/* Calendar */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-month-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.weekday {
+  font-size: 12px;
+  color: var(--quiet);
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+.weekday.sun { color: var(--red); }
+.weekday.sat { color: var(--blue); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.day-cell {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 6px 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.day-cell.outside {
+  opacity: .35;
+}
+
+.day-cell.selected {
+  background: var(--fill-strong);
+}
+
+.day-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.day-cell.sun .day-num { color: var(--red); }
+.day-cell.sat .day-num { color: var(--blue); }
+
+.day-cell.today .day-num {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.day-cell.selected:not(.today) .day-num {
+  background: var(--text);
+  color: var(--card);
+}
+
+.day-bars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 3px;
+  min-height: 14px;
+}
+
+.day-pill {
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 1px 3px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-weight: 600;
+}
+
+.day-more {
+  font-size: 10px;
+  color: var(--quiet);
+  text-align: center;
+  line-height: 1;
+}
+
+/* Color helpers */
+.c-blue { background: var(--tint-blue); color: var(--blue); }
+.c-green { background: var(--tint-green); color: var(--green); }
+.c-amber { background: var(--tint-amber); color: var(--amber); }
+.c-pink { background: var(--tint-pink); color: var(--pink); }
+.c-purple { background: var(--tint-purple); color: var(--purple); }
+.c-none { background: var(--fill); color: var(--text); }
+
+.dot-blue { background: var(--blue); }
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--amber); }
+.dot-pink { background: var(--pink); }
+.dot-purple { background: var(--purple); }
+.dot-none { background: var(--quiet); }
+
+.memo-tint-blue { background: var(--tint-blue); }
+.memo-tint-green { background: var(--tint-green); }
+.memo-tint-amber { background: var(--tint-amber); }
+.memo-tint-pink { background: var(--tint-pink); }
+.memo-tint-purple { background: var(--tint-purple); }
+.memo-tint-none { background: var(--card); }
+
+/* Section headers */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.section-count {
+  font-size: 13px;
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+/* Rows */
+.list-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 10px 4px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.list-row:active { background: var(--fill); }
+
+.event-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-title.done {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.row-meta {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.empty-line {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+/* Memo */
+.search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.search-wrap .glyph {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 0 16px 0 42px;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  min-width: 0;
+  scrollbar-width: none;
+}
+
+.chip-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.memo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 640px) {
+  .memo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.memo-card {
+  border: 0;
+  border-radius: var(--radius-card);
+  padding: 15px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 128px;
+  transition: transform 120ms ease-out;
+}
+
+.memo-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.memo-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.memo-card-body {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.memo-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+
+.pin-icon {
+  color: var(--amber);
+  width: 16px;
+  height: 16px;
+}
+
+/* Routine */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.week-pill {
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  min-height: 60px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.week-pill-dow {
+  font-size: 11px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+
+.week-pill-num {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.week-pill.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.week-pill.active .week-pill-dow {
+  color: rgb(255 255 255 / .75);
+}
+
+@media (prefers-color-scheme: dark) {
+  .week-pill.active .week-pill-dow {
+    color: rgb(17 18 20 / .65);
+  }
+}
+
+.week-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.routine-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.routine-check-btn {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  min-height: 48px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.routine-check-btn:active { background: var(--fill); }
+
+.check-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--on-key);
+  transition: background 140ms ease-out, border-color 140ms ease-out, transform 140ms ease-out;
+}
+
+.check-box.checked {
+  background: var(--key);
+  border-color: var(--key);
+}
+
+.check-box svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+
+.check-box.checked svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mini-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-strong);
+}
+
+.mini-dot.done {
+  background: var(--green);
+}
+
+.mini-dot.off {
+  opacity: .25;
+}
+
+.routine-edit-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.routine-edit-btn:active { background: var(--fill); }
+
+/* Bottom Tab Bar */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -1px 0 rgb(0 0 0 / .06);
+  z-index: 20;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tab-bar { box-shadow: 0 -1px 0 rgb(255 255 255 / .08); }
+}
+
+.tab-bar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.tab-btn {
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--quiet);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, color 120ms ease-out, background 120ms ease-out;
+}
+
+.tab-btn.active {
+  color: var(--text);
+  background: var(--fill);
+}
+
+/* Modal Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+
+.backdrop.open { display: flex; }
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--sheet-shadow);
+}
+
+@media (min-width: 640px) {
+  .backdrop { align-items: center; padding: 16px; }
+  .sheet { border-radius: 24px; }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+
+.input, .textarea, .select {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  padding: 12px 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+.input:focus, .textarea:focus, .select:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+
+.textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  cursor: pointer;
+  padding: 0;
+  transition: background 150ms ease-out;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .2);
+  transition: transform 150ms ease-out;
+}
+
+.switch.on { background: var(--key); }
+.switch.on::after { transform: translateX(20px); }
+
+@media (prefers-color-scheme: dark) {
+  .switch.on::after { background: #111214; }
+}
+
+.color-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.color-dot-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.color-dot-btn.selected {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--key);
+}
+
+.day-pick-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day-pick-btn {
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-pick-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.sheet-actions .btn.primary { flex: 1; }
+
+.confirm-bar {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-part);
+  background: var(--tint-red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Quick routine summary badge inside Calendar */
+.cal-routine-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mini-progress {
+  width: 72px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="glyph-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+</svg>
+<div class="app">
+  <!-- CALENDAR VIEW -->
+  <section id="view-calendar" class="view active" aria-label="캘린더">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">캘린더</h1>
+        <div class="top-sub" id="cal-today-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" id="btn-go-today" type="button">오늘</button>
+        <button class="icon-btn primary" id="btn-add-event" type="button" aria-label="일정 추가">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cal-header">
+        <button class="icon-btn" id="btn-prev-month" type="button" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="cal-month-label" id="cal-month-label"></div>
+        <button class="icon-btn" id="btn-next-month" type="button" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="weekdays">
+        <div class="weekday sun">일</div>
+        <div class="weekday">월</div>
+        <div class="weekday">화</div>
+        <div class="weekday">수</div>
+        <div class="weekday">목</div>
+        <div class="weekday">금</div>
+        <div class="weekday sat">토</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="selected-date-title">선택한 날 일정</h2>
+        <span class="section-count" id="selected-date-count"></span>
+      </div>
+      <div id="selected-events-list"></div>
+    </div>
+
+    <div class="card" id="cal-routine-shortcut" style="cursor:pointer;">
+      <div class="cal-routine-bar">
+        <div>
+          <div class="section-title" id="cal-rt-label">이 날의 루틴</div>
+          <div class="top-sub" id="cal-rt-sub"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="mini-progress"><div class="mini-progress-fill" id="cal-rt-fill"></div></div>
+          <svg class="glyph" style="color:var(--quiet);" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMO VIEW -->
+  <section id="view-memo" class="view" aria-label="메모">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">메모</h1>
+        <div class="top-sub" id="memo-sub"></div>
+      </div>
+      <button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input class="search-input" id="memo-search" type="search" placeholder="메모 검색">
+    </div>
+
+    <div class="chip-row" id="memo-chips"></div>
+
+    <div id="memo-pinned-section" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">고정 메모</h2>
+        <span class="section-count" id="memo-pinned-count"></span>
+      </div>
+      <div class="memo-grid" id="memo-pinned-grid"></div>
+    </div>
+
+    <div id="memo-other-section">
+      <div class="section-head">
+        <h2 class="section-title" id="memo-other-title">전체 메모</h2>
+        <span class="section-count" id="memo-other-count"></span>
+      </div>
+      <div class="memo-grid" id="memo-other-grid"></div>
+    </div>
+  </section>
+
+  <!-- ROUTINE VIEW -->
+  <section id="view-routine" class="view" aria-label="루틴">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">루틴</h1>
+        <div class="top-sub" id="rt-top-sub"></div>
+      </div>
+      <button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div style="font-size:13px;color:rgb(255 255 255 / .78);font-weight:600;" id="rt-summary-date">오늘 달성률</div>
+          <div class="summary-num"><span id="rt-summary-pct">0</span><span class="summary-unit">%</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:14px;font-weight:600;" id="rt-summary-ratio">0 / 0 완료</div>
+          <div class="summary-meta" id="rt-summary-hint">하나씩 가볍게 시작해요</div>
+        </div>
+      </div>
+      <div class="summary-track">
+        <div class="summary-fill" id="rt-summary-fill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="week-strip" id="rt-week-strip"></div>
+
+    <div id="rt-groups"></div>
+  </section>
+</div>
+
+<!-- Bottom Tab Bar -->
+<nav class="tab-bar" aria-label="탭 메뉴">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" data-tab="calendar" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+      <span>캘린더</span>
+    </button>
+    <button class="tab-btn" data-tab="memo" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>
+      <span>메모</span>
+    </button>
+    <button class="tab-btn" data-tab="routine" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
+      <span>루틴</span>
+    </button>
+  </div>
+</nav>
+
+<!-- EVENT SHEET -->
+<div class="backdrop" id="sheet-event" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-event-title">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-event-title">일정 추가</h2>
+      <button class="icon-btn" data-close="sheet-event" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="ev-title">제목</label>
+      <input class="input" id="ev-title" type="text" placeholder="예: 치과 예약, 친구 약속">
+    </div>
+    <div class="row-2 field">
+      <div>
+        <label class="field-label" for="ev-date">날짜</label>
+        <input class="input" id="ev-date" type="date">
+      </div>
+      <div id="ev-time-wrap">
+        <label class="field-label" for="ev-time">시간</label>
+        <input class="input" id="ev-time" type="time">
+      </div>
+    </div>
+    <div class="toggle-row field">
+      <span style="font-size:14px;font-weight:600;">종일 일정</span>
+      <button class="switch" id="ev-allday" type="button" role="switch" aria-checked="false"></button>
+    </div>
+    <div class="field">
+      <span class="field-label">색상</span>
+      <div class="color-row" id="ev-colors"></div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="ev-note">메모</label>
+      <textarea class="textarea" id="ev-note" style="min-height:80px;" placeholder="장소나 간단한 메모"></textarea>
+    </div>
+    <div id="ev-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="ev-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="ev-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMO SHEET -->
+<div class="backdrop" id="sheet-memo" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-memo-title">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-memo-title">메모 추가</h2>
+      <button class="icon-btn" data-close="sheet-memo" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="memo-title">제목</label>
+      <input class="input" id="memo-title" type="text" placeholder="짧은 제목">
+    </div>
+    <div class="field">
+      <label class="field-label" for="memo-body">내용</label>
+      <textarea class="textarea" id="memo-body" placeholder="잊어버리기 전에 바로 적어두세요"></textarea>
+    </div>
+    <div class="row-2 field">
+      <div>
+        <label class="field-label" for="memo-cat">분류</label>
+        <select class="select" id="memo-cat">
+          <option value="생활">생활</option>
+          <option value="할일">할일</option>
+          <option value="아이디어">아이디어</option>
+          <option value="메모">메모</option>
+        </select>
+      </div>
+      <div class="toggle-row" style="align-items:flex-end;padding-bottom:6px;">
+        <span style="font-size:14px;font-weight:600;">상단 고정</span>
+        <button class="switch" id="memo-pin" type="button" role="switch" aria-checked="false"></button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label">카드 색상</span>
+      <div class="color-row" id="memo-colors"></div>
+    </div>
+    <div id="memo-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="memo-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="memo-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROUTINE SHEET -->
+<div class="backdrop" id="sheet-routine" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-routine-title">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-routine-title">루틴 추가</h2>
+      <button class="icon-btn" data-close="sheet-routine" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="rt-title">루틴 이름</label>
+      <input class="input" id="rt-title" type="text" placeholder="예: 물 한 잔 마시기, 영어 단어 10개">
+    </div>
+    <div class="field">
+      <label class="field-label" for="rt-period">시간대</label>
+      <select class="select" id="rt-period">
+        <option value="아침">아침</option>
+        <option value="낮">낮</option>
+        <option value="저녁">저녁</option>
+        <option value="언제나">언제나</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="field-label">반복 요일</span>
+      <div class="day-pick-row" id="rt-day-picks"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn small" type="button" data-preset="all">매일</button>
+        <button class="btn small" type="button" data-preset="weekday">평일</button>
+        <button class="btn small" type="button" data-preset="weekend">주말</button>
+      </div>
+    </div>
+    <div id="rt-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="rt-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="rt-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const PERIODS = ['아침', '낮', '저녁', '언제나'];
+  const MEMO_CATS = ['전체', '고정', '생활', '할일', '아이디어', '메모'];
+  const COLORS = [
+    { id: 'blue', label: '파랑', css: 'var(--blue)' },
+    { id: 'green', label: '초록', css: 'var(--green)' },
+    { id: 'amber', label: '노랑', css: 'var(--amber)' },
+    { id: 'pink', label: '핑크', css: 'var(--pink)' },
+    { id: 'purple', label: '보라', css: 'var(--purple)' },
+    { id: 'none', label: '기본', css: 'var(--quiet)' }
+  ];
+
+  // Starter items live in code only; never written to localStorage on load.
+  const STARTER_EVENTS = [
+    { id: 'seed-newyear', title: '신정 · 새해 계획 세우기', date: '2027-01-01', time: '', allDay: true, color: 'green', note: '올 한 해 목표 가볍게 적어보기' },
+    { id: 'seed-shop', title: '주간 장보기 & 정리', date: '2027-01-03', time: '15:00', allDay: false, color: 'blue', note: '메모 탭 장보기 리스트 확인' },
+    { id: 'seed-bday', title: '정란님 생일', date: '2027-01-05', time: '', allDay: true, color: 'pink', note: '맛있는 거 챙겨 먹기' }
+  ];
+
+  const STARTER_MEMOS = [
+    { id: 'seed-grocery', title: '이번 주 장보기', body: '• 계란, 우유\n• 양파, 대파\n• 그릭요거트', category: '생활', color: 'amber', pinned: true, updatedAt: '2027-01-01' },
+    { id: 'seed-goals', title: '2027 새해 목표', body: '• 아침 물 한 잔 마시기\n• 주 3회 가볍게 운동\n• 지출 주간 체크', category: '아이디어', color: 'blue', pinned: true, updatedAt: '2027-01-01' },
+    { id: 'seed-reading', title: '읽고 싶은 책 / 영상', body: '주말에 하나씩 정리하기', category: '메모', color: 'none', pinned: false, updatedAt: '2027-01-01' }
+  ];
+
+  const STARTER_ROUTINES = [
+    { id: 'seed-water', title: '기상 후 물 한 잔', period: '아침', days: [0,1,2,3,4,5,6] },
+    { id: 'seed-vitamin', title: '영양제 챙겨 먹기', period: '아침', days: [0,1,2,3,4,5,6] },
+    { id: 'seed-stretch', title: '스트레칭 10분', period: '낮', days: [1,2,3,4,5] },
+    { id: 'seed-journal', title: '하루 3줄 메모 정리', period: '저녁', days: [0,1,2,3,4,5,6] }
+  ];
+
+  // Date helpers
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toDateStr(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function parseDateStr(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatDateKo(s) {
+    const d = parseDateStr(s);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW_KO[d.getDay()]})`;
+  }
+  function todayStr() {
+    return toDateStr(new Date());
+  }
+  function uid(prefix) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  // Storage helpers (per-item keys)
+  function loadCollection(prefix, delPrefix, starters) {
+    const map = new Map();
+    for (const s of starters) {
+      if (localStorage.getItem(delPrefix + s.id) !== '1') {
+        map.set(s.id, { ...s });
+      }
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id) map.set(item.id, item);
+        } catch (_) {}
+      }
+    }
+    return Array.from(map.values());
+  }
+
+  function getEvents() {
+    return loadCollection('ev:', 'ev_del:', STARTER_EVENTS);
+  }
+  function getMemos() {
+    return loadCollection('memo:', 'memo_del:', STARTER_MEMOS);
+  }
+  function getRoutines() {
+    return loadCollection('rt:', 'rt_del:', STARTER_ROUTINES);
+  }
+  function isRoutineDone(dateStr, rtId) {
+    return localStorage.getItem(`log:${dateStr}:${rtId}`) === '1';
+  }
+  function setRoutineDone(dateStr, rtId, done) {
+    const k = `log:${dateStr}:${rtId}`;
+    if (done) localStorage.setItem(k, '1');
+    else localStorage.removeItem(k);
+  }
+
+  // Session state (per-device)
+  const today = todayStr();
+  let state = {
+    tab: sessionStorage.getItem('hn:tab') || 'calendar',
+    calYear: parseDateStr(today).getFullYear(),
+    calMonth: parseDateStr(today).getMonth(),
+    selectedDate: sessionStorage.getItem('hn:selDate') || today,
+    memoCat: sessionStorage.getItem('hn:memoCat') || '전체',
+    memoSearch: '',
+    rtDate: sessionStorage.getItem('hn:rtDate') || today
+  };
+
+  // Sheet editing state
+  let editingEventId = null;
+  let eventColor = 'blue';
+  let eventAllDay = false;
+  let editingMemoId = null;
+  let memoColor = 'none';
+  let memoPinned = false;
+  let editingRoutineId = null;
+  let routineDays = [0,1,2,3,4,5,6];
+
+  function saveSession() {
+    sessionStorage.setItem('hn:tab', state.tab);
+    sessionStorage.setItem('hn:selDate', state.selectedDate);
+    sessionStorage.setItem('hn:memoCat', state.memoCat);
+    sessionStorage.setItem('hn:rtDate', state.rtDate);
+  }
+
+  // Escape HTML
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // Tab switching
+  function switchTab(tab) {
+    state.tab = tab;
+    saveSession();
+    document.querySelectorAll('.view').forEach(el => {
+      el.classList.toggle('active', el.id === `view-${tab}`);
+    });
+    document.querySelectorAll('.tab-btn').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === tab);
+    });
+    renderAll();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Color dot pickers
+  function renderColorPicker(containerId, current, onPick) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = COLORS.map(c => `
+      <button type="button" class="color-dot-btn ${c.id === current ? 'selected' : ''}"
+        data-color="${c.id}" style="background:${c.css}" aria-label="${c.label}">
+        ${c.id === current ? '<svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : ''}
+      </button>
+    `).join('');
+    el.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => onPick(b.dataset.color));
+    });
+  }
+
+  // Modal helpers
+  function openSheet(id) {
+    const el = document.getElementById(id);
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function closeSheet(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeSheet(btn.dataset.close));
+  });
+  document.querySelectorAll('.backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) closeSheet(bd.id);
+    });
+  });
+
+  function setSwitch(btn, on) {
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+
+  // CALENDAR RENDER
+  function renderCalendar() {
+    document.getElementById('cal-today-sub').textContent = `오늘 ${formatDateKo(today)}`;
+    document.getElementById('cal-month-label').textContent = `${state.calYear}년 ${state.calMonth + 1}월`;
+
+    const events = getEvents();
+    const byDate = {};
+    for (const ev of events) {
+      if (!byDate[ev.date]) byDate[ev.date] = [];
+      byDate[ev.date].push(ev);
+    }
+    Object.values(byDate).forEach(arr => {
+      arr.sort((a, b) => (a.allDay === b.allDay ? (a.time || '').localeCompare(b.time || '') : (a.allDay ? -1 : 1)));
+    });
+
+    const first = new Date(state.calYear, state.calMonth, 1);
+    const startDow = first.getDay();
+    const gridStart = new Date(state.calYear, state.calMonth, 1 - startDow);
+
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const ds = toDateStr(d);
+      const dow = d.getDay();
+      const outside = d.getMonth() !== state.calMonth;
+      const isToday = ds === today;
+      const isSel = ds === state.selectedDate;
+      const dayEvs = byDate[ds] || [];
+
+      const maxShow = 2;
+      let barsHtml = '';
+      for (const ev of dayEvs.slice(0, maxShow)) {
+        barsHtml += `<div class="day-pill c-${esc(ev.color || 'blue')}">${esc(ev.title)}</div>`;
+      }
+      if (dayEvs.length > maxShow) {
+        barsHtml += `<div class="day-more">+${dayEvs.length - maxShow}</div>`;
+      }
+
+      cells.push(`
+        <button type="button" class="day-cell ${outside ? 'outside' : ''} ${dow === 0 ? 'sun' : ''} ${dow === 6 ? 'sat' : ''} ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-date="${ds}">
+          <span class="day-num">${d.getDate()}</span>
+          <div class="day-bars">${barsHtml}</div>
+        </button>
+      `);
+    }
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = cells.join('');
+    grid.querySelectorAll('.day-cell').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedDate = btn.dataset.date;
+        const d = parseDateStr(state.selectedDate);
+        state.calYear = d.getFullYear();
+        state.calMonth = d.getMonth();
+        saveSession();
+        renderCalendar();
+      });
+    });
+
+    // Selected date events
+    const selEvs = byDate[state.selectedDate] || [];
+    document.getElementById('selected-date-title').textContent = `${formatDateKo(state.selectedDate)} 일정`;
+    document.getElementById('selected-date-count').textContent = selEvs.length ? `${selEvs.length}개` : '';
+
+    const listEl = document.getElementById('selected-events-list');
+    if (!selEvs.length) {
+      listEl.innerHTML = `<div class="empty-line">등록된 일정이 없어요. 오른쪽 위 + 버튼으로 추가해 보세요.</div>`;
+    } else {
+      listEl.innerHTML = selEvs.map(ev => `
+        <button type="button" class="list-row" data-ev-id="${esc(ev.id)}">
+          <span class="event-dot dot-${esc(ev.color || 'blue')}"></span>
+          <span class="row-main">
+            <span class="row-title">${esc(ev.title)}</span>
+            <span class="row-meta">${ev.allDay ? '종일' : (ev.time || '시간 미정')}${ev.note ? ' · ' + esc(ev.note) : ''}</span>
+          </span>
+          <svg class="glyph" style="color:var(--faint);width:16px;height:16px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      `).join('');
+      listEl.querySelectorAll('[data-ev-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ev = selEvs.find(x => x.id === btn.dataset.evId);
+          if (ev) openEventModal(ev);
+        });
+      });
+    }
+
+    // Routine shortcut card for selected date
+    const routines = getRoutines();
+    const selDow = parseDateStr(state.selectedDate).getDay();
+    const activeRts = routines.filter(r => (r.days || []).includes(selDow));
+    const doneCount = activeRts.filter(r => isRoutineDone(state.selectedDate, r.id)).length;
+    const pct = activeRts.length ? Math.round((doneCount / activeRts.length) * 100) : 0;
+    document.getElementById('cal-rt-label').textContent = state.selectedDate === today ? '오늘의 루틴' : `${formatDateKo(state.selectedDate)} 루틴`;
+    document.getElementById('cal-rt-sub').textContent = activeRts.length ? `${doneCount} / ${activeRts.length} 완료 (${pct}%)` : '예정된 루틴 없음';
+    document.getElementById('cal-rt-fill').style.width = `${pct}%`;
+  }
+
+  document.getElementById('btn-prev-month').addEventListener('click', () => {
+    state.calMonth -= 1;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+    renderCalendar();
+  });
+  document.getElementById('btn-next-month').addEventListener('click', () => {
+    state.calMonth += 1;
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+    renderCalendar();
+  });
+  document.getElementById('btn-go-today').addEventListener('click', () => {
+    const d = parseDateStr(today);
+    state.calYear = d.getFullYear();
+    state.calMonth = d.getMonth();
+    state.selectedDate = today;
+    saveSession();
+    renderCalendar();
+  });
+  document.getElementById('cal-routine-shortcut').addEventListener('click', () => {
+    state.rtDate = state.selectedDate;
+    saveSession();
+    switchTab('routine');
+  });
+
+  // Event modal
+  function openEventModal(ev) {
+    editingEventId = ev ? ev.id : null;
+    eventColor = ev ? (ev.color || 'blue') : 'blue';
+    eventAllDay = ev ? !!ev.allDay : false;
+    document.getElementById('sheet-event-title').textContent = ev ? '일정 수정' : '일정 추가';
+    document.getElementById('ev-title').value = ev ? ev.title : '';
+    document.getElementById('ev-date').value = ev ? ev.date : state.selectedDate;
+    document.getElementById('ev-time').value = ev ? (ev.time || '') : '10:00';
+    document.getElementById('ev-note').value = ev ? (ev.note || '') : '';
+    document.getElementById('ev-confirm-wrap').innerHTML = '';
+    setSwitch(document.getElementById('ev-allday'), eventAllDay);
+    document.getElementById('ev-time-wrap').style.opacity = eventAllDay ? '.4' : '1';
+    document.getElementById('ev-time').disabled = eventAllDay;
+    document.getElementById('ev-delete-btn').style.display = ev ? 'inline-flex' : 'none';
+    renderColorPicker('ev-colors', eventColor, pickEventColor);
+    openSheet('sheet-event');
+  }
+
+  function pickEventColor(c) {
+    eventColor = c;
+    renderColorPicker('ev-colors', eventColor, pickEventColor);
+  }
+
+  document.getElementById('btn-add-event').addEventListener('click', () => openEventModal(null));
+  document.getElementById('ev-allday').addEventListener('click', () => {
+    eventAllDay = !eventAllDay;
+    setSwitch(document.getElementById('ev-allday'), eventAllDay);
+    document.getElementById('ev-time-wrap').style.opacity = eventAllDay ? '.4' : '1';
+    document.getElementById('ev-time').disabled = eventAllDay;
+  });
+  document.getElementById('ev-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('ev-title').value.trim();
+    const date = document.getElementById('ev-date').value || state.selectedDate;
+    const time = eventAllDay ? '' : document.getElementById('ev-time').value;
+    const note = document.getElementById('ev-note').value.trim();
+    if (!title) {
+      document.getElementById('ev-title').focus();
+      return;
+    }
+    const id = editingEventId || uid('ev');
+    const item = { id, title, date, time, allDay: eventAllDay, color: eventColor, note };
+    localStorage.setItem('ev:' + id, JSON.stringify(item));
+    localStorage.removeItem('ev_del:' + id);
+    state.selectedDate = date;
+    const d = parseDateStr(date);
+    state.calYear = d.getFullYear();
+    state.calMonth = d.getMonth();
+    saveSession();
+    closeSheet('sheet-event');
+    renderCalendar();
+    syncAndroidWidget();
+  });
+  document.getElementById('ev-delete-btn').addEventListener('click', () => {
+    if (!editingEventId) return;
+    document.getElementById('ev-confirm-wrap').innerHTML = `
+      <div class="confirm-bar">
+        <span>이 일정을 삭제할까요?</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn small" type="button" id="ev-del-cancel">취소</button>
+          <button class="btn small danger" type="button" id="ev-del-ok">삭제</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('ev-del-cancel').addEventListener('click', () => {
+      document.getElementById('ev-confirm-wrap').innerHTML = '';
+    });
+    document.getElementById('ev-del-ok').addEventListener('click', () => {
+      localStorage.removeItem('ev:' + editingEventId);
+      if (STARTER_EVENTS.some(x => x.id === editingEventId)) {
+        localStorage.setItem('ev_del:' + editingEventId, '1');
+      }
+      closeSheet('sheet-event');
+      renderCalendar();
+    });
+  });
+
+  // MEMO RENDER
+  function renderMemos() {
+    const allMemos = getMemos().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    document.getElementById('memo-sub').textContent = `총 ${allMemos.length}개 · 고정 ${allMemos.filter(m => m.pinned).length}개`;
+
+    const chipsEl = document.getElementById('memo-chips');
+    chipsEl.innerHTML = MEMO_CATS.map(cat => `
+      <button type="button" class="chip ${state.memoCat === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>
+    `).join('');
+    chipsEl.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.memoCat = btn.dataset.cat;
+        saveSession();
+        renderMemos();
+      });
+    });
+
+    const q = state.memoSearch.trim().toLowerCase();
+    const filtered = allMemos.filter(m => {
+      if (state.memoCat === '고정' && !m.pinned) return false;
+      if (state.memoCat !== '전체' && state.memoCat !== '고정' && m.category !== state.memoCat) return false;
+      if (q && !(m.title + ' ' + m.body).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const pinned = state.memoCat === '전체' ? filtered.filter(m => m.pinned) : [];
+    const others = state.memoCat === '전체' ? filtered.filter(m => !m.pinned) : filtered;
+
+    const pinSec = document.getElementById('memo-pinned-section');
+    const pinGrid = document.getElementById('memo-pinned-grid');
+    if (pinned.length) {
+      pinSec.style.display = 'block';
+      document.getElementById('memo-pinned-count').textContent = `${pinned.length}개`;
+      pinGrid.innerHTML = pinned.map(memoCardHtml).join('');
+    } else {
+      pinSec.style.display = 'none';
+      pinGrid.innerHTML = '';
+    }
+
+    document.getElementById('memo-other-title').textContent = state.memoCat === '전체' ? '나머지 메모' : `${state.memoCat} 메모`;
+    document.getElementById('memo-other-count').textContent = others.length ? `${others.length}개` : '';
+    const otherGrid = document.getElementById('memo-other-grid');
+    if (others.length) {
+      otherGrid.innerHTML = others.map(memoCardHtml).join('');
+    } else if (!pinned.length) {
+      otherGrid.innerHTML = `<div class="card empty-line" style="grid-column:1 / -1;">조건에 맞는 메모가 없어요.</div>`;
+    } else {
+      otherGrid.innerHTML = '';
+    }
+
+    document.querySelectorAll('[data-memo-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = allMemos.find(x => x.id === btn.dataset.memoId);
+        if (m) openMemoModal(m);
+      });
+    });
+  }
+
+  function memoCardHtml(m) {
+    return `
+      <button type="button" class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}">
+        <div class="memo-card-head">
+          <div class="memo-card-title">${esc(m.title || '제목 없음')}</div>
+          ${m.pinned ? '<svg class="glyph pin-icon" aria-hidden="true"><use href="#glyph-star"></use></svg>' : ''}
+        </div>
+        <div class="memo-card-body">${esc(m.body)}</div>
+        <div class="memo-card-foot">
+          <span>${esc(m.category || '메모')}</span>
+          <span>${esc((m.updatedAt || '').slice(5))}</span>
+        </div>
+      </button>
+    `;
+  }
+
+  document.getElementById('memo-search').addEventListener('input', (e) => {
+    state.memoSearch = e.target.value;
+    renderMemos();
+  });
+
+  function pickMemoColor(c) {
+    memoColor = c;
+    renderColorPicker('memo-colors', memoColor, pickMemoColor);
+  }
+
+  function openMemoModal(m) {
+    editingMemoId = m ? m.id : null;
+    memoColor = m ? (m.color || 'none') : 'amber';
+    memoPinned = m ? !!m.pinned : false;
+    document.getElementById('sheet-memo-title').textContent = m ? '메모 수정' : '메모 추가';
+    document.getElementById('memo-title').value = m ? m.title : '';
+    document.getElementById('memo-body').value = m ? m.body : '';
+    document.getElementById('memo-cat').value = m ? (m.category || '메모') : '메모';
+    document.getElementById('memo-confirm-wrap').innerHTML = '';
+    setSwitch(document.getElementById('memo-pin'), memoPinned);
+    document.getElementById('memo-delete-btn').style.display = m ? 'inline-flex' : 'none';
+    renderColorPicker('memo-colors', memoColor, pickMemoColor);
+    openSheet('sheet-memo');
+  }
+
+  document.getElementById('btn-add-memo').addEventListener('click', () => openMemoModal(null));
+  document.getElementById('memo-pin').addEventListener('click', () => {
+    memoPinned = !memoPinned;
+    setSwitch(document.getElementById('memo-pin'), memoPinned);
+  });
+  document.getElementById('memo-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('memo-title').value.trim();
+    const body = document.getElementById('memo-body').value.trim();
+    const category = document.getElementById('memo-cat').value;
+    if (!title && !body) {
+      document.getElementById('memo-title').focus();
+      return;
+    }
+    const id = editingMemoId || uid('memo');
+    const item = { id, title: title || body.split('\n')[0].slice(0, 18), body, category, color: memoColor, pinned: memoPinned, updatedAt: today };
+    localStorage.setItem('memo:' + id, JSON.stringify(item));
+    localStorage.removeItem('memo_del:' + id);
+    closeSheet('sheet-memo');
+    renderMemos();
+    syncAndroidWidget();
+  });
+  document.getElementById('memo-delete-btn').addEventListener('click', () => {
+    if (!editingMemoId) return;
+    document.getElementById('memo-confirm-wrap').innerHTML = `
+      <div class="confirm-bar">
+        <span>이 메모를 삭제할까요?</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn small" type="button" id="memo-del-cancel">취소</button>
+          <button class="btn small danger" type="button" id="memo-del-ok">삭제</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('memo-del-cancel').addEventListener('click', () => {
+      document.getElementById('memo-confirm-wrap').innerHTML = '';
+    });
+    document.getElementById('memo-del-ok').addEventListener('click', () => {
+      localStorage.removeItem('memo:' + editingMemoId);
+      if (STARTER_MEMOS.some(x => x.id === editingMemoId)) {
+        localStorage.setItem('memo_del:' + editingMemoId, '1');
+      }
+      closeSheet('sheet-memo');
+      renderMemos();
+    });
+  });
+
+  // ROUTINE RENDER
+  function getWeekDates(anchorStr) {
+    const d = parseDateStr(anchorStr);
+    const dow = d.getDay();
+    const mondayOffset = dow === 0 ? -6 : 1 - dow;
+    const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + mondayOffset);
+    const arr = [];
+    for (let i = 0; i < 7; i++) {
+      const cur = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      arr.push(toDateStr(cur));
+    }
+    return arr;
+  }
+
+  function renderRoutines() {
+    const routines = getRoutines();
+    const week = getWeekDates(state.rtDate);
+    const selDow = parseDateStr(state.rtDate).getDay();
+
+    document.getElementById('rt-top-sub').textContent = state.rtDate === today ? `오늘 ${formatDateKo(today)}` : formatDateKo(state.rtDate);
+    document.getElementById('rt-summary-date').textContent = state.rtDate === today ? '오늘 달성률' : `${formatDateKo(state.rtDate)} 달성률`;
+
+    const active = routines.filter(r => (r.days || []).includes(selDow));
+    const done = active.filter(r => isRoutineDone(state.rtDate, r.id)).length;
+    const pct = active.length ? Math.round((done / active.length) * 100) : 0;
+
+    document.getElementById('rt-summary-pct').textContent = String(pct);
+    document.getElementById('rt-summary-ratio').textContent = `${done} / ${active.length} 완료`;
+    document.getElementById('rt-summary-fill').style.width = `${pct}%`;
+    document.getElementById('rt-summary-hint').textContent = !active.length
+      ? '이 날은 쉬어가는 날이에요'
+      : pct === 100
+        ? '오늘 루틴 모두 완료!'
+        : pct >= 50
+          ? '좋아요, 절반 이상 해냈어요'
+          : '하나씩 가볍게 체크해 보세요';
+
+    // Week strip
+    const strip = document.getElementById('rt-week-strip');
+    strip.innerHTML = week.map(ds => {
+      const d = parseDateStr(ds);
+      const dow = d.getDay();
+      const dayRts = routines.filter(r => (r.days || []).includes(dow));
+      const allDone = dayRts.length > 0 && dayRts.every(r => isRoutineDone(ds, r.id));
+      return `
+        <button type="button" class="week-pill ${ds === state.rtDate ? 'active' : ''}" data-rt-date="${ds}">
+          <span class="week-pill-dow">${DOW_KO[dow]}</span>
+          <span class="week-pill-num">${d.getDate()}</span>
+          <span class="week-pill-dot" style="opacity:${allDone ? 1 : 0};"></span>
+        </button>
+      `;
+    }).join('');
+    strip.querySelectorAll('[data-rt-date]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rtDate = btn.dataset.rtDate;
+        saveSession();
+        renderRoutines();
+      });
+    });
+
+    // Groups
+    const groupsEl = document.getElementById('rt-groups');
+    if (!active.length) {
+      groupsEl.innerHTML = `<div class="card empty-line">예정된 루틴이 없어요. + 버튼으로 새 루틴을 추가해 보세요.</div>`;
+      return;
+    }
+
+    let html = '';
+    for (const period of PERIODS) {
+      const items = active.filter(r => (r.period || '언제나') === period);
+      if (!items.length) continue;
+      const pDone = items.filter(r => isRoutineDone(state.rtDate, r.id)).length;
+      html += `
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">${period}</h2>
+            <span class="section-count">${pDone} / ${items.length}</span>
+          </div>
+          ${items.map(r => {
+            const checked = isRoutineDone(state.rtDate, r.id);
+            const dots = week.map(ds => {
+              const wd = parseDateStr(ds).getDay();
+              const scheduled = (r.days || []).includes(wd);
+              const dDone = scheduled && isRoutineDone(ds, r.id);
+              return `<span class="mini-dot ${!scheduled ? 'off' : (dDone ? 'done' : '')}"></span>`;
+            }).join('');
+            return `
+              <div class="routine-row">
+                <button type="button" class="routine-check-btn" data-toggle-rt="${esc(r.id)}">
+                  <span class="check-box ${checked ? 'checked' : ''}">
+                    <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+                  </span>
+                  <span class="row-main">
+                    <span class="row-title ${checked ? 'done' : ''}">${esc(r.title)}</span>
+                    <span class="mini-dots">${dots}</span>
+                  </span>
+                </button>
+                <button type="button" class="routine-edit-btn" data-edit-rt="${esc(r.id)}" aria-label="루틴 수정">
+                  <svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+    groupsEl.innerHTML = html;
+
+    groupsEl.querySelectorAll('[data-toggle-rt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.toggleRt;
+        const cur = isRoutineDone(state.rtDate, id);
+        setRoutineDone(state.rtDate, id, !cur);
+        renderRoutines();
+        syncAndroidWidget();
+      });
+    });
+    groupsEl.querySelectorAll('[data-edit-rt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = routines.find(x => x.id === btn.dataset.editRt);
+        if (r) openRoutineModal(r);
+      });
+    });
+  }
+
+  function renderDayPicks() {
+    const el = document.getElementById('rt-day-picks');
+    el.innerHTML = DOW_KO.map((name, i) => `
+      <button type="button" class="day-pick-btn ${routineDays.includes(i) ? 'active' : ''}" data-dow="${i}">${name}</button>
+    `).join('');
+    el.querySelectorAll('[data-dow]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.dow);
+        if (routineDays.includes(d)) {
+          if (routineDays.length > 1) routineDays = routineDays.filter(x => x !== d);
+        } else {
+          routineDays = [...routineDays, d].sort((a, b) => a - b);
+        }
+        renderDayPicks();
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      if (p === 'all') routineDays = [0,1,2,3,4,5,6];
+      else if (p === 'weekday') routineDays = [1,2,3,4,5];
+      else if (p === 'weekend') routineDays = [0,6];
+      renderDayPicks();
+    });
+  });
+
+  function openRoutineModal(r) {
+    editingRoutineId = r ? r.id : null;
+    routineDays = r && Array.isArray(r.days) ? [...r.days] : [0,1,2,3,4,5,6];
+    document.getElementById('sheet-routine-title').textContent = r ? '루틴 수정' : '루틴 추가';
+    document.getElementById('rt-title').value = r ? r.title : '';
+    document.getElementById('rt-period').value = r ? (r.period || '아침') : '아침';
+    document.getElementById('rt-confirm-wrap').innerHTML = '';
+    document.getElementById('rt-delete-btn').style.display = r ? 'inline-flex' : 'none';
+    renderDayPicks();
+    openSheet('sheet-routine');
+  }
+
+  document.getElementById('btn-add-routine').addEventListener('click', () => openRoutineModal(null));
+  document.getElementById('rt-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('rt-title').value.trim();
+    const period = document.getElementById('rt-period').value;
+    if (!title) {
+      document.getElementById('rt-title').focus();
+      return;
+    }
+    const id = editingRoutineId || uid('rt');
+    const item = { id, title, period, days: [...routineDays] };
+    localStorage.setItem('rt:' + id, JSON.stringify(item));
+    localStorage.removeItem('rt_del:' + id);
+    closeSheet('sheet-routine');
+    renderRoutines();
+    syncAndroidWidget();
+  });
+  document.getElementById('rt-delete-btn').addEventListener('click', () => {
+    if (!editingRoutineId) return;
+    document.getElementById('rt-confirm-wrap').innerHTML = `
+      <div class="confirm-bar">
+        <span>이 루틴을 삭제할까요?</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn small" type="button" id="rt-del-cancel">취소</button>
+          <button class="btn small danger" type="button" id="rt-del-ok">삭제</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('rt-del-cancel').addEventListener('click', () => {
+      document.getElementById('rt-confirm-wrap').innerHTML = '';
+    });
+    document.getElementById('rt-del-ok').addEventListener('click', () => {
+      localStorage.removeItem('rt:' + editingRoutineId);
+      if (STARTER_ROUTINES.some(x => x.id === editingRoutineId)) {
+        localStorage.setItem('rt_del:' + editingRoutineId, '1');
+      }
+      closeSheet('sheet-routine');
+      renderRoutines();
+    });
+  });
+
+
+  function syncAndroidWidget() {
+    if (!window.AndroidBridge || !window.AndroidBridge.updateWidget) return;
+    try {
+      const evs = getEvents().filter(e => e.date === today);
+      const evText = evs.length
+        ? evs.slice(0, 2).map(e => (e.allDay ? '• ' : (e.time + ' ')) + e.title).join('\n')
+        : '오늘 등록된 일정 없음';
+      const rts = getRoutines().filter(r => (r.days || []).includes(parseDateStr(today).getDay()));
+      const done = rts.filter(r => isRoutineDone(today, r.id)).length;
+      const pinned = getMemos().filter(m => m.pinned);
+      const memoText = pinned.length
+        ? pinned.slice(0, 2).map(m => '★ ' + (m.title || '메모')).join('\n')
+        : '고정된 메모 없음';
+      window.AndroidBridge.updateWidget(JSON.stringify({
+        date: formatDateKo(today),
+        events: evText,
+        routine: `루틴 ${done} / ${rts.length}`,
+        memo: memoText
+      }));
+    } catch (_) {}
+  }
+
+  function renderAll() {
+    renderCalendar();
+    renderMemos();
+    renderRoutines();
+  }
+
+  // Initial render (does not write to localStorage!)
+  switchTab(state.tab);
+})();
+</script>
+</body>
+</html>

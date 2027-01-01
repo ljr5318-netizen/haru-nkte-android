@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">하루노트</string>
+    <string name="widget_label">하루노트 오늘 요약</string>
+</resources>
