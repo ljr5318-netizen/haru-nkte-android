@@ -1627,6 +1627,131 @@ button, input, textarea, select {
 .fm-btn.save { background: var(--key); color: var(--on-key); }
 .fm-btn.del { background: rgb(217 72 72 / .12); color: #C92A2A; }
 .fm-tip { font-size: 11.5px; color: var(--quiet); margin: 0 0 10px; }
+
+/* HOME PET TAB */
+#view-home { padding-bottom: 84px; }
+.home-wrap {
+  display: flex; flex-direction: column; min-height: calc(100dvh - var(--tab-h) - 108px);
+  border-radius: 24px; overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--fill-strong);
+}
+.home-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px 8px;
+}
+.home-cookie {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 16px; font-weight: 800; color: var(--text);
+  background: var(--fill); padding: 6px 12px; border-radius: 999px;
+}
+.home-icons {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  padding: 4px 12px 12px;
+}
+.home-qbtn {
+  position: relative; border: 0; background: transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  cursor: pointer; padding: 6px 2px; color: var(--text);
+}
+.home-qbtn:active { transform: scale(.94); }
+.home-qico {
+  position: relative; width: 48px; height: 48px; border-radius: 16px;
+  background: var(--fill); display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.home-qdot {
+  position: absolute; top: -3px; right: -3px;
+  width: 17px; height: 17px; border-radius: 50%;
+  background: #e03131; color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--card);
+}
+.home-qlb { font-size: 11.5px; font-weight: 700; color: var(--text); }
+.home-stage {
+  position: relative; flex: 1; min-height: 235px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 16px 16px 18px;
+  background: linear-gradient(180deg, rgba(160,170,190,.16) 0%, rgba(160,170,190,.06) 66%, rgba(120,130,145,.18) 66%, rgba(120,130,145,.26) 100%);
+  overflow: hidden; user-select: none;
+}
+.home-stage.bg-night {
+  background: linear-gradient(180deg, #1d2440 0%, #2c355c 66%, #232a44 66%, #191f34 100%);
+}
+.home-stage.bg-pink {
+  background: linear-gradient(180deg, rgba(255,190,210,.26) 0%, rgba(255,220,232,.14) 66%, rgba(240,170,195,.22) 66%, rgba(225,150,180,.3) 100%);
+}
+.home-stage.bg-mint {
+  background: linear-gradient(180deg, rgba(150,230,200,.24) 0%, rgba(190,242,222,.12) 66%, rgba(120,205,172,.22) 66%, rgba(100,185,152,.3) 100%);
+}
+.home-speech {
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--fill-strong);
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.home-pet-btn {
+  border: 0; background: transparent; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+}
+.home-pet-btn svg {
+  width: 148px; height: 148px;
+  animation: hnPetBob 2.3s ease-in-out infinite;
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.16));
+}
+.home-pet-btn.jump svg { animation: hnPetJump .45s ease; }
+@keyframes hnPetBob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+@keyframes hnPetJump { 0%,100%{transform:translateY(0) scale(1);} 45%{transform:translateY(-20px) scale(1.06,.96);} }
+.home-pet-shadow {
+  width: 96px; height: 14px; border-radius: 50%;
+  background: rgba(0,0,0,.16); margin-top: -12px;
+}
+.home-float {
+  position: absolute; left: 50%; top: 52%; pointer-events: none;
+  font-size: 16px; font-weight: 800; color: var(--accent);
+  text-shadow: 0 2px 6px rgba(0,0,0,.25);
+  animation: hnFloat 1s ease-out forwards;
+}
+@keyframes hnFloat { 0%{transform:translate(-50%,0);opacity:1;} 100%{transform:translate(-50%,-62px);opacity:0;} }
+.home-panel {
+  background: var(--card); padding: 14px 14px 16px;
+  border-top: 1px solid var(--fill-strong);
+}
+.home-lv-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.home-lv-badge {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #12b886; color: #fff;
+  font-size: 16px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.home-lv-info { flex: 1; min-width: 0; }
+.home-lv-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 5px;
+}
+.home-pet-name { font-size: 15.5px; font-weight: 800; color: var(--text); }
+.home-exp-txt { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.home-exp-track {
+  height: 9px; border-radius: 999px; background: var(--fill); overflow: hidden;
+}
+.home-exp-fill {
+  height: 100%; border-radius: 999px; background: #12b886; transition: width .35s ease;
+}
+.home-actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.home-act {
+  border: 1px solid var(--fill-strong); background: var(--fill);
+  color: var(--text); border-radius: 16px; padding: 11px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; font-weight: 800; font-size: 13.5px;
+}
+.home-act:active { transform: scale(.96); }
+.home-act span.cost { font-size: 11.5px; color: var(--quiet); font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -1648,8 +1773,67 @@ button, input, textarea, select {
   <symbol id="glyph-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
 </svg>
 <div class="app">
+  <!-- HOME PET VIEW -->
+  <section id="view-home" class="view active" aria-label="홈">
+    <div class="home-wrap">
+      <div class="home-top">
+        <div class="home-cookie">🍪 <span id="hm-cookies">120</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn small" id="hm-btn-shop">🛍️ 음식·상점</button>
+          <button type="button" class="btn small" id="hm-open-cal">캘린더 →</button>
+        </div>
+      </div>
+      <div class="home-icons" style="grid-template-columns:repeat(5,1fr);">
+        <button type="button" class="home-qbtn" id="hm-btn-fortune">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">🥠<span class="home-qdot" id="hm-dot-fortune">!</span></div>
+          <span class="home-qlb">오늘운세</span>
+        </button>
+        <button type="button" class="home-qbtn" id="hm-btn-check">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">📅<span class="home-qdot" id="hm-dot-check">!</span></div>
+          <span class="home-qlb">출석체크</span>
+        </button>
+        <button type="button" class="home-qbtn" id="hm-btn-mission">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">🎯<span class="home-qdot" id="hm-dot-mission" style="display:none;">!</span></div>
+          <span class="home-qlb">성장미션</span>
+        </button>
+        <button type="button" class="home-qbtn" id="hm-btn-game">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">🎮</div>
+          <span class="home-qlb">미니게임</span>
+        </button>
+        <button type="button" class="home-qbtn" id="hm-btn-deco">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">✨</div>
+          <span class="home-qlb">꾸미기</span>
+        </button>
+      </div>
+      <div class="home-stage" id="hm-stage">
+        <div class="home-speech" id="hm-speech">오늘도 같이 기록해 볼까요? 💗</div>
+        <button type="button" class="home-pet-btn" id="hm-pet-btn" aria-label="펫 쓰다듬기">
+          <div id="hm-pet-svg"></div>
+          <div class="home-pet-shadow"></div>
+        </button>
+      </div>
+      <div class="home-panel">
+        <div class="home-lv-row">
+          <div class="home-lv-badge" id="hm-lv">1</div>
+          <div class="home-lv-info">
+            <div class="home-lv-top">
+              <span class="home-pet-name" id="hm-name">강라이</span>
+              <span class="home-exp-txt" id="hm-exp-txt">EXP 0 / 100</span>
+            </div>
+            <div class="home-exp-track"><div class="home-exp-fill" id="hm-exp-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+        <div class="home-actions">
+          <button type="button" class="home-act" data-hm-act="play"><span>놀아주기</span><span class="cost">🍪 -25</span></button>
+          <button type="button" class="home-act" data-hm-act="pet"><span>쓰다듬기</span><span class="cost">🍪 -50</span></button>
+          <button type="button" class="home-act" data-hm-act="feed"><span>밥주기</span><span class="cost">🍪 -100</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CALENDAR VIEW -->
-  <section id="view-calendar" class="view active" aria-label="캘린더">
+  <section id="view-calendar" class="view" aria-label="캘린더">
     <button type="button" class="cal-fab-add" id="cal-fab-add">
       <span id="cal-fab-label">오늘 일정 추가</span>
       <span class="cal-fab-plus">+</span>
@@ -2146,7 +2330,11 @@ button, input, textarea, select {
 <!-- Bottom Tab Bar -->
 <nav class="tab-bar" aria-label="탭 메뉴">
   <div class="tab-bar-inner">
-    <button class="tab-btn active" data-tab="calendar" type="button">
+    <button class="tab-btn active" data-tab="home" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg>
+      <span>홈</span>
+    </button>
+    <button class="tab-btn" data-tab="calendar" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
       <span>캘린더</span>
     </button>
@@ -2667,6 +2855,15 @@ button, input, textarea, select {
     <div id="rfolder-list-wrap"></div>
   </div>
 </div>
+<div class="backdrop" id="sheet-home-modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="hm-modal-title">오늘운세</h2>
+      <button class="icon-btn" type="button" data-close="sheet-home-modal" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div id="hm-modal-body" style="padding:4px 0 8px;"></div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -2934,7 +3131,7 @@ button, input, textarea, select {
   // State
   const today = todayStr();
   let state = {
-    tab: sessionStorage.getItem('hn:tab') || 'calendar',
+    tab: sessionStorage.getItem('hn:tab') || 'home',
     hrMode: sessionStorage.getItem('hn:hrMode') || 'routine',
     calYear: parseDateStr(today).getFullYear(),
     calMonth: parseDateStr(today).getMonth(),
@@ -5915,6 +6112,7 @@ button, input, textarea, select {
   });
 
   function renderAll() {
+    if (window.hmReady) renderHome();
     renderCalendar();
     renderMoney();
     renderMemos();
@@ -5928,8 +6126,366 @@ button, input, textarea, select {
     syncAndroidWidget();
   }
 
+  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone };
   switchTab(state.tab);
 })();
+
+  // HOME PET TAB (홈 - upgraded)
+  const { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone } = window.HN;
+  const HM_SPECIES = [
+    { id: 'hamster', name: '햄스터', body: '#e69b72', belly: '#fde8db', ear: '#f4c2c2' },
+    { id: 'dog', name: '강아지', body: '#f0c08a', belly: '#fff1dc', ear: '#c8844c' },
+    { id: 'cat', name: '고양이', body: '#ffd394', belly: '#fff5e6', ear: '#e09a52' },
+    { id: 'rabbit', name: '토끼', body: '#f7ece6', belly: '#ffffff', ear: '#f7bac8' }
+  ];
+  const HM_HATS = [
+    { id: 'none', name: '선택 안함', em: '—', cost: 0 },
+    { id: 'chef', name: '요리사 모자', em: '👨‍🍳', cost: 0 },
+    { id: 'camp', name: '캠핑 모자', em: '🧢', cost: 0 },
+    { id: 'crown', name: '왕관', em: '👑', cost: 150 },
+    { id: 'ribbon', name: '리본', em: '🎀', cost: 80 },
+    { id: 'glasses', name: '안경', em: '👓', cost: 90 }
+  ];
+  const HM_CHECK_REWARDS = [10, 10, 20, 30, 40, 50, 200];
+  const HM_FORTUNES = [
+    {
+      head: '잠시 멈춰야 다음이 보이는 날',
+      money: '작은 소비를 아껴 둔 정성이 든든한 밑천이 돼요.',
+      love: '미뤄 둔 안부 연락 하나가 따뜻한 대화로 이어져요.',
+      work: '할일 하나만 깔끔히 지워도 완성도가 확 올라가요.',
+      item: '핸드크림', itemDesc: '지친 손끝에 포근한 휴식을 건네보세요.'
+    },
+    {
+      head: '기분 좋은 행운이 다가오는 날',
+      money: '뜻밖의 할인이나 소소한 득템 운이 있어요.',
+      love: '웃는 얼굴로 먼저 인사하면 좋은 기운이 번져요.',
+      work: '아이디어가 잘 떠오르는 날이에요. 메모해 두세요!',
+      item: '따뜻한 차', itemDesc: '향긋한 한 잔으로 마음을 채워보세요.'
+    },
+    {
+      head: '차근차근 쌓은 게 빛나는 날',
+      money: '계획한 지출 안에서 만족스러운 선택을 하게 돼요.',
+      love: '가까운 사람에게 고맙다고 한마디 전해 보세요.',
+      work: '꾸준한 루틴 체크가 오늘의 큰 자신감이 됩니다.',
+      item: '예쁜 펜', itemDesc: '오늘의 기분 좋은 기록을 남겨보세요.'
+    }
+  ];
+  const hmGet = (k, d) => { try { const v = localStorage.getItem('hn:pet:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+  const hmSet = (k, v) => { try { localStorage.setItem('hn:pet:' + k, JSON.stringify(v)); } catch {} };
+
+  let hmState = hmGet('state', { cookies: 120, lv: 1, exp: 0, species: 'hamster', name: '강라이', bg: 'default', hat: 'none', ownedHats: ['none','chef','camp'], streak: 0 });
+  if (!hmState.ownedHats) hmState.ownedHats = ['none','chef','camp'];
+  if (!hmState.hat) hmState.hat = 'none';
+  let hmFortuneDay = hmGet('fortuneDay', '');
+  let hmCheckDay = hmGet('checkDay', '');
+  let hmMissionClaimed = hmGet('missionDay', {});
+
+  function hmNeedExp(lv) { return 100 + (lv - 1) * 40; }
+  function hmPetSvg(spId, hatId) {
+    const sp = HM_SPECIES.find(x => x.id === spId) || HM_SPECIES[0];
+    let ears = `<circle cx="38" cy="36" r="14" fill="${sp.body}"/><circle cx="38" cy="36" r="8" fill="${sp.ear}"/><circle cx="90" cy="36" r="14" fill="${sp.body}"/><circle cx="90" cy="36" r="8" fill="${sp.ear}"/>`;
+    if (spId === 'dog') ears = `<ellipse cx="30" cy="56" rx="13" ry="22" transform="rotate(18 30 56)" fill="${sp.ear}"/><ellipse cx="98" cy="56" rx="13" ry="22" transform="rotate(-18 98 56)" fill="${sp.ear}"/>`;
+    if (spId === 'cat') ears = `<polygon points="32,52 40,20 58,42" fill="${sp.ear}"/><polygon points="96,52 88,20 70,42" fill="${sp.ear}"/>`;
+    if (spId === 'rabbit') ears = `<ellipse cx="47" cy="28" rx="9" ry="24" fill="${sp.body}" stroke="${sp.ear}" stroke-width="4"/><ellipse cx="81" cy="28" rx="9" ry="24" fill="${sp.body}" stroke="${sp.ear}" stroke-width="4"/>`;
+    let hat = '';
+    if (hatId === 'chef') hat = `<g transform="translate(64 26)"><circle cx="-13" cy="-4" r="11" fill="#fff"/><circle cx="0" cy="-9" r="13" fill="#fff"/><circle cx="13" cy="-4" r="11" fill="#fff"/><rect x="-18" y="3" width="36" height="9" rx="3" fill="#f1f3f5"/></g>`;
+    else if (hatId === 'camp') hat = `<g transform="translate(64 31)"><ellipse cx="0" cy="6" rx="28" ry="6" fill="#bfa07a"/><path d="M-19 5 Q-18 -14 0 -14 Q18 -14 19 5 Z" fill="#d3b48c"/><rect x="-19" y="1" width="38" height="4" fill="#8b6b4a"/></g>`;
+    else if (hatId === 'crown') hat = `<g transform="translate(64 28)"><polygon points="-16,8 -18,-10 -7,-2 0,-15 7,-2 18,-10 16,8" fill="#ffd54f" stroke="#d4930f" stroke-width="2"/><circle cx="0" cy="-15" r="3" fill="#ff6b9d"/></g>`;
+    else if (hatId === 'ribbon') hat = `<g transform="translate(64 30)"><path d="M0 0 L-14 -8 Q-18 0 -13 7 Z" fill="#ff6b9d"/><path d="M0 0 L14 -8 Q18 0 13 7 Z" fill="#ff6b9d"/><circle r="4.5" fill="#ffd1e0"/></g>`;
+    else if (hatId === 'glasses') hat = `<g fill="none" stroke="#4a382e" stroke-width="2.6"><circle cx="57" cy="60" r="8"/><circle cx="71" cy="60" r="8"/></g>`;
+    return `<svg viewBox="0 0 128 128" aria-hidden="true">
+      ${ears}
+      <ellipse cx="64" cy="95" rx="34" ry="24" fill="${sp.body}"/>
+      <ellipse cx="64" cy="98" rx="20" ry="16" fill="${sp.belly}"/>
+      <ellipse cx="64" cy="64" rx="38" ry="30" fill="${sp.body}"/>
+      <ellipse cx="46" cy="72" rx="17" ry="13" fill="${sp.belly}" opacity=".9"/>
+      <ellipse cx="82" cy="72" rx="17" ry="13" fill="${sp.belly}" opacity=".9"/>
+      <circle cx="57" cy="60" r="6" fill="#fff"/><circle cx="71" cy="60" r="6" fill="#fff"/>
+      <circle cx="58" cy="60" r="3.2" fill="#222"/><circle cx="72" cy="60" r="3.2" fill="#222"/>
+      <ellipse cx="64" cy="68" rx="3.5" ry="2.6" fill="#c95b6c"/>
+      <path d="M59 73 Q64 78 69 73" fill="none" stroke="#3b2820" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="64" cy="96" rx="5" ry="9" fill="#555"/>
+      <ellipse cx="64" cy="96" rx="2" ry="7" fill="#ddd"/>
+      ${hat}
+    </svg>`;
+  }
+
+  function hmSave() { hmSet('state', hmState); }
+  function hmFloat(txt) {
+    const st = document.getElementById('hm-stage');
+    if (!st) return;
+    const el = document.createElement('div');
+    el.className = 'home-float';
+    el.textContent = txt;
+    st.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+  function hmSpeak(txt) {
+    const el = document.getElementById('hm-speech');
+    if (el) el.textContent = txt;
+  }
+  function hmBounce() {
+    const b = document.getElementById('hm-pet-btn');
+    if (!b) return;
+    b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
+  }
+  function hmMissionStatus() {
+    const todosDone = getTodos().filter(t => t.done).length;
+    const diaryDone = getAllDiaries().some(d => d.date === today);
+    const rtsDone = getRoutines().some(r => isRoutineDone(today, r.id));
+    return [
+      { id: 'todo', title: '할일 1개 이상 완료하기', reward: 50, ok: todosDone > 0 },
+      { id: 'diary', title: '오늘 일기 한 줄 쓰기', reward: 60, ok: diaryDone },
+      { id: 'routine', title: '오늘 루틴 체크하기', reward: 50, ok: rtsDone }
+    ];
+  }
+  function hmIsClaimed(id) { return hmMissionClaimed[id] === today; }
+
+  function renderHome() {
+    const cEl = document.getElementById('hm-cookies');
+    if (!cEl) return;
+    const need = hmNeedExp(hmState.lv);
+    cEl.textContent = hmState.cookies.toLocaleString('ko-KR');
+    document.getElementById('hm-lv').textContent = hmState.lv;
+    document.getElementById('hm-name').textContent = hmState.name;
+    document.getElementById('hm-exp-txt').textContent = `EXP ${hmState.exp} / ${need}`;
+    document.getElementById('hm-exp-fill').style.width = `${Math.min(100, Math.round((hmState.exp / need) * 100))}%`;
+    document.getElementById('hm-pet-svg').innerHTML = hmPetSvg(hmState.species, hmState.hat);
+    const stage = document.getElementById('hm-stage');
+    stage.className = 'home-stage' + (hmState.bg === 'night' ? ' bg-night' : hmState.bg === 'pink' ? ' bg-pink' : hmState.bg === 'mint' ? ' bg-mint' : '');
+    document.getElementById('hm-dot-fortune').style.display = hmFortuneDay === today ? 'none' : 'flex';
+    document.getElementById('hm-dot-check').style.display = hmCheckDay === today ? 'none' : 'flex';
+    const hasMission = hmMissionStatus().some(m => m.ok && !hmIsClaimed(m.id));
+    document.getElementById('hm-dot-mission').style.display = hasMission ? 'flex' : 'none';
+  }
+
+  function hmAddExp(amt) {
+    hmState.exp += amt;
+    let lvUp = false;
+    while (hmState.exp >= hmNeedExp(hmState.lv)) {
+      hmState.exp -= hmNeedExp(hmState.lv);
+      hmState.lv += 1;
+      lvUp = true;
+    }
+    hmSave(); renderHome();
+    return lvUp;
+  }
+
+  document.getElementById('hm-open-cal').addEventListener('click', () => switchTab('calendar'));
+  document.getElementById('hm-pet-btn').addEventListener('click', () => {
+    const lines = ['히히, 오늘도 화이팅이에요! 💗', `${hmState.name} 기분이 최고예요!`, '미니게임으로 쿠키 모아 보세요 🎮', '밥 주시면 쑥쑥 클게요!'];
+    hmSpeak(lines[Math.floor(Math.random() * lines.length)]);
+    hmBounce(); hmFloat('💗');
+  });
+  document.querySelectorAll('[data-hm-act]').forEach(btn => btn.addEventListener('click', () => {
+    const act = btn.dataset.hmAct;
+    const cfg = { play: { cost: 25, exp: 28, msg: '신나게 놀았어요! 🎾' }, pet: { cost: 50, exp: 60, msg: '쓰담쓰담 너무 좋아요 💗' }, feed: { cost: 100, exp: 130, msg: '냠냠! 맛있게 잘 먹었어요 🍪' } }[act];
+    if (hmState.cookies < cfg.cost) {
+      hmSpeak('쿠키가 부족해요! 출석·미니게임으로 모아 보세요 🍪');
+      return;
+    }
+    hmState.cookies -= cfg.cost;
+    const lvUp = hmAddExp(cfg.exp);
+    hmBounce();
+    hmFloat(lvUp ? `🎉 Lv.${hmState.lv}!` : `EXP +${cfg.exp}`);
+    hmSpeak(lvUp ? `와아! 레벨 ${hmState.lv}이 되었어요! 🎉` : cfg.msg);
+  }));
+
+  function hmOpenModal(title, html) {
+    document.getElementById('hm-modal-title').textContent = title;
+    document.getElementById('hm-modal-body').innerHTML = html;
+    openSheet('sheet-home-modal');
+  }
+
+  document.getElementById('hm-btn-fortune').addEventListener('click', () => {
+    const seed = Number(today.replace(/-/g, ''));
+    const f = HM_FORTUNES[seed % HM_FORTUNES.length];
+    const got = hmFortuneDay === today;
+    hmOpenModal(`🥠 ${today.slice(5).replace('-', '월 ')}일 오늘의 운세`, `
+      <div style="text-align:center;font-size:17px;font-weight:800;margin-bottom:12px;">${f.head}</div>
+      <div style="background:var(--fill);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;margin-bottom:12px;">
+        <div><div style="font-size:13px;font-weight:800;color:#12b886;margin-bottom:2px;">💰 재물운</div><div style="font-size:13px;line-height:1.45;">${f.money}</div></div>
+        <div><div style="font-size:13px;font-weight:800;color:#f06595;margin-bottom:2px;">💗 애정운</div><div style="font-size:13px;line-height:1.45;">${f.love}</div></div>
+        <div><div style="font-size:13px;font-weight:800;color:#fab005;margin-bottom:2px;">👑 성공운</div><div style="font-size:13px;line-height:1.45;">${f.work}</div></div>
+      </div>
+      <div style="text-align:center;font-size:12.5px;color:var(--quiet);margin-bottom:12px;">오늘의 아이템: <strong style="color:var(--text);">${f.item}</strong> — ${f.itemDesc}</div>
+      <button type="button" class="btn primary" id="hm-claim-f" style="width:100%;" ${got ? 'disabled' : ''}>${got ? '오늘 펫쿠키 받음 ✓' : '펫쿠키 +30 받기'}</button>
+    `);
+    const bf = document.getElementById('hm-claim-f');
+    if (bf && !got) bf.addEventListener('click', () => {
+      hmFortuneDay = today; hmSet('fortuneDay', today);
+      hmState.cookies += 30; hmSave(); renderHome();
+      hmFloat('🍪 +30'); closeSheet('sheet-home-modal');
+    });
+  });
+
+  document.getElementById('hm-btn-check').addEventListener('click', () => {
+    const got = hmCheckDay === today;
+    const dayIdx = hmState.streak % 7;
+    const circles = HM_CHECK_REWARDS.map((r, i) => {
+      const done = got ? i < ((hmState.streak % 7) || 7) : i < dayIdx;
+      const cur = !got && i === dayIdx;
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+        <span style="font-size:10px;font-weight:800;color:${cur ? '#12b886' : 'transparent'};">${i + 1}일차</span>
+        <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:${done ? '#12b886' : 'var(--fill)'};color:${done ? '#fff' : i === 6 ? '#12b886' : 'var(--text)'};border:${cur ? '2px solid #12b886' : '1px solid var(--fill-strong)'};">${done ? '✓' : r}</div>
+      </div>`;
+    }).join('');
+    const nextReward = HM_CHECK_REWARDS[dayIdx];
+    hmOpenModal('📅 출석체크', `
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--quiet);margin-bottom:3px;">7일 연속 출석체크하고</div>
+        <div style="font-size:21px;font-weight:900;">200 펫쿠키 받기</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:4px;margin-bottom:16px;">${circles}</div>
+      <button type="button" class="btn primary" id="hm-claim-c" style="width:100%;" ${got ? 'disabled' : ''}>${got ? '오늘 출석 완료 ✓' : `출석체크하고 펫쿠키 +${nextReward} 받기`}</button>
+    `);
+    const bc = document.getElementById('hm-claim-c');
+    if (bc && !got) bc.addEventListener('click', () => {
+      hmCheckDay = today; hmSet('checkDay', today);
+      hmState.streak += 1; hmState.cookies += nextReward; hmSave(); renderHome();
+      hmFloat(`🍪 +${nextReward}`); closeSheet('sheet-home-modal');
+    });
+  });
+
+  document.getElementById('hm-btn-mission').addEventListener('click', () => {
+    const list = hmMissionStatus();
+    const html = list.map(m => {
+      const cl = hmIsClaimed(m.id);
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border-radius:14px;background:var(--fill);margin-bottom:8px;">
+        <div><div style="font-size:13.5px;font-weight:700;">${m.title}</div><div style="font-size:12px;color:var(--quiet);">보상 🍪 +${m.reward}</div></div>
+        <button type="button" class="btn small ${m.ok && !cl ? 'primary' : ''}" data-hm-m="${m.id}" ${!m.ok || cl ? 'disabled' : ''}>${cl ? '완료' : m.ok ? '받기' : '진행중'}</button>
+      </div>`;
+    }).join('');
+    hmOpenModal('🎯 하루노트 성장미션', html);
+    document.querySelectorAll('[data-hm-m]').forEach(b => b.addEventListener('click', () => {
+      const m = list.find(x => x.id === b.dataset.hmM);
+      if (!m || !m.ok || hmIsClaimed(m.id)) return;
+      hmMissionClaimed[m.id] = today; hmSet('missionDay', hmMissionClaimed);
+      hmState.cookies += m.reward; hmSave(); renderHome();
+      hmFloat(`🍪 +${m.reward}`); closeSheet('sheet-home-modal');
+    }));
+  });
+
+  document.getElementById('hm-btn-game').addEventListener('click', () => {
+    const pairs = ['🐶','🐱','🐰','🍪','⭐','💗'];
+    const deck = pairs.concat(pairs).sort(() => Math.random() - 0.5);
+    let flipped = [], matched = 0, lock = false;
+    hmOpenModal('🎮 펫 짝맞추기 미니게임', `
+      <div style="text-align:center;font-size:12.5px;color:var(--quiet);margin-bottom:10px;">같은 그림 6쌍을 모두 맞추면 <strong>펫쿠키 +50!</strong></div>
+      <div id="hm-mem-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;"></div>
+      <div id="hm-mem-msg" style="text-align:center;font-size:13px;font-weight:700;min-height:20px;"></div>
+    `);
+    const grid = document.getElementById('hm-mem-grid');
+    deck.forEach((em, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'height:56px;border-radius:14px;border:1px solid var(--fill-strong);background:var(--fill);font-size:24px;cursor:pointer;';
+      b.textContent = '?';
+      b.addEventListener('click', () => {
+        if (lock || b.dataset.done || b.dataset.open) return;
+        b.textContent = em; b.dataset.open = '1';
+        flipped.push({ b, em });
+        if (flipped.length === 2) {
+          lock = true;
+          const [a, c] = flipped;
+          if (a.em === c.em) {
+            a.b.dataset.done = '1'; c.b.dataset.done = '1';
+            a.b.style.opacity = '.55'; c.b.style.opacity = '.55';
+            matched += 1; flipped = []; lock = false;
+            if (matched === pairs.length) {
+              hmState.cookies += 50; hmSave(); renderHome();
+              document.getElementById('hm-mem-msg').textContent = '🎉 완료! 펫쿠키 +50 받았어요!';
+              hmFloat('🍪 +50');
+            }
+          } else {
+            setTimeout(() => {
+              a.b.textContent = '?'; c.b.textContent = '?';
+              delete a.b.dataset.open; delete c.b.dataset.open;
+              flipped = []; lock = false;
+            }, 520);
+          }
+        }
+      });
+      grid.appendChild(b);
+    });
+  });
+
+  document.getElementById('hm-btn-deco').addEventListener('click', () => {
+    let pickSp = hmState.species, pickBg = hmState.bg, pickHat = hmState.hat;
+    function drawDeco() {
+      const spHtml = HM_SPECIES.map(s => `<button type="button" class="btn small ${pickSp === s.id ? 'primary' : ''}" data-hm-sp="${s.id}">${s.name}</button>`).join('');
+      const bgs = [{ id: 'default', n: '포근한 방' }, { id: 'pink', n: '핑크 룸' }, { id: 'mint', n: '민트 정원' }, { id: 'night', n: '밤하늘' }];
+      const bgHtml = bgs.map(b => `<button type="button" class="btn small ${pickBg === b.id ? 'primary' : ''}" data-hm-bg="${b.id}">${b.n}</button>`).join('');
+      const hatHtml = HM_HATS.map(h => {
+        const owned = hmState.ownedHats.includes(h.id);
+        return `<button type="button" class="btn small ${pickHat === h.id ? 'primary' : ''}" data-hm-hat="${h.id}" style="display:flex;flex-direction:column;height:auto;padding:8px 4px;gap:2px;">
+          <span style="font-size:18px;">${h.em}</span>
+          <span style="font-size:11px;">${h.name}</span>
+          <span style="font-size:10px;opacity:.75;">${owned ? '보유' : '🍪 ' + h.cost}</span>
+        </button>`;
+      }).join('');
+      hmOpenModal('✨ 꾸미기', `
+        <div style="display:flex;justify-content:center;margin-bottom:8px;"><div style="width:92px;height:92px;">${hmPetSvg(pickSp, pickHat)}</div></div>
+        <div class="field"><span class="field-label">이름</span><input class="input" id="hm-name-inp" value="${esc(hmState.name)}" maxlength="10"></div>
+        <div class="field"><span class="field-label">모자 · 안경</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${hatHtml}</div></div>
+        <div class="field"><span class="field-label">캐릭터</span><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">${spHtml}</div></div>
+        <div class="field"><span class="field-label">배경 테마</span><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">${bgHtml}</div></div>
+        <button type="button" class="btn primary" id="hm-deco-save" style="width:100%;">저장</button>
+      `);
+      document.querySelectorAll('[data-hm-sp]').forEach(b => b.addEventListener('click', () => { pickSp = b.dataset.hmSp; drawDeco(); }));
+      document.querySelectorAll('[data-hm-bg]').forEach(b => b.addEventListener('click', () => { pickBg = b.dataset.hmBg; drawDeco(); }));
+      document.querySelectorAll('[data-hm-hat]').forEach(b => b.addEventListener('click', () => {
+        const h = HM_HATS.find(x => x.id === b.dataset.hmHat);
+        if (!hmState.ownedHats.includes(h.id)) {
+          if (hmState.cookies < h.cost) { hmSpeak('쿠키가 부족해요! 🍪'); return; }
+          hmState.cookies -= h.cost;
+          hmState.ownedHats.push(h.id);
+          hmSave();
+        }
+        pickHat = h.id; drawDeco();
+      }));
+      document.getElementById('hm-deco-save').addEventListener('click', () => {
+        hmState.species = pickSp; hmState.bg = pickBg; hmState.hat = pickHat;
+        hmState.name = document.getElementById('hm-name-inp').value.trim() || hmState.name;
+        hmSave(); renderHome(); closeSheet('sheet-home-modal');
+      });
+    }
+    drawDeco();
+  });
+
+  const HM_FOODS = [
+    { id: 'seed', em: '🌻', name: '해바라기씨', desc: 'EXP +20', cost: 15, exp: 20, msg: '오독오독 맛있어요! 🌻' },
+    { id: 'feed1', em: '🥣', name: '영양 사료', desc: 'EXP +58', cost: 40, exp: 58, msg: '든든하게 배불러요! 🥣' },
+    { id: 'snack', em: '🐟', name: '연어 간식', desc: 'EXP +105', cost: 70, exp: 105, msg: '우와아 최고예요! 🐟' },
+    { id: 'cake', em: '🎂', name: '특제 케이크', desc: 'EXP +190', cost: 120, exp: 190, msg: '행복이 폭발했어요! 🎂' }
+  ];
+  document.getElementById('hm-btn-shop').addEventListener('click', () => {
+    const fHtml = HM_FOODS.map(f => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border-radius:14px;background:var(--fill);margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span style="font-size:24px;">${f.em}</span>
+          <div><div style="font-size:13.5px;font-weight:700;">${f.name}</div><div style="font-size:11.5px;color:var(--quiet);">${f.desc}</div></div>
+        </div>
+        <button type="button" class="btn small primary" data-hm-food="${f.id}" ${hmState.cookies < f.cost ? 'disabled' : ''}>🍪 ${f.cost}</button>
+      </div>`).join('');
+    hmOpenModal('🛍️ 음식 · 사료 상점', fHtml + `<button type="button" class="btn" id="hm-shop-to-deco" style="width:100%;margin-top:4px;">✨ 모자 · 안경 · 방 꾸미기 가기</button>`);
+    document.querySelectorAll('[data-hm-food]').forEach(b => b.addEventListener('click', () => {
+      const f = HM_FOODS.find(x => x.id === b.dataset.hmFood);
+      if (!f || hmState.cookies < f.cost) return;
+      hmState.cookies -= f.cost;
+      const lvUp = hmAddExp(f.exp);
+      hmBounce();
+      hmFloat(lvUp ? `🎉 Lv.${hmState.lv}!` : `${f.em} EXP +${f.exp}`);
+      hmSpeak(lvUp ? `와아! 레벨 ${hmState.lv}이 되었어요! 🎉` : f.msg);
+      closeSheet('sheet-home-modal');
+    }));
+    document.getElementById('hm-shop-to-deco').addEventListener('click', () => {
+      document.getElementById('hm-btn-deco').click();
+    });
+  });
+  window.hmReady = true;
+  renderHome();
 </script>
+
 </body>
 </html>
