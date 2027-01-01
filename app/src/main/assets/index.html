@@ -1106,6 +1106,91 @@ button, input, textarea, select {
 }
 .dday-count.is-today { font-size: 14px; color: var(--accent); background: var(--tint-blue); padding: 4px 10px; border-radius: 999px; }
 .dday-count.is-past { color: var(--quiet); }
+
+/* Floating Calendar Add Pill & Day Popup Card */
+.cal-fab-add {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 14px);
+  z-index: 45;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 210px;
+  padding: 13px 20px 13px 22px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--fill-strong);
+  box-shadow: 0 8px 26px rgba(0,0,0,.32);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#view-calendar.active .cal-fab-add { display: inline-flex; }
+.cal-fab-add:active { transform: translateX(-50%) scale(.97); }
+.cal-fab-plus { font-size: 22px; font-weight: 400; line-height: 1; opacity: .9; }
+
+#sheet-day-popup {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 115;
+}
+#sheet-day-popup .dp-card {
+  width: 100%;
+  max-width: 390px;
+  max-height: 82dvh;
+  background: var(--card);
+  border: 1px solid var(--fill-strong);
+  border-radius: 28px;
+  padding: 22px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  overflow: hidden;
+}
+.dp-head { display: flex; align-items: center; justify-content: space-between; }
+.dp-date-wrap { display: flex; align-items: center; gap: 12px; }
+.dp-date-badge {
+  min-width: 38px; height: 38px; border-radius: 12px; padding: 0 8px;
+  background: var(--key); color: var(--on-key);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800;
+}
+.dp-date-badge.is-red { background: var(--red); color: #FFFFFF; }
+.dp-date-badge.is-blue { background: var(--blue); color: #FFFFFF; }
+.dp-dow { font-size: 16px; font-weight: 700; color: var(--text); }
+.dp-dow.is-red { color: var(--red); }
+.dp-dow.is-blue { color: var(--blue); }
+.dp-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.dp-allday {
+  width: 100%; border: 0; border-radius: 16px; padding: 14px 16px;
+  text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.dp-allday-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.dp-allday-sub { font-size: 12px; opacity: .78; margin-top: 3px; }
+.dp-timed {
+  width: 100%; border: 0; background: transparent; padding: 10px 4px;
+  border-bottom: 1px solid var(--fill-strong);
+  display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; color: var(--text);
+}
+.dp-timed:last-child { border-bottom: 0; }
+.dp-time { width: 46px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--text); }
+.dp-vbar { width: 4px; align-self: stretch; border-radius: 999px; flex-shrink: 0; }
+.dp-timed-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.dp-timed-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+.dp-add-btn {
+  width: 100%; border: 1px solid var(--fill-strong); border-radius: 999px;
+  background: var(--fill); color: var(--text);
+  padding: 14px 20px; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
+.dp-add-btn:active { opacity: .85; }
+#view-calendar { padding-bottom: 84px; }
 .sal-settled-badge {
   display: inline-block; font-size: 10px; font-weight: 800;
   padding: 2px 6px; border-radius: 999px; margin-left: 4px;
@@ -1565,6 +1650,10 @@ button, input, textarea, select {
 <div class="app">
   <!-- CALENDAR VIEW -->
   <section id="view-calendar" class="view active" aria-label="캘린더">
+    <button type="button" class="cal-fab-add" id="cal-fab-add">
+      <span id="cal-fab-label">오늘 일정 추가</span>
+      <span class="cal-fab-plus">+</span>
+    </button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">캘린더</h1>
@@ -2368,6 +2457,24 @@ button, input, textarea, select {
   </div>
 </div>
 
+<!-- DAY POPUP CARD -->
+<div class="backdrop" id="sheet-day-popup" aria-hidden="true">
+  <div class="dp-card" role="dialog" aria-modal="true">
+    <div class="dp-head">
+      <div class="dp-date-wrap">
+        <span class="dp-date-badge" id="dp-date-badge">1</span>
+        <span class="dp-dow" id="dp-dow">금요일</span>
+      </div>
+      <button class="icon-btn" data-close="sheet-day-popup" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="dp-list" id="dp-list"></div>
+    <button type="button" class="dp-add-btn" id="dp-add-btn">
+      <span id="dp-add-label">일정 추가</span>
+      <span style="font-size:22px;font-weight:400;line-height:1;">+</span>
+    </button>
+  </div>
+</div>
+
 <!-- DDAY SHEET -->
 <div class="backdrop" id="sheet-dday" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true">
@@ -2835,7 +2942,15 @@ button, input, textarea, select {
       const d = parseDateStr(state.selectedDate);
       state.calYear = d.getFullYear(); state.calMonth = d.getMonth();
       saveSession(); renderCalendar();
+      openDayPopup(state.selectedDate);
     }));
+
+    // Floating add button label
+    const fabLbl = document.getElementById('cal-fab-label');
+    if (fabLbl) {
+      const sd = parseDateStr(state.selectedDate);
+      fabLbl.textContent = `${sd.getMonth() + 1}월 ${sd.getDate()}일에 추가`;
+    }
 
     // Quick overview tiles
     const openTodos = getTodos().filter(t => !t.done).length;
@@ -5381,6 +5496,67 @@ button, input, textarea, select {
   document.getElementById('sal-add-wp-btn').addEventListener('click', () => openWpModal(null));
   document.getElementById('sal-add-shift-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
   document.getElementById('sal-day-add-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
+
+  // DAY POPUP CARD & FLOATING ADD BUTTON
+  let dpDate = today;
+  function openDayPopup(iso) {
+    dpDate = iso || state.selectedDate || today;
+    const d = parseDateStr(dpDate);
+    const dow = d.getDay();
+    const dowFull = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][dow];
+    const badgeEl = document.getElementById('dp-date-badge');
+    const dowEl = document.getElementById('dp-dow');
+    badgeEl.textContent = String(d.getDate());
+    badgeEl.className = 'dp-date-badge' + (dow === 0 || dpDate === today ? ' is-red' : (dow === 6 ? ' is-blue' : ''));
+    dowEl.textContent = dowFull;
+    dowEl.className = 'dp-dow' + (dow === 0 || dpDate === today ? ' is-red' : (dow === 6 ? ' is-blue' : ''));
+    document.getElementById('dp-add-label').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일에 추가`;
+
+    const evs = getEvents().filter(e => e.date === dpDate);
+    const mmdd = dpDate.slice(5, 10);
+    const ddays = (typeof getDdays === 'function' ? getDdays() : []).filter(x => (x.date || '').slice(5, 10) === mmdd);
+    const listEl = document.getElementById('dp-list');
+    const parts = [];
+    ddays.forEach(dd => {
+      parts.push(`<div class="dp-allday c-pink"><div><div class="dp-allday-title">🎉 ${esc(dd.title)}</div><div class="dp-allday-sub">기념일${dd.lunar ? ` · 음력 ${esc(dd.lunar)}` : ''}</div></div></div>`);
+    });
+    const allDayEvs = evs.filter(e => !e.time);
+    const timedEvs = evs.filter(e => !!e.time).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    allDayEvs.forEach(ev => {
+      const c = ev.color || 'blue';
+      parts.push(`<button type="button" class="dp-allday c-${esc(c)}" data-dp-ev="${esc(ev.id)}"><div><div class="dp-allday-title">${esc(ev.title)}</div><div class="dp-allday-sub">하루 종일${ev.note ? ` · ${esc(ev.note)}` : ''}</div></div></button>`);
+    });
+    timedEvs.forEach(ev => {
+      const c = ev.color || 'blue';
+      const barBg = `var(--${c === 'none' ? 'quiet' : c})`;
+      parts.push(`<button type="button" class="dp-timed" data-dp-ev="${esc(ev.id)}">
+        <span class="dp-time">${esc(ev.time)}</span>
+        <span class="dp-vbar" style="background:${barBg};"></span>
+        <div style="flex:1;min-width:0;">
+          <div class="dp-timed-title">${esc(ev.title)}</div>
+          ${ev.note ? `<div class="dp-timed-sub">${esc(ev.note)}</div>` : ''}
+        </div>
+      </button>`);
+    });
+    if (!parts.length) {
+      parts.push(`<div class="empty-line" style="padding:28px 0;">이 날 등록된 일정이 없어요.</div>`);
+    }
+    listEl.innerHTML = parts.join('');
+    listEl.querySelectorAll('[data-dp-ev]').forEach(btn => btn.addEventListener('click', () => {
+      const ev = getEvents().find(x => x.id === btn.dataset.dpEv);
+      closeSheet('sheet-day-popup');
+      if (ev) openEventModal(ev);
+    }));
+    openSheet('sheet-day-popup');
+  }
+  document.getElementById('dp-add-btn').addEventListener('click', () => {
+    closeSheet('sheet-day-popup');
+    state.selectedDate = dpDate;
+    openEventModal(null);
+  });
+  document.getElementById('cal-fab-add').addEventListener('click', () => {
+    openEventModal(null);
+  });
 
   // ANNIVERSARY / D-DAY (기념일)
   const STARTER_DDAYS = [
