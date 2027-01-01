@@ -4552,24 +4552,34 @@ button, input, textarea, select {
     const basePay = shiftsInMonth.reduce((s, x) => s + shiftPayOf(x, wp) - Number(x.extra || 0), 0);
     const extraPay = shiftsInMonth.reduce((s, x) => s + Number(x.extra || 0), 0);
 
-    // Group hourly shifts by Mon-based week for 주휴수당 (15h+ weekly)
-    const weekMap = {};
-    shiftsInMonth.forEach(s => {
-      const type = s.payType || wp.payType || 'hourly';
-      if (type !== 'hourly') return;
-      const d = parseDateStr(s.date);
-      const dow = (d.getDay() + 6) % 7; // Mon=0..Sun=6
-      const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
-      const wk = `${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}`;
-      weekMap[wk] = (weekMap[wk] || 0) + Number(s.hours || 0) * 60 + Number(s.mins || 0);
-    });
-    const weeks = Object.keys(weekMap).sort().map(wk => {
-      const mins = weekMap[wk];
-      const hrs = mins / 60;
-      const eligible = !!wp.juhyu && hrs >= 15;
-      const jPay = eligible ? Math.round(Math.min(hrs, 40) / 40 * 8 * wage) : 0;
-      return { wk, mins, pay: jPay };
-    });
+    // Group hourly shifts by 7-day blocks starting on the 1st of the month (matches payslip app: 01.01-01.07, 01.08-01.14, ...)
+    let weeks = [];
+    let weekHeaderNote = '';
+    if (shiftsInMonth.length) {
+      const sampleDate = shiftsInMonth[0].date;
+      const sy = Number(sampleDate.slice(0, 4));
+      const sm = Number(sampleDate.slice(5, 7)); // 1..12
+      const lastDay = new Date(sy, sm, 0).getDate();
+      const firstDow = new Date(sy, sm - 1, 1).getDay();
+      const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+      weekHeaderNote = `한 주(${dowNames[firstDow]}~${dowNames[(firstDow + 6) % 7]}) 평균 시급`;
+      for (let start = 1; start <= lastDay; start += 7) {
+        const end = Math.min(start + 6, lastDay);
+        const startIso = `${sy}-${pad(sm)}-${pad(start)}`;
+        const endIso = `${sy}-${pad(sm)}-${pad(end)}`;
+        const mins = shiftsInMonth
+          .filter(s => (s.payType || wp.payType || 'hourly') === 'hourly' && s.date >= startIso && s.date <= endIso)
+          .reduce((acc, s) => acc + Number(s.hours || 0) * 60 + Number(s.mins || 0), 0);
+        const hrs = mins / 60;
+        const eligible = !!wp.juhyu && hrs >= 15;
+        const jPay = eligible ? Math.round(Math.min(hrs, 40) / 40 * 8 * wage) : 0;
+        weeks.push({
+          label: `${pad(sm)}.${pad(start)} - ${pad(sm)}.${pad(end)}`,
+          mins,
+          pay: jPay
+        });
+      }
+    }
     const juhyuPay = weeks.reduce((s, w) => s + w.pay, 0);
     const gross = basePay + extraPay + juhyuPay;
 
@@ -4603,7 +4613,7 @@ button, input, textarea, select {
     }
     const deductTotal = pension + health + ltc + emp + incTax + locTax;
     const net = gross - deductTotal;
-    return { days: daysSet.size, totalMins, basePay, extraPay, weeks, juhyuPay, gross, pension, health, ltc, emp, incTax, locTax, deductTotal, net };
+    return { days: daysSet.size, totalMins, basePay, extraPay, weeks, weekHeaderNote, juhyuPay, gross, pension, health, ltc, emp, incTax, locTax, deductTotal, net };
   }
 
   function openWpModal(wp) {
@@ -4897,18 +4907,21 @@ button, input, textarea, select {
     if (!targetWps.length) {
       slipEl.innerHTML = `<div class="card empty-line">아직 근무지가 없어요. + 근무지 버튼으로 추가해 보세요!</div>`;
     } else {
-      const agg = { days: 0, totalMins: 0, basePay: 0, juhyuPay: 0, gross: 0, pension: 0, health: 0, ltc: 0, emp: 0, incTax: 0, locTax: 0, deductTotal: 0, net: 0, weeks: [] };
+      const agg = { days: 0, totalMins: 0, basePay: 0, juhyuPay: 0, gross: 0, pension: 0, health: 0, ltc: 0, emp: 0, incTax: 0, locTax: 0, deductTotal: 0, net: 0, weeks: [], weekHeaderNote: '' };
       targetWps.forEach(wp => {
         const r = calcPayslip(wp, monthShifts.filter(s => s.wpId === wp.id));
         agg.days += r.days; agg.totalMins += r.totalMins; agg.basePay += r.basePay; agg.juhyuPay += r.juhyuPay;
         agg.gross += r.gross; agg.pension += r.pension; agg.health += r.health; agg.ltc += r.ltc; agg.emp += r.emp;
         agg.incTax += r.incTax; agg.locTax += r.locTax; agg.deductTotal += r.deductTotal; agg.net += r.net;
-        if (targetWps.length === 1) agg.weeks = r.weeks;
+        if (targetWps.length === 1) { agg.weeks = r.weeks; agg.weekHeaderNote = r.weekHeaderNote; }
       });
+      const baseNote = targetWps.length === 1 && targetWps[0].payType !== 'daily'
+        ? `${fmtWon(targetWps[0].wage)} x ${fmtHm(agg.totalMins)}`
+        : fmtHm(agg.totalMins);
       const weekRows = agg.weeks.map(w =>
-        `<div class="sal-slip-row" style="padding:5px 0 5px 10px;border-bottom:0;">
-          <span style="font-size:12px;color:var(--quiet);">${w.wk.slice(5)} 주 · ${fmtHm(w.mins)}</span>
-          <span style="font-size:12px;font-weight:700;color:${w.pay ? 'var(--text)' : 'var(--quiet)'};">${fmtWon(w.pay)}</span>
+        `<div class="sal-slip-row" style="padding:5px 0 5px 4px;border-bottom:0;opacity:${w.pay ? '1' : '.48'};">
+          <span style="font-size:13px;color:var(--quiet);">${esc(w.label)} • ${fmtHm(w.mins)}</span>
+          <span style="font-size:13px;font-weight:700;">${fmtWon(w.pay)}</span>
         </div>`
       ).join('');
       slipEl.innerHTML = `
@@ -4919,19 +4932,22 @@ button, input, textarea, select {
         </div>
         <div class="card">
           <div class="sal-slip-row">
-            <div><div class="sal-slip-lbl">기본급</div><div class="sal-slip-note">${fmtHm(agg.totalMins)}</div></div>
+            <div><div class="sal-slip-lbl">기본</div><div class="sal-slip-note">${baseNote}</div></div>
             <div class="sal-slip-val">${fmtWon(agg.basePay)}</div>
           </div>
           <div class="sal-slip-row" style="flex-direction:column;align-items:stretch;">
-            <div style="display:flex;justify-content:space-between;">
-              <div class="sal-slip-lbl">주휴수당</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <div class="sal-slip-lbl">주휴수당</div>
+                ${agg.weekHeaderNote ? `<div class="sal-slip-note">${esc(agg.weekHeaderNote)}</div>` : ''}
+              </div>
               <div class="sal-slip-val">${fmtWon(agg.juhyuPay)}</div>
             </div>
             ${weekRows}
           </div>
-          <div class="sal-slip-row" style="background:rgba(37,99,235,.08);margin:6px -6px 0;padding:10px 12px;border-radius:10px;border-bottom:0;">
-            <div class="sal-slip-lbl" style="color:var(--accent);">세전 합계</div>
-            <div class="sal-slip-val" style="color:var(--accent);">${fmtWon(agg.gross)}</div>
+          <div class="sal-slip-row" style="background:rgba(47,124,246,.1);margin:6px -6px 0;padding:12px 14px;border-radius:12px;border-bottom:0;">
+            <div class="sal-slip-lbl" style="color:var(--accent);font-weight:800;">받아야 할 돈</div>
+            <div class="sal-slip-val" style="color:var(--accent);font-size:16px;">+${fmtWon(agg.gross)}</div>
           </div>
         </div>
         <div class="card">
