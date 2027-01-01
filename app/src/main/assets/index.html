@@ -1866,6 +1866,80 @@ button, input, textarea, select {
 .hr-cal-cell.part .hr-cal-ratio { color: var(--hr-part-text); }
 .hr-cal-cell.selected .hr-cal-ratio { color: var(--on-key); opacity: .85; }
 .hr-cal-summary { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--fill-strong); font-size: 12px; font-weight: 600; color: var(--quiet); text-align: center; }
+
+/* ===== HOME PET ROOM BACKGROUNDS (8) ===== */
+.home-stage { isolation: isolate; }
+.hm-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.hm-bg svg.hm-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.home-stage > .home-speech, .home-stage > .home-pet-btn { position: relative; z-index: 1; }
+.home-stage > .home-float { z-index: 2; }
+.home-stage.hm-bg-sky { background: linear-gradient(180deg, #BFE6FF 0%, #EAF7FF 62%, #A9DFA0 62%, #7CCB86 100%); }
+.home-stage.hm-bg-sakura { background: linear-gradient(180deg, #FFDCE8 0%, #FFF1F5 58%, #EDB4C4 58%, #E3A1B5 100%); }
+.home-stage.hm-bg-room { background: linear-gradient(180deg, #F6EBDD 0%, #F6EBDD 68%, #D9AE83 68%, #C9996C 100%); }
+.home-stage.hm-bg-night { background: linear-gradient(180deg, #1B2350 0%, #2E3A72 55%, #232B4E 55%, #1E2748 100%); }
+.home-stage.hm-bg-sunset { background: linear-gradient(180deg, #FFC9A3 0%, #FFA9B8 38%, #C9A7E8 58%, #5E529E 100%); }
+.home-stage.hm-bg-picnic { background: linear-gradient(180deg, #FFF4E6 0%, #FFE7EC 100%); }
+.home-stage.hm-bg-lavender { background: linear-gradient(180deg, #ECE1FB 0%, #D9C7F2 55%, #8F6FC4 100%); }
+.home-stage.hm-bg-peach { background: linear-gradient(135deg, #FFE0C2 0%, #FFD1D8 50%, #F9C6E4 100%); }
+.hm-deco-preview { position: relative; width: 104px; height: 104px; border-radius: 22px; overflow: hidden; border: 1px solid var(--fill-strong); background: var(--fill); isolation: isolate; }
+.hm-deco-bg { position: absolute; inset: 0; z-index: 0; }
+.hm-deco-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hm-deco-pet { position: absolute; inset: 12px 10px 4px; z-index: 1; display: flex; align-items: center; justify-content: center; }
+.hm-deco-pet svg { width: 100%; height: 100%; }
+.hm-bg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hm-bg-opt { position: relative; border: 1px solid var(--fill-strong); background: var(--fill); border-radius: 14px; padding: 0; overflow: hidden; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; text-align: center; }
+.hm-bg-opt:active { transform: scale(.97); }
+.hm-bg-opt .hm-bg-thumb { position: relative; display: block; width: 100%; height: 74px; overflow: hidden; }
+.hm-bg-opt .hm-bg-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hm-bg-opt .hm-bg-name { display: block; padding: 6px 4px; font-size: 11.5px; font-weight: 800; text-align: center; background: var(--card); color: var(--text); }
+.hm-bg-opt.selected { box-shadow: 0 0 0 2px var(--key); border-color: var(--key); }
+.hm-bg-opt.selected .hm-bg-name { color: var(--key); }
+
+/* ===== HOME MINI-GAME ARCADE ===== */
+.mg-intro { text-align: center; font-size: 12.5px; color: var(--quiet); margin-bottom: 12px; }
+.mg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mg-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px 12px 12px; border-radius: 18px; border: 1px solid var(--fill-strong); background: var(--fill); color: var(--text); cursor: pointer; font-family: inherit; min-height: 116px; transition: transform .12s ease; }
+.mg-card:active { transform: scale(.97); }
+.mg-card-ico { font-size: 28px; line-height: 1; }
+.mg-card-name { font-size: 14.5px; font-weight: 800; }
+.mg-card-desc { font-size: 11.5px; color: var(--quiet); font-weight: 600; line-height: 1.35; }
+.mg-card-reward { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: var(--card); color: var(--text); border: 1px solid var(--fill-strong); }
+.mg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mg-chip { font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: var(--fill); color: var(--text); white-space: nowrap; }
+.mg-desc { text-align: center; font-size: 12.5px; color: var(--quiet); margin-bottom: 10px; line-height: 1.45; }
+.mg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.mg-stat { background: var(--fill); border-radius: 14px; padding: 9px 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.mg-stat b { color: var(--text); font-size: 17px; font-weight: 900; margin-left: 3px; }
+.mg-result { text-align: center; font-size: 13.5px; font-weight: 800; min-height: 22px; margin: 10px 0; line-height: 1.4; }
+.mg-actions { display: flex; gap: 8px; margin-top: 10px; }
+.mg-actions .btn { flex: 1; }
+#hm-mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.mg-mem-card { height: 56px; border-radius: 14px; border: 1px solid var(--fill-strong); background: var(--fill); font-size: 24px; cursor: pointer; color: var(--text); font-family: inherit; }
+.mg-mole-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.mg-mole-hole { height: 68px; border-radius: 16px; border: 0; background: radial-gradient(120% 90% at 50% 15%, var(--fill) 55%, var(--fill-strong) 100%); cursor: pointer; font-size: 30px; display: flex; align-items: center; justify-content: center; padding: 0; position: relative; overflow: hidden; transition: transform .08s ease; font-family: inherit; color: var(--text); }
+.mg-mole-hole:active { transform: scale(.95); }
+.mg-mole-hole[data-state="mole"] { background: radial-gradient(120% 90% at 50% 15%, #FFE0B2 55%, #F3B56B 100%); }
+.mg-mole-hole[data-state="gold"] { background: radial-gradient(120% 90% at 50% 15%, #FFF3BF 55%, #FFC94D 100%); box-shadow: 0 0 0 2px #FFC94D inset; }
+.mg-mole-hole.hit { background: var(--fill-strong); animation: mgPop .22s ease; }
+@keyframes mgPop { 0% { transform: scale(.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.mg-rps-arena { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 18px; background: var(--fill); margin-bottom: 4px; }
+.mg-rps-side { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.mg-rps-emoji { font-size: 36px; line-height: 1.15; height: 46px; display: flex; align-items: center; }
+.mg-rps-lb { font-size: 11px; font-weight: 700; color: var(--quiet); }
+.mg-rps-vs { font-size: 13px; font-weight: 900; color: var(--quiet); }
+.mg-rps-streak { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--quiet); margin-bottom: 10px; }
+.mg-rps-streak b { color: var(--text); font-weight: 900; }
+.mg-rps-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mg-rps-btn { border: 1px solid var(--fill-strong); background: var(--fill); color: var(--text); border-radius: 18px; padding: 12px 4px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 78px; }
+.mg-rps-btn .em { font-size: 30px; line-height: 1; }
+.mg-rps-btn:active { transform: scale(.95); }
+.mg-num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
+.mg-num-cell { height: 58px; border-radius: 14px; border: 1px solid var(--fill-strong); background: var(--fill); color: var(--text); font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer; transition: transform .08s ease, opacity .15s ease; }
+.mg-num-cell:active { transform: scale(.95); }
+.mg-num-cell.done { background: var(--hr-done-soft, #dcfce7); border-color: var(--hr-done, #22c55e); color: var(--hr-done-text, #15803d); opacity: .55; }
+.mg-num-cell.shake { animation: mgShake .28s ease; border-color: var(--red, #e03131); color: var(--red, #e03131); }
+@keyframes mgShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-3px); } }
+
 </style>
 </head>
 <body>
@@ -1920,6 +1994,7 @@ button, input, textarea, select {
         </button>
       </div>
       <div class="home-stage" id="hm-stage">
+        <div class="hm-bg" id="hm-bg" aria-hidden="true"></div>
         <div class="home-speech" id="hm-speech">오늘도 같이 기록해 볼까요? 💗</div>
         <button type="button" class="home-pet-btn" id="hm-pet-btn" aria-label="펫 쓰다듬기">
           <div id="hm-pet-svg"></div>
@@ -7023,7 +7098,7 @@ button, input, textarea, select {
   const hmGet = (k, d) => { try { const v = localStorage.getItem('hn:pet:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const hmSet = (k, v) => { try { localStorage.setItem('hn:pet:' + k, JSON.stringify(v)); } catch {} };
 
-  let hmState = hmGet('state', { cookies: 120, lv: 1, exp: 0, species: 'hamster', name: '강라이', bg: 'default', hat: 'none', ownedHats: ['none','chef','camp'], streak: 0 });
+  let hmState = hmGet('state', { cookies: 120, lv: 1, exp: 0, species: 'hamster', name: '강라이', bg: 'sky', hat: 'none', ownedHats: ['none','chef','camp'], streak: 0 });
   if (!hmState.ownedHats) hmState.ownedHats = ['none','chef','camp'];
   if (!hmState.hat) hmState.hat = 'none';
   let hmFortuneDay = hmGet('fortuneDay', '');
@@ -7102,7 +7177,11 @@ button, input, textarea, select {
     document.getElementById('hm-exp-fill').style.width = `${Math.min(100, Math.round((hmState.exp / need) * 100))}%`;
     document.getElementById('hm-pet-svg').innerHTML = hmPetSvg(hmState.species, hmState.hat);
     const stage = document.getElementById('hm-stage');
-    stage.className = 'home-stage' + (hmState.bg === 'night' ? ' bg-night' : hmState.bg === 'pink' ? ' bg-pink' : hmState.bg === 'mint' ? ' bg-mint' : '');
+    const bgId = hmNormBg(hmState.bg);
+    stage.className = 'home-stage hm-bg-' + bgId + (bgId === 'night' ? ' bg-night' : '');
+    stage.dataset.bg = bgId;
+    const hmBgEl = document.getElementById('hm-bg');
+    if (hmBgEl) hmBgEl.innerHTML = hmBgSvg(bgId, 'stage');
     document.getElementById('hm-dot-fortune').style.display = hmFortuneDay === today ? 'none' : 'flex';
     document.getElementById('hm-dot-check').style.display = hmCheckDay === today ? 'none' : 'flex';
     const hasMission = hmMissionStatus().some(m => m.ok && !hmIsClaimed(m.id));
@@ -7146,6 +7225,530 @@ button, input, textarea, select {
     document.getElementById('hm-modal-body').innerHTML = html;
     openSheet('sheet-home-modal');
   }
+
+  // ===== HOME PET ROOM BACKGROUNDS (8 emotional illustrated scenes) =====
+  const HM_BGS = [
+    { id: 'sky', name: '하늘 정원' },
+    { id: 'sakura', name: '벚꽃 산책로' },
+    { id: 'room', name: '포근한 거실' },
+    { id: 'night', name: '별빛 캠핑장' },
+    { id: 'sunset', name: '노을 바다' },
+    { id: 'picnic', name: '딸기 피크닉' },
+    { id: 'lavender', name: '라벤더 숲' },
+    { id: 'peach', name: '복숭아 구름' }
+  ];
+  const HM_BG_LEGACY = { default: 'room', pink: 'sakura', mint: 'sky' };
+  function hmNormBg(id) {
+    if (HM_BGS.some(b => b.id === id)) return id;
+    return HM_BG_LEGACY[id] || 'sky';
+  }
+  function hmBgSvg(id, uid) {
+    id = hmNormBg(id);
+    const u = String(uid || 's').replace(/[^a-zA-Z0-9_-]/g, '');
+    const g = (n) => `hmbg-${id}-${u}-${n}`;
+    if (id === 'sky') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#BFE6FF"/><stop offset=".62" stop-color="#E8F7FF"/><stop offset="1" stop-color="#F7FBEF"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <circle cx="290" cy="56" r="62" fill="#FFF2A8" opacity=".35"/>
+      <circle cx="290" cy="56" r="30" fill="#FFE066"/>
+      <g fill="#FFFFFF" opacity=".93">
+        <ellipse cx="80" cy="68" rx="36" ry="14"/><ellipse cx="104" cy="57" rx="23" ry="14"/><ellipse cx="56" cy="56" rx="19" ry="11"/>
+        <ellipse cx="226" cy="98" rx="28" ry="11"/><ellipse cx="248" cy="90" rx="18" ry="11"/>
+      </g>
+      <path d="M0 196 Q70 152 150 186 T360 172 V260 H0 Z" fill="#A9DFA0"/>
+      <path d="M0 222 Q90 188 190 220 T360 206 V260 H0 Z" fill="#7CCB86"/>
+      <g fill="#FFF6A8"><circle cx="52" cy="216" r="4"/><circle cx="120" cy="232" r="3.5"/><circle cx="210" cy="226" r="4"/><circle cx="292" cy="236" r="3.5"/></g>
+      <g fill="#FFB7C5"><circle cx="84" cy="238" r="3.5"/><circle cx="252" cy="216" r="3.5"/><circle cx="332" cy="230" r="3.5"/></g>
+    </svg>`;
+    if (id === 'sakura') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFDCE8"/><stop offset=".6" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FBE0DC"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <circle cx="70" cy="52" r="46" fill="#FFE3EE" opacity=".7"/>
+      <path d="M-10 42 Q60 48 104 28 Q140 12 178 22" fill="none" stroke="#8A5A5A" stroke-width="6" stroke-linecap="round"/>
+      <path d="M96 32 Q116 58 144 64" fill="none" stroke="#8A5A5A" stroke-width="4" stroke-linecap="round"/>
+      <path d="M150 20 Q170 4 194 6" fill="none" stroke="#8A5A5A" stroke-width="3.5" stroke-linecap="round"/>
+      <g fill="#FFB3CB">
+        <circle cx="40" cy="40" r="8"/><circle cx="54" cy="52" r="7"/><circle cx="88" cy="42" r="8"/><circle cx="104" cy="26" r="7"/><circle cx="128" cy="46" r="7"/>
+        <circle cx="142" cy="62" r="7"/><circle cx="164" cy="18" r="7"/><circle cx="186" cy="28" r="6"/>
+      </g>
+      <g fill="#FFE0EA">
+        <circle cx="46" cy="42" r="4"/><circle cx="94" cy="34" r="4"/><circle cx="134" cy="54" r="4"/><circle cx="176" cy="22" r="4"/>
+      </g>
+      <g fill="#FF9EBC" opacity=".85">
+        <ellipse cx="220" cy="70" rx="4" ry="2.4" transform="rotate(32 220 70)"/>
+        <ellipse cx="262" cy="48" rx="3.6" ry="2.2" transform="rotate(-24 262 48)"/>
+        <ellipse cx="304" cy="86" rx="4" ry="2.4" transform="rotate(18 304 86)"/>
+        <ellipse cx="246" cy="122" rx="3.4" ry="2" transform="rotate(40 246 122)"/>
+        <ellipse cx="326" cy="46" rx="3.2" ry="2" transform="rotate(-30 326 46)"/>
+      </g>
+      <path d="M0 212 Q120 188 240 208 T360 200 V260 H0 Z" fill="#F6C6D2"/>
+      <path d="M0 232 Q140 218 260 234 T360 228 V260 H0 Z" fill="#EDB4C4"/>
+      <ellipse cx="180" cy="246" rx="92" ry="12" fill="#FBE3DD" opacity=".7"/>
+    </svg>`;
+    if (id === 'room') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <rect width="360" height="260" fill="#F6EBDD"/>
+      <rect y="176" width="360" height="84" fill="#D9AE83"/>
+      <g stroke="#C29167" stroke-width="2" opacity=".55">
+        <line x1="0" y1="202" x2="360" y2="202"/><line x1="0" y1="228" x2="360" y2="228"/>
+        <line x1="72" y1="176" x2="56" y2="260"/><line x1="188" y1="176" x2="188" y2="260"/><line x1="300" y1="176" x2="316" y2="260"/>
+      </g>
+      <path d="M118 176 V96 A38 38 0 0 1 194 96 V176 Z" fill="#CDEBFF" stroke="#FFF9F0" stroke-width="7"/>
+      <circle cx="170" cy="104" r="13" fill="#FFE066"/>
+      <ellipse cx="140" cy="122" rx="16" ry="7" fill="#FFFFFF" opacity=".9"/>
+      <path d="M156 60 V176 M118 122 H194" stroke="#FFF9F0" stroke-width="4" fill="none"/>
+      <path d="M112 58 Q134 84 116 112 Q138 134 114 176 Z" fill="#F7C6CF"/>
+      <path d="M200 58 Q178 84 196 112 Q174 134 198 176 Z" fill="#F7C6CF"/>
+      <path d="M118 176 L194 176 L258 260 L138 260 Z" fill="#FFF3C4" opacity=".26"/>
+      <rect x="36" y="62" width="52" height="40" rx="5" fill="#FFF9F0" stroke="#C9A27E" stroke-width="3"/>
+      <path d="M62 92 C54 84 50 78 54 72 C58 68 62 70 62 74 C62 70 66 68 70 72 C74 78 70 84 62 92 Z" fill="#F28CA4"/>
+      <rect x="262" y="176" width="40" height="30" rx="6" fill="#D98C6A"/>
+      <g fill="#6FBF7E">
+        <ellipse cx="272" cy="160" rx="10" ry="20" transform="rotate(-24 272 160)"/>
+        <ellipse cx="292" cy="158" rx="10" ry="21" transform="rotate(24 292 158)"/>
+        <ellipse cx="282" cy="148" rx="9" ry="20"/>
+      </g>
+      <ellipse cx="180" cy="238" rx="118" ry="17" fill="#EFD8C6" opacity=".9"/>
+    </svg>`;
+    if (id === 'night') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1B2350"/><stop offset=".55" stop-color="#2E3A72"/><stop offset="1" stop-color="#3B345E"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <g fill="#FFF6D8">
+        <circle cx="34" cy="34" r="1.8"/><circle cx="86" cy="58" r="1.4"/><circle cx="128" cy="26" r="2"/><circle cx="172" cy="48" r="1.3"/>
+        <circle cx="212" cy="30" r="1.8"/><circle cx="256" cy="66" r="1.4"/><circle cx="330" cy="36" r="2"/><circle cx="344" cy="94" r="1.3"/>
+        <circle cx="62" cy="104" r="1.5"/><circle cx="150" cy="96" r="1.2"/><circle cx="190" cy="120" r="1.6"/><circle cx="30" cy="150" r="1.2"/>
+      </g>
+      <path d="M270 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#FFF1B8" opacity=".95"/>
+      <path d="M112 60 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#FFF1B8" opacity=".8"/>
+      <path d="M286 52 A26 26 0 1 0 316 90 A20 20 0 1 1 286 52 Z" fill="#FFF1B8"/>
+      <path d="M0 208 Q90 176 190 206 T360 196 V260 H0 Z" fill="#1E2748"/>
+      <polygon points="150,236 210,150 270,236" fill="#F2A65A"/>
+      <polygon points="192,236 210,180 228,236" fill="#FFD98A"/>
+      <line x1="210" y1="150" x2="210" y2="146" stroke="#C98A4B" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="94" cy="226" r="26" fill="#FFB74D" opacity=".28"/>
+      <path d="M94 208 Q104 220 98 232 Q92 238 88 230 Q82 218 94 208 Z" fill="#FFB74D"/>
+      <path d="M84 236 L104 230 M84 230 L104 236" stroke="#8A5A3C" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+    if (id === 'sunset') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFC9A3"/><stop offset=".4" stop-color="#FFA9B8"/><stop offset=".68" stop-color="#C9A7E8"/><stop offset="1" stop-color="#8E7CC3"/>
+        </linearGradient>
+        <linearGradient id="${g('g2')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#B79BE0"/><stop offset="1" stop-color="#5E529E"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <circle cx="180" cy="128" r="76" fill="#FFD08A" opacity=".32"/>
+      <circle cx="180" cy="130" r="46" fill="#FFE9A8"/>
+      <rect y="148" width="360" height="112" fill="url(#${g('g2')})"/>
+      <g stroke="#FFE3B8" stroke-linecap="round" opacity=".8">
+        <line x1="140" y1="164" x2="220" y2="164" stroke-width="5"/>
+        <line x1="154" y1="180" x2="206" y2="180" stroke-width="4"/>
+        <line x1="120" y1="198" x2="240" y2="198" stroke-width="4"/>
+        <line x1="148" y1="216" x2="212" y2="216" stroke-width="3.5"/>
+        <line x1="96" y1="232" x2="264" y2="232" stroke-width="3.5"/>
+      </g>
+      <g fill="none" stroke="#3E3470" stroke-width="2.4" stroke-linecap="round" opacity=".75">
+        <path d="M70 70 q8 -8 16 0 q8 -8 16 0"/><path d="M270 54 q6 -6 12 0 q6 -6 12 0"/>
+      </g>
+    </svg>`;
+    if (id === 'picnic') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="${g('pat')}" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" fill="#FFF4E6"/>
+          <rect width="20" height="40" fill="#FFD6E0" opacity=".62"/>
+          <rect width="40" height="20" fill="#FFD6E0" opacity=".62"/>
+        </pattern>
+        <radialGradient id="${g('g1')}" cx=".5" cy=".1" r=".9">
+          <stop offset="0" stop-color="#FFF8D8" stop-opacity=".95"/><stop offset="1" stop-color="#FFF8D8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('pat')})"/>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <g fill="#FFFFFF" stroke="#FFE3EC" stroke-width="1.5">
+        <g transform="translate(52 54)"><circle cx="0" cy="-9" r="6"/><circle cx="8" cy="-3" r="6"/><circle cx="5" cy="7" r="6"/><circle cx="-5" cy="7" r="6"/><circle cx="-8" cy="-3" r="6"/><circle cx="0" cy="0" r="5" fill="#FFD86B" stroke="none"/></g>
+        <g transform="translate(310 72)"><circle cx="0" cy="-8" r="5.5"/><circle cx="7" cy="-3" r="5.5"/><circle cx="4" cy="6" r="5.5"/><circle cx="-4" cy="6" r="5.5"/><circle cx="-7" cy="-3" r="5.5"/><circle cx="0" cy="0" r="4.5" fill="#FFD86B" stroke="none"/></g>
+        <g transform="translate(70 206)"><circle cx="0" cy="-8" r="5.5"/><circle cx="7" cy="-3" r="5.5"/><circle cx="4" cy="6" r="5.5"/><circle cx="-4" cy="6" r="5.5"/><circle cx="-7" cy="-3" r="5.5"/><circle cx="0" cy="0" r="4.5" fill="#FFD86B" stroke="none"/></g>
+        <g transform="translate(298 198)"><circle cx="0" cy="-9" r="6"/><circle cx="8" cy="-3" r="6"/><circle cx="5" cy="7" r="6"/><circle cx="-5" cy="7" r="6"/><circle cx="-8" cy="-3" r="6"/><circle cx="0" cy="0" r="5" fill="#FFD86B" stroke="none"/></g>
+      </g>
+      <g transform="translate(250 150)">
+        <path d="M0 14 C-14 4 -16 -8 -8 -12 C-3 -14 0 -10 0 -8 C0 -10 3 -14 8 -12 C16 -8 14 4 0 14 Z" fill="#F26D6D"/>
+        <path d="M-5 -12 L0 -17 L5 -12 Z" fill="#6FBF7E"/>
+      </g>
+      <g transform="translate(110 136) scale(.72)">
+        <path d="M0 14 C-14 4 -16 -8 -8 -12 C-3 -14 0 -10 0 -8 C0 -10 3 -14 8 -12 C16 -8 14 4 0 14 Z" fill="#F58B8B"/>
+        <path d="M-5 -12 L0 -17 L5 -12 Z" fill="#6FBF7E"/>
+      </g>
+    </svg>`;
+    if (id === 'lavender') return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ECE1FB"/><stop offset=".55" stop-color="#D9C7F2"/><stop offset="1" stop-color="#BFA6E3"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <circle cx="286" cy="54" r="40" fill="#FFF3D6" opacity=".55"/>
+      <path d="M0 186 Q90 148 180 180 T360 164 V260 H0 Z" fill="#A98AD6" opacity=".75"/>
+      <path d="M0 218 Q110 190 220 218 T360 204 V260 H0 Z" fill="#8F6FC4" opacity=".85"/>
+      <rect x="66" y="154" width="6" height="40" fill="#6E518F"/>
+      <circle cx="69" cy="142" r="24" fill="#7C5CB8"/><circle cx="52" cy="152" r="15" fill="#8E6DC8"/><circle cx="86" cy="152" r="15" fill="#8E6DC8"/>
+      <rect x="252" y="148" width="6" height="42" fill="#6E518F"/>
+      <circle cx="255" cy="136" r="26" fill="#7C5CB8"/><circle cx="236" cy="148" r="16" fill="#9473CE"/><circle cx="274" cy="148" r="16" fill="#9473CE"/>
+      <rect x="164" y="166" width="5" height="32" fill="#6E518F"/>
+      <circle cx="166" cy="156" r="18" fill="#8664C2"/>
+      <g fill="#FFFFFF" opacity=".35"><circle cx="40" cy="70" r="7"/><circle cx="120" cy="52" r="5"/><circle cx="210" cy="84" r="6"/><circle cx="332" cy="110" r="6"/><circle cx="318" cy="40" r="4"/></g>
+      <g fill="#6B4BA5" opacity=".8">
+        <circle cx="36" cy="246" r="3"/><circle cx="42" cy="236" r="2.5"/><circle cx="30" cy="234" r="2.5"/>
+        <circle cx="130" cy="248" r="3"/><circle cx="136" cy="238" r="2.5"/><circle cx="124" cy="236" r="2.5"/>
+        <circle cx="228" cy="246" r="3"/><circle cx="234" cy="236" r="2.5"/><circle cx="222" cy="234" r="2.5"/>
+        <circle cx="324" cy="248" r="3"/><circle cx="330" cy="238" r="2.5"/><circle cx="318" cy="236" r="2.5"/>
+      </g>
+    </svg>`;
+    return `<svg class="hm-bg-svg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${g('g1')}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFE0C2"/><stop offset=".5" stop-color="#FFD1D8"/><stop offset="1" stop-color="#F9C6E4"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="260" fill="url(#${g('g1')})"/>
+      <g fill="#FFFFFF" opacity=".9">
+        <ellipse cx="66" cy="62" rx="34" ry="16"/><ellipse cx="92" cy="52" rx="22" ry="15"/><ellipse cx="42" cy="52" rx="18" ry="12"/>
+        <ellipse cx="286" cy="74" rx="36" ry="16"/><ellipse cx="310" cy="62" rx="22" ry="14"/><ellipse cx="262" cy="64" rx="18" ry="11"/>
+      </g>
+      <g fill="#FFE3EF" opacity=".9">
+        <ellipse cx="180" cy="118" rx="40" ry="15"/><ellipse cx="150" cy="110" rx="22" ry="13"/><ellipse cx="210" cy="110" rx="24" ry="14"/>
+      </g>
+      <g fill="#FFFFFF" opacity=".9">
+        <path d="M96 132 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z"/>
+        <path d="M302 126 l2.6 7 7 2.6 -7 2.6 -2.6 7 -2.6 -7 -7 -2.6 7 -2.6 Z"/>
+      </g>
+      <g transform="translate(300 200)">
+        <circle cx="0" cy="0" r="22" fill="#FFB07C"/>
+        <circle cx="7" cy="4" r="14" fill="#FF9C8A" opacity=".75"/>
+        <path d="M0 -22 q6 -12 18 -12 q-2 12 -14 14 Z" fill="#7CCB86"/>
+      </g>
+      <g transform="translate(58 196)">
+        <circle cx="0" cy="0" r="15" fill="#FFC09A" opacity=".9"/>
+        <circle cx="5" cy="3" r="9" fill="#FF9C8A" opacity=".6"/>
+      </g>
+    </svg>`;
+  }
+
+  // ===== HOME MINI-GAME ARCADE (4 games) =====
+  const MG_GAMES = [
+    { id: 'mem', em: '🃏', name: '짝맞추기', desc: '같은 그림 6쌍을 모두 찾아요', reward: 50 },
+    { id: 'mole', em: '🔨', name: '두더지 잡기', desc: '20초 동안 두더지를 잡아요', reward: 60 },
+    { id: 'rps', em: '✊', name: '가위바위보', desc: '펫과 한 판 승부를 펼쳐요', reward: 40 },
+    { id: 'num', em: '🔢', name: '1~16 숫자 터치', desc: '1부터 16까지 순서대로!', reward: 70 }
+  ];
+  const mgIntervals = new Set();
+  const mgTimeouts = new Set();
+  function mgSetInterval(fn, ms) { const id = setInterval(fn, ms); mgIntervals.add(id); return id; }
+  function mgClearInterval(id) { if (id == null) return; clearInterval(id); mgIntervals.delete(id); }
+  function mgSetTimeout(fn, ms) { let id = null; id = setTimeout(() => { mgTimeouts.delete(id); fn(); }, ms); mgTimeouts.add(id); return id; }
+  function mgClearTimeout(id) { if (id == null) return; clearTimeout(id); mgTimeouts.delete(id); }
+  function mgStopTimers() {
+    mgIntervals.forEach(id => { try { clearInterval(id); } catch (_) {} });
+    mgIntervals.clear();
+    mgTimeouts.forEach(id => { try { clearTimeout(id); } catch (_) {} });
+    mgTimeouts.clear();
+  }
+  function mgOpenScreen(title, html) {
+    mgStopTimers();
+    hmOpenModal(title, html);
+  }
+  function mgAward(reward) {
+    hmState.cookies += reward; hmSave(); renderHome();
+    hmFloat(`🍪 +${reward}`);
+  }
+  function mgBindBack(gameId) {
+    const b = document.getElementById(`mg-${gameId}-back`);
+    if (b) b.addEventListener('click', () => hmOpenGameList());
+  }
+
+  function hmOpenGameList() {
+    const cards = MG_GAMES.map(g => `
+      <button type="button" class="mg-card" id="mg-card-${g.id}" data-mg-game="${g.id}">
+        <span class="mg-card-reward">🍪 +${g.reward}</span>
+        <span class="mg-card-ico">${g.em}</span>
+        <span class="mg-card-name">${g.name}</span>
+        <span class="mg-card-desc">${g.desc}</span>
+      </button>`).join('');
+    mgOpenScreen('🎮 미니게임 아케이드', `
+      <div class="mg-intro">🐹 펫과 함께 즐기고 <strong>펫쿠키</strong>를 모아 보세요!</div>
+      <div class="mg-grid" id="mg-list">${cards}</div>
+    `);
+    document.querySelectorAll('[data-mg-game]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.mgGame;
+      if (id === 'mem') mgOpenMem();
+      else if (id === 'mole') mgOpenMole();
+      else if (id === 'rps') mgOpenRps();
+      else if (id === 'num') mgOpenNum();
+    }));
+  }
+
+  // 1) 짝맞추기 (기존 6쌍 메모리 게임 · +50)
+  function mgOpenMem() {
+    const pairs = ['🐶','🐱','🐰','🍪','⭐','💗'];
+    const deck = pairs.concat(pairs).sort(() => Math.random() - 0.5);
+    let flipped = [], matched = 0, lock = false, cleared = false;
+    mgOpenScreen('🃏 짝맞추기', `
+      <div class="mg-top"><button type="button" class="btn small" id="mg-mem-back">← 게임 목록</button><span class="mg-chip">🍪 최대 +50</span></div>
+      <div class="mg-desc">같은 그림 6쌍을 모두 맞추면 <strong>펫쿠키 +50!</strong></div>
+      <div id="hm-mem-grid"></div>
+      <div id="hm-mem-msg" class="mg-result" aria-live="polite"></div>
+      <div class="mg-actions"><button type="button" class="btn primary" id="mg-mem-retry">다시 하기</button></div>
+    `);
+    mgBindBack('mem');
+    document.getElementById('mg-mem-retry').addEventListener('click', () => mgOpenMem());
+    const grid = document.getElementById('hm-mem-grid');
+    deck.forEach((em) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mg-mem-card';
+      b.textContent = '?';
+      b.addEventListener('click', () => {
+        if (cleared || lock || b.dataset.done || b.dataset.open) return;
+        b.textContent = em; b.dataset.open = '1';
+        flipped.push({ b, em });
+        if (flipped.length === 2) {
+          lock = true;
+          const [a, c] = flipped;
+          if (a.em === c.em) {
+            a.b.dataset.done = '1'; c.b.dataset.done = '1';
+            a.b.style.opacity = '.55'; c.b.style.opacity = '.55';
+            matched += 1; flipped = []; lock = false;
+            if (matched === pairs.length) {
+              cleared = true;
+              mgAward(50);
+              document.getElementById('hm-mem-msg').textContent = '🎉 완료! 펫쿠키 +50 받았어요!';
+            }
+          } else {
+            mgSetTimeout(() => {
+              a.b.textContent = '?'; c.b.textContent = '?';
+              delete a.b.dataset.open; delete c.b.dataset.open;
+              flipped = []; lock = false;
+            }, 520);
+          }
+        }
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  // 2) 두더지 잡기 (20초 · 10점 이상 +60, 그 외 +25)
+  function mgOpenMole() {
+    const holesHtml = Array.from({ length: 9 }, (_, i) => `<button type="button" class="mg-mole-hole" id="mg-mole-hole-${i}" data-mg-hole="${i}" aria-label="두더지 구멍 ${i + 1}"></button>`).join('');
+    mgOpenScreen('🔨 두더지 잡기', `
+      <div class="mg-top"><button type="button" class="btn small" id="mg-mole-back">← 게임 목록</button><span class="mg-chip">🍪 최대 +60</span></div>
+      <div class="mg-stats">
+        <div class="mg-stat">점수<b id="mg-mole-score">0</b></div>
+        <div class="mg-stat">남은 시간<b id="mg-mole-time">20</b>초</div>
+      </div>
+      <div class="mg-desc">🐹 두더지 +1점 · 🍪 황금 간식 +2점!<br>10점 이상이면 <strong>펫쿠키 +60</strong>, 그 외 +25</div>
+      <div class="mg-mole-grid" id="mg-mole-grid">${holesHtml}</div>
+      <div id="mg-mole-result" class="mg-result" aria-live="polite"></div>
+      <div class="mg-actions"><button type="button" class="btn primary" id="mg-mole-retry">다시 하기</button></div>
+    `);
+    mgBindBack('mole');
+    document.getElementById('mg-mole-retry').addEventListener('click', () => mgOpenMole());
+
+    let score = 0, remaining = 20, over = false;
+    const holeHide = new Array(9).fill(null);
+    const scoreEl = document.getElementById('mg-mole-score');
+    const timeEl = document.getElementById('mg-mole-time');
+    const resEl = document.getElementById('mg-mole-result');
+    const holeEls = [...document.querySelectorAll('#mg-mole-grid .mg-mole-hole')];
+
+    function hideHole(i, after) {
+      if (holeHide[i]) { mgClearTimeout(holeHide[i]); holeHide[i] = null; }
+      holeHide[i] = mgSetTimeout(() => {
+        holeHide[i] = null;
+        if (over) return;
+        holeEls[i].dataset.state = '';
+        holeEls[i].classList.remove('hit');
+        holeEls[i].textContent = '';
+      }, after);
+    }
+    function spawn(forceMole) {
+      if (over) return;
+      const empties = holeEls.filter(h => !h.dataset.state);
+      if (!empties.length) return;
+      const h = empties[Math.floor(Math.random() * empties.length)];
+      const gold = !forceMole && Math.random() < 0.16;
+      h.dataset.state = gold ? 'gold' : 'mole';
+      h.textContent = gold ? '🍪' : '🐹';
+      h.classList.remove('hit');
+      const idx = Number(h.dataset.mgHole);
+      hideHole(idx, gold ? 700 : 850);
+    }
+    holeEls.forEach(h => h.addEventListener('click', () => {
+      if (over) return;
+      const st = h.dataset.state;
+      if (st !== 'mole' && st !== 'gold') return;
+      const idx = Number(h.dataset.mgHole);
+      if (holeHide[idx]) { mgClearTimeout(holeHide[idx]); holeHide[idx] = null; }
+      score += st === 'gold' ? 2 : 1;
+      scoreEl.textContent = String(score);
+      h.dataset.state = 'hit';
+      h.classList.add('hit');
+      h.textContent = '💥';
+      hideHole(idx, 220);
+    }));
+
+    function endMole() {
+      if (over) return;
+      over = true;
+      mgStopTimers();
+      holeEls.forEach(h => { h.dataset.state = ''; h.classList.remove('hit'); h.textContent = ''; h.disabled = true; });
+      const reward = score >= 10 ? 60 : 25;
+      mgAward(reward);
+      resEl.textContent = `⏰ 시간 종료! ${score}점 · 펫쿠키 +${reward} 받았어요!`;
+    }
+
+    spawn(true);
+    const spawnTimer = mgSetInterval(() => spawn(false), 600);
+    mgSetInterval(() => {
+      if (over) return;
+      remaining -= 1;
+      timeEl.textContent = String(Math.max(0, remaining));
+      if (remaining <= 0) { mgClearInterval(spawnTimer); endMole(); }
+    }, 1000);
+  }
+
+  // 3) 가위바위보 (승 +40 · 무 +15 · 패 +10)
+  const MG_RPS_MOVES = [
+    { id: 'scissors', em: '✌️', name: '가위' },
+    { id: 'rock', em: '✊', name: '바위' },
+    { id: 'paper', em: '✋', name: '보' }
+  ];
+  function mgOpenRps() {
+    let streak = 0;
+    const btnHtml = MG_RPS_MOVES.map(m => `<button type="button" class="mg-rps-btn" id="mg-rps-${m.id}" data-mg-rps="${m.id}"><span class="em">${m.em}</span>${m.name}</button>`).join('');
+    mgOpenScreen('✊ 가위바위보', `
+      <div class="mg-top"><button type="button" class="btn small" id="mg-rps-back">← 게임 목록</button><span class="mg-chip">🍪 최대 +40</span></div>
+      <div class="mg-desc">펫과 가위바위보! 이기면 <strong>🍪 +40</strong> · 비기면 <strong>+15</strong> · 지면 <strong>+10</strong></div>
+      <div class="mg-rps-arena">
+        <div class="mg-rps-side"><div class="mg-rps-emoji" id="mg-rps-pet">🐹</div><div class="mg-rps-lb">펫</div></div>
+        <div class="mg-rps-vs" id="mg-rps-vs">VS</div>
+        <div class="mg-rps-side"><div class="mg-rps-emoji" id="mg-rps-me">❔</div><div class="mg-rps-lb">나</div></div>
+      </div>
+      <div id="mg-rps-result" class="mg-result" aria-live="polite">손을 골라 주세요!</div>
+      <div class="mg-rps-streak">🔥 연승 <b id="mg-rps-streak">0</b></div>
+      <div class="mg-rps-btns">${btnHtml}</div>
+      <div class="mg-actions"><button type="button" class="btn primary" id="mg-rps-retry">다시 하기</button></div>
+    `);
+    mgBindBack('rps');
+    const resEl = document.getElementById('mg-rps-result');
+    const petEl = document.getElementById('mg-rps-pet');
+    const meEl = document.getElementById('mg-rps-me');
+    const streakEl = document.getElementById('mg-rps-streak');
+    function resetRound(msg) {
+      petEl.textContent = '🐹'; meEl.textContent = '❔';
+      streak = 0; streakEl.textContent = '0';
+      resEl.textContent = msg || '손을 골라 주세요!';
+    }
+    document.getElementById('mg-rps-retry').addEventListener('click', () => resetRound('새 판! 손을 골라 주세요!'));
+    document.querySelectorAll('[data-mg-rps]').forEach(btn => btn.addEventListener('click', () => {
+      const me = MG_RPS_MOVES.find(m => m.id === btn.dataset.mgRps);
+      const pet = MG_RPS_MOVES[Math.floor(Math.random() * 3)];
+      let outcome;
+      if (me.id === pet.id) outcome = 'draw';
+      else if ((me.id === 'rock' && pet.id === 'scissors') || (me.id === 'scissors' && pet.id === 'paper') || (me.id === 'paper' && pet.id === 'rock')) outcome = 'win';
+      else outcome = 'lose';
+      petEl.textContent = pet.em; meEl.textContent = me.em;
+      let reward, msg;
+      if (outcome === 'win') { reward = 40; streak += 1; msg = `🎉 이겼어요! 펫 ${pet.em}${pet.name} vs 나 ${me.em}${me.name}`; }
+      else if (outcome === 'draw') { reward = 15; msg = `🤝 비겼어요! 펫 ${pet.em}${pet.name} vs 나 ${me.em}${me.name}`; }
+      else { reward = 10; streak = 0; msg = `😢 아쉬워요, 졌어요! 펫 ${pet.em}${pet.name} vs 나 ${me.em}${me.name}`; }
+      streakEl.textContent = String(streak);
+      mgAward(reward);
+      resEl.textContent = `${msg} · 🍪 +${reward}`;
+    }));
+  }
+
+  // 4) 1~16 숫자 터치 (20초 이내 +70, 그 외 +35)
+  function mgOpenNum() {
+    const nums = Array.from({ length: 16 }, (_, i) => i + 1);
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    const cellsHtml = nums.map(n => `<button type="button" class="mg-num-cell" id="mg-num-cell-${n}" data-mg-num="${n}">${n}</button>`).join('');
+    mgOpenScreen('🔢 1~16 숫자 터치', `
+      <div class="mg-top"><button type="button" class="btn small" id="mg-num-back">← 게임 목록</button><span class="mg-chip">🍪 최대 +70</span></div>
+      <div class="mg-stats">
+        <div class="mg-stat">차례<b id="mg-num-next" style="font-size:14px;">다음: 1</b></div>
+        <div class="mg-stat">경과 시간<b id="mg-num-time">0.0</b>초</div>
+      </div>
+      <div class="mg-desc">1부터 16까지 순서대로 터치!<br><strong>20초 이내 클리어 시 펫쿠키 +70</strong>, 그 외 +35</div>
+      <div class="mg-num-grid" id="mg-num-grid">${cellsHtml}</div>
+      <div id="mg-num-result" class="mg-result" aria-live="polite"></div>
+      <div class="mg-actions"><button type="button" class="btn primary" id="mg-num-retry">다시 하기</button></div>
+    `);
+    mgBindBack('num');
+    document.getElementById('mg-num-retry').addEventListener('click', () => mgOpenNum());
+
+    let next = 1, elapsedMs = 0, cleared = false;
+    const nextEl = document.getElementById('mg-num-next');
+    const timeEl = document.getElementById('mg-num-time');
+    const resEl = document.getElementById('mg-num-result');
+    const timer = mgSetInterval(() => {
+      if (cleared) return;
+      elapsedMs += 100;
+      timeEl.textContent = (elapsedMs / 1000).toFixed(1);
+    }, 100);
+    document.querySelectorAll('#mg-num-grid .mg-num-cell').forEach(cell => cell.addEventListener('click', () => {
+      if (cleared) return;
+      const n = Number(cell.dataset.mgNum);
+      if (n !== next) {
+        cell.classList.remove('shake'); void cell.offsetWidth; cell.classList.add('shake');
+        mgSetTimeout(() => cell.classList.remove('shake'), 320);
+        return;
+      }
+      cell.classList.add('done');
+      cell.disabled = true;
+      next += 1;
+      if (next > 16) {
+        cleared = true;
+        mgClearInterval(timer);
+        const sec = elapsedMs / 1000;
+        const reward = sec <= 20 ? 70 : 35;
+        mgAward(reward);
+        nextEl.textContent = '완료!';
+        resEl.textContent = `🎉 클리어! ${sec.toFixed(1)}초 · 펫쿠키 +${reward} 받았어요!`;
+      } else {
+        nextEl.textContent = `다음: ${next}`;
+      }
+    }));
+  }
+
+  // 모달 닫기(X · 바깥 탭) 및 다른 화면 전환 시 진행 중인 게임 타이머 정리
+  const hmModalRoot = document.getElementById('sheet-home-modal');
+  if (hmModalRoot) {
+    const hmModalCloseBtn = hmModalRoot.querySelector('[data-close="sheet-home-modal"]');
+    if (hmModalCloseBtn) hmModalCloseBtn.addEventListener('click', () => mgStopTimers());
+    hmModalRoot.addEventListener('click', e => { if (e.target === hmModalRoot) mgStopTimers(); });
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => { if (!hmModalRoot.classList.contains('open')) mgStopTimers(); })
+        .observe(hmModalRoot, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  window.HN.mgStopTimers = mgStopTimers;
+  window.HN.mgOpenList = hmOpenGameList;
+
 
   document.getElementById('hm-btn-fortune').addEventListener('click', () => {
     const seed = Number(today.replace(/-/g, ''));
@@ -7216,56 +7819,13 @@ button, input, textarea, select {
     }));
   });
 
-  document.getElementById('hm-btn-game').addEventListener('click', () => {
-    const pairs = ['🐶','🐱','🐰','🍪','⭐','💗'];
-    const deck = pairs.concat(pairs).sort(() => Math.random() - 0.5);
-    let flipped = [], matched = 0, lock = false;
-    hmOpenModal('🎮 펫 짝맞추기 미니게임', `
-      <div style="text-align:center;font-size:12.5px;color:var(--quiet);margin-bottom:10px;">같은 그림 6쌍을 모두 맞추면 <strong>펫쿠키 +50!</strong></div>
-      <div id="hm-mem-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;"></div>
-      <div id="hm-mem-msg" style="text-align:center;font-size:13px;font-weight:700;min-height:20px;"></div>
-    `);
-    const grid = document.getElementById('hm-mem-grid');
-    deck.forEach((em, idx) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.style.cssText = 'height:56px;border-radius:14px;border:1px solid var(--fill-strong);background:var(--fill);font-size:24px;cursor:pointer;';
-      b.textContent = '?';
-      b.addEventListener('click', () => {
-        if (lock || b.dataset.done || b.dataset.open) return;
-        b.textContent = em; b.dataset.open = '1';
-        flipped.push({ b, em });
-        if (flipped.length === 2) {
-          lock = true;
-          const [a, c] = flipped;
-          if (a.em === c.em) {
-            a.b.dataset.done = '1'; c.b.dataset.done = '1';
-            a.b.style.opacity = '.55'; c.b.style.opacity = '.55';
-            matched += 1; flipped = []; lock = false;
-            if (matched === pairs.length) {
-              hmState.cookies += 50; hmSave(); renderHome();
-              document.getElementById('hm-mem-msg').textContent = '🎉 완료! 펫쿠키 +50 받았어요!';
-              hmFloat('🍪 +50');
-            }
-          } else {
-            setTimeout(() => {
-              a.b.textContent = '?'; c.b.textContent = '?';
-              delete a.b.dataset.open; delete c.b.dataset.open;
-              flipped = []; lock = false;
-            }, 520);
-          }
-        }
-      });
-      grid.appendChild(b);
-    });
-  });
+  document.getElementById('hm-btn-game').addEventListener('click', () => hmOpenGameList());
 
   document.getElementById('hm-btn-deco').addEventListener('click', () => {
-    let pickSp = hmState.species, pickBg = hmState.bg, pickHat = hmState.hat;
+    let pickSp = hmState.species, pickBg = hmNormBg(hmState.bg), pickHat = hmState.hat;
     function drawDeco() {
       const spHtml = HM_SPECIES.map(s => `<button type="button" class="btn small ${pickSp === s.id ? 'primary' : ''}" data-hm-sp="${s.id}">${s.name}</button>`).join('');
-      const bgs = [{ id: 'default', n: '포근한 방' }, { id: 'pink', n: '핑크 룸' }, { id: 'mint', n: '민트 정원' }, { id: 'night', n: '밤하늘' }];
-      const bgHtml = bgs.map(b => `<button type="button" class="btn small ${pickBg === b.id ? 'primary' : ''}" data-hm-bg="${b.id}">${b.n}</button>`).join('');
+      const bgHtml = HM_BGS.map(b => `<button type="button" class="hm-bg-opt ${pickBg === b.id ? 'selected' : ''}" data-hm-bg="${b.id}" aria-label="${b.name}" aria-pressed="${pickBg === b.id ? 'true' : 'false'}"><span class="hm-bg-thumb">${hmBgSvg(b.id, 'thumb-' + b.id)}</span><span class="hm-bg-name">${b.name}</span></button>`).join('');
       const hatHtml = HM_HATS.map(h => {
         const owned = hmState.ownedHats.includes(h.id);
         return `<button type="button" class="btn small ${pickHat === h.id ? 'primary' : ''}" data-hm-hat="${h.id}" style="display:flex;flex-direction:column;height:auto;padding:8px 4px;gap:2px;">
@@ -7274,14 +7834,18 @@ button, input, textarea, select {
           <span style="font-size:10px;opacity:.75;">${owned ? '보유' : '🍪 ' + h.cost}</span>
         </button>`;
       }).join('');
+      const decoScrollEl = document.querySelector('#sheet-home-modal .sheet');
+      const decoScrollTop = decoScrollEl ? decoScrollEl.scrollTop : 0;
       hmOpenModal('✨ 꾸미기', `
-        <div style="display:flex;justify-content:center;margin-bottom:8px;"><div style="width:92px;height:92px;">${hmPetSvg(pickSp, pickHat)}</div></div>
+        <div style="display:flex;justify-content:center;margin-bottom:8px;"><div class="hm-deco-preview" data-bg="${pickBg}"><span class="hm-deco-pet">${hmPetSvg(pickSp, pickHat)}</span><span class="hm-deco-bg">${hmBgSvg(pickBg, 'deco')}</span></div></div>
         <div class="field"><span class="field-label">이름</span><input class="input" id="hm-name-inp" value="${esc(hmState.name)}" maxlength="10"></div>
         <div class="field"><span class="field-label">모자 · 안경</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${hatHtml}</div></div>
         <div class="field"><span class="field-label">캐릭터</span><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">${spHtml}</div></div>
-        <div class="field"><span class="field-label">배경 테마</span><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">${bgHtml}</div></div>
+        <div class="field"><span class="field-label">배경 테마</span><div class="hm-bg-grid">${bgHtml}</div></div>
         <button type="button" class="btn primary" id="hm-deco-save" style="width:100%;">저장</button>
       `);
+      const decoScrollEl2 = document.querySelector('#sheet-home-modal .sheet');
+      if (decoScrollEl2) decoScrollEl2.scrollTop = decoScrollTop;
       document.querySelectorAll('[data-hm-sp]').forEach(b => b.addEventListener('click', () => { pickSp = b.dataset.hmSp; drawDeco(); }));
       document.querySelectorAll('[data-hm-bg]').forEach(b => b.addEventListener('click', () => { pickBg = b.dataset.hmBg; drawDeco(); }));
       document.querySelectorAll('[data-hm-hat]').forEach(b => b.addEventListener('click', () => {
@@ -7295,7 +7859,7 @@ button, input, textarea, select {
         pickHat = h.id; drawDeco();
       }));
       document.getElementById('hm-deco-save').addEventListener('click', () => {
-        hmState.species = pickSp; hmState.bg = pickBg; hmState.hat = pickHat;
+        hmState.species = pickSp; hmState.bg = hmNormBg(pickBg); hmState.hat = pickHat;
         hmState.name = document.getElementById('hm-name-inp').value.trim() || hmState.name;
         hmSave(); renderHome(); closeSheet('sheet-home-modal');
       });
