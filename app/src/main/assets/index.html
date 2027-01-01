@@ -627,6 +627,7 @@ button, input, textarea, select {
 }
 #sheet-memo .sheet-head {
   margin-bottom: 4px;
+  flex-shrink: 0;
 }
 #sheet-memo #memo-title {
   background: transparent;
@@ -637,18 +638,22 @@ button, input, textarea, select {
   font-size: 22px;
   font-weight: 700;
   height: auto;
+  flex-shrink: 0;
 }
 #sheet-memo .memo-body-field {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
   margin-bottom: 4px;
 }
 #sheet-memo #memo-body {
   flex: 1;
-  min-height: 240px;
+  min-height: 0;
   height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -661,6 +666,7 @@ button, input, textarea, select {
   background: rgba(128,128,128,.08);
   border-radius: 14px;
   padding: 10px 12px;
+  flex-shrink: 0;
 }
 #sheet-memo .memo-meta-bar .field { margin-bottom: 8px; }
 #sheet-memo .memo-meta-bar .field:last-child { margin-bottom: 0; }
@@ -694,7 +700,7 @@ button, input, textarea, select {
 .diary-cal-mood { font-size: 15px; line-height: 1; }
 .diary-cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: .75; }
 
-#sheet-memo .sheet-actions { margin-top: 4px; }
+#sheet-memo .sheet-actions { margin-top: 4px; flex-shrink: 0; }
 
 /* Checkboxes & Routine/Todo rows */
 .week-strip {
