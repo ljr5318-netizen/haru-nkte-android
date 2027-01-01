@@ -1154,6 +1154,7 @@ button, input, textarea, select {
         <div class="top-sub" id="mn-top-sub"></div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" type="button" id="btn-manage-mcats">+ 분류</button>
         <button class="btn small" id="mn-go-today" type="button">이번 달</button>
         <button class="icon-btn primary" id="btn-add-money" type="button" aria-label="내역 추가">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
@@ -1637,19 +1638,11 @@ button, input, textarea, select {
     <div class="row-2 field">
       <div><label class="field-label" for="mn-date">날짜</label><input class="input" id="mn-date" type="date"></div>
       <div>
-        <label class="field-label" for="mn-cat">분류</label>
-        <select class="select" id="mn-cat">
-          <option value="식비">식비</option>
-          <option value="카페">카페</option>
-          <option value="교통">교통</option>
-          <option value="쇼핑">쇼핑</option>
-          <option value="생활">생활</option>
-          <option value="건강">건강</option>
-          <option value="문화">문화</option>
-          <option value="월급">월급</option>
-          <option value="용돈">용돈</option>
-          <option value="기타">기타</option>
-        </select>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label class="field-label" for="mn-cat" style="margin-bottom:0;">분류</label>
+          <button type="button" id="mn-cat-manage-link" style="border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:0;">+ 분류 추가</button>
+        </div>
+        <select class="select" id="mn-cat"></select>
       </div>
     </div>
     <div class="field"><label class="field-label" for="mn-note">메모</label><input class="input" id="mn-note" type="text" placeholder="간단한 메모 (선택)"></div>
@@ -1658,6 +1651,24 @@ button, input, textarea, select {
       <button class="btn danger" id="mn-delete-btn" type="button" style="display:none;">삭제</button>
       <button class="btn primary" id="mn-save-btn" type="button">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- MONEY CATEGORY SHEET -->
+<div class="backdrop" id="sheet-mcat" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">가계부 분류 관리</h2>
+      <button class="icon-btn" data-close="sheet-mcat" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="mcat-new-input">새 분류 추가</label>
+      <div style="display:flex;gap:8px;">
+        <input class="input" id="mcat-new-input" type="text" placeholder="예: 반려견, 구독, 여행">
+        <button class="btn primary" id="mcat-add-btn" type="button" style="white-space:nowrap;">추가</button>
+      </div>
+    </div>
+    <div id="mcat-list-wrap" style="margin-top:8px;"></div>
   </div>
 </div>
 
@@ -2108,6 +2119,141 @@ button, input, textarea, select {
   });
 
   // MONEY (가계부)
+  const STARTER_MCATS = [
+    { id: 'mcat-food', name: '식비', order: 0 },
+    { id: 'mcat-cafe', name: '카페', order: 1 },
+    { id: 'mcat-trans', name: '교통', order: 2 },
+    { id: 'mcat-shop', name: '쇼핑', order: 3 },
+    { id: 'mcat-life', name: '생활', order: 4 },
+    { id: 'mcat-health', name: '건강', order: 5 },
+    { id: 'mcat-cult', name: '문화', order: 6 },
+    { id: 'mcat-salary', name: '월급', order: 7 },
+    { id: 'mcat-allow', name: '용돈', order: 8 },
+    { id: 'mcat-etc', name: '기타', order: 9 }
+  ];
+  function getMoneyCats() {
+    const map = {};
+    STARTER_MCATS.forEach(c => {
+      if (!localStorage.getItem('mcat_del:' + c.id)) map[c.id] = { ...c };
+    });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('mcat:')) continue;
+      const id = k.slice(5);
+      if (localStorage.getItem('mcat_del:' + id)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.name) map[id] = { ...obj, id };
+      } catch (e) {}
+    }
+    return Object.values(map).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  }
+  function syncMoneyCatSelect(selectedName) {
+    const sel = document.getElementById('mn-cat');
+    if (!sel) return;
+    const names = getMoneyCats().map(c => c.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    if (!names.length) names.push('기타');
+    sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = (selectedName && names.includes(selectedName)) ? selectedName : names[0];
+  }
+  function addMoneyCat() {
+    const inp = document.getElementById('mcat-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    const list = getMoneyCats();
+    if (list.some(c => c.name === name)) { inp.value = ''; return; }
+    const id = uid('mc');
+    const maxOrder = list.reduce((m, c) => Math.max(m, c.order ?? 0), -1);
+    localStorage.setItem('mcat:' + id, JSON.stringify({ id, name, order: maxOrder + 1 }));
+    localStorage.removeItem('mcat_del:' + id);
+    inp.value = '';
+    syncMoneyCatSelect(name);
+    renderMoneyCatList();
+    renderMoney();
+  }
+  function renderMoneyCatList() {
+    const wrap = document.getElementById('mcat-list-wrap');
+    if (!wrap) return;
+    const cats = getMoneyCats();
+    const allMoney = getMoney();
+    wrap.innerHTML = cats.map((c, idx) => {
+      const cnt = allMoney.filter(m => m.category === c.name).length;
+      return `
+        <div class="list-row" style="justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <span class="row-title" style="font-weight:600;">${esc(c.name)}</span>
+            <span class="section-count">${cnt}건</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="btn small" data-mc-up="${esc(c.id)}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="btn small" data-mc-dn="${esc(c.id)}" ${idx === cats.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="btn small" data-mc-edit="${esc(c.id)}">수정</button>
+            <button type="button" class="btn small danger" data-mc-del="${esc(c.id)}">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div class="empty-line">등록된 분류가 없어요.</div>`;
+
+    const persistOrders = arr => arr.forEach((item, i) => {
+      item.order = i;
+      localStorage.setItem('mcat:' + item.id, JSON.stringify(item));
+    });
+    wrap.querySelectorAll('[data-mc-up]').forEach(b => b.addEventListener('click', () => {
+      const arr = getMoneyCats();
+      const idx = arr.findIndex(x => x.id === b.dataset.mcUp);
+      if (idx > 0) { [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]]; persistOrders(arr); renderMoneyCatList(); syncMoneyCatSelect(document.getElementById('mn-cat').value); }
+    }));
+    wrap.querySelectorAll('[data-mc-dn]').forEach(b => b.addEventListener('click', () => {
+      const arr = getMoneyCats();
+      const idx = arr.findIndex(x => x.id === b.dataset.mcDn);
+      if (idx >= 0 && idx < arr.length - 1) { [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]]; persistOrders(arr); renderMoneyCatList(); syncMoneyCatSelect(document.getElementById('mn-cat').value); }
+    }));
+    wrap.querySelectorAll('[data-mc-edit]').forEach(b => b.addEventListener('click', () => {
+      const arr = getMoneyCats();
+      const item = arr.find(x => x.id === b.dataset.mcEdit);
+      if (!item) return;
+      const row = b.closest('.list-row');
+      row.innerHTML = `
+        <input class="input" id="mc-edit-inp" type="text" value="${esc(item.name)}" style="flex:1;height:36px;">
+        <button type="button" class="btn small primary" id="mc-edit-ok">저장</button>
+        <button type="button" class="btn small" id="mc-edit-no">취소</button>
+      `;
+      const inp = row.querySelector('#mc-edit-inp');
+      inp.focus();
+      row.querySelector('#mc-edit-no').addEventListener('click', renderMoneyCatList);
+      row.querySelector('#mc-edit-ok').addEventListener('click', () => {
+        const nextName = inp.value.trim();
+        if (!nextName || nextName === item.name) return renderMoneyCatList();
+        if (arr.some(x => x.id !== item.id && x.name === nextName)) return inp.focus();
+        const oldName = item.name;
+        item.name = nextName;
+        localStorage.setItem('mcat:' + item.id, JSON.stringify(item));
+        getMoney().forEach(m => {
+          if (m.category === oldName) {
+            m.category = nextName;
+            localStorage.setItem('money:' + m.id, JSON.stringify(m));
+          }
+        });
+        syncMoneyCatSelect(nextName);
+        renderMoneyCatList();
+        renderMoney();
+      });
+    }));
+    wrap.querySelectorAll('[data-mc-del]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.mcDel;
+      localStorage.removeItem('mcat:' + id);
+      if (STARTER_MCATS.some(x => x.id === id)) localStorage.setItem('mcat_del:' + id, '1');
+      syncMoneyCatSelect(document.getElementById('mn-cat').value);
+      renderMoneyCatList();
+      renderMoney();
+    }));
+  }
+  document.getElementById('mcat-add-btn').addEventListener('click', addMoneyCat);
+  document.getElementById('mcat-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addMoneyCat(); });
+  document.getElementById('btn-manage-mcats').addEventListener('click', () => { renderMoneyCatList(); openSheet('sheet-mcat'); });
+  document.getElementById('mn-cat-manage-link').addEventListener('click', () => { renderMoneyCatList(); openSheet('sheet-mcat'); });
+
   function renderMoney() {
     const ym = `${state.mnYear}-${pad(state.mnMonth + 1)}`;
     document.getElementById('mn-month-label').textContent = `${state.mnYear}년 ${state.mnMonth + 1}월`;
@@ -2197,7 +2343,7 @@ button, input, textarea, select {
     document.getElementById('mn-amount').value = m ? m.amount : '';
     document.getElementById('mn-title').value = m ? (m.title || '') : '';
     document.getElementById('mn-date').value = m ? (m.date || today) : `${state.mnYear}-${pad(state.mnMonth + 1)}-${pad(parseDateStr(today).getDate())}`;
-    document.getElementById('mn-cat').value = m ? (m.category || '식비') : '식비';
+    syncMoneyCatSelect(m ? (m.category || '식비') : '식비');
     document.getElementById('mn-note').value = m ? (m.note || '') : '';
     document.getElementById('mn-confirm-wrap').innerHTML = '';
     document.getElementById('mn-delete-btn').style.display = m ? 'inline-flex' : 'none';
