@@ -928,6 +928,111 @@ button, input, textarea, select {
   margin-top: 1px;
 }
 
+/* Folder-first checklist (screenshot-style clean view) */
+.chk-folder-card {
+  width: 100%;
+  border: 0;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+  color: var(--text);
+}
+.chk-folder-card:active { transform: scale(.99); }
+.chk-folder-info { min-width: 0; flex: 1; }
+.chk-folder-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; word-break: keep-all; }
+.chk-folder-meta { font-size: 12px; color: var(--quiet); }
+.chk-folder-preview { font-size: 13px; color: var(--quiet); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.chk-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.chk-detail-title {
+  font-size: 20px;
+  font-weight: 800;
+  flex: 1;
+  min-width: 0;
+  word-break: keep-all;
+}
+.chk-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 4px;
+}
+.chk-item-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+.chk-sq-box {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--quiet);
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: transparent;
+  color: #fff;
+}
+.chk-sq-box.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.chk-sq-box .glyph { width: 14px; height: 14px; display: none; }
+.chk-sq-box.checked .glyph { display: block; }
+.chk-item-text {
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+.chk-item-row.is-done { opacity: .45; }
+.chk-item-row.is-done .chk-item-text { text-decoration: line-through; }
+.chk-divider {
+  height: 1px;
+  background: rgba(128,128,128,.2);
+  margin: 14px 0 8px;
+}
+.chk-done-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  cursor: pointer;
+  text-align: left;
+}
+
 .tab-btn {
   height: 52px;
   border: 0;
@@ -1427,35 +1532,49 @@ button, input, textarea, select {
 
   <!-- CHECKLIST VIEW -->
   <section id="view-checklist" class="view" aria-label="체크리스트">
-    <div class="top-bar">
-      <div>
-        <h1 class="top-title">체크리스트</h1>
-        <div class="top-sub" id="chk-sub"></div>
+    <div id="chk-folders-view">
+      <div class="top-bar">
+        <div>
+          <h1 class="top-title">체크리스트</h1>
+          <div class="top-sub" id="chk-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn small" type="button" id="btn-manage-chklists">+ 폴더</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn small" type="button" id="btn-manage-chklists">+ 목록</button>
-      </div>
+      <div id="chk-folder-cards"></div>
     </div>
 
-    <div class="chip-row" id="chk-chips"></div>
-
-    <div class="card" style="padding:12px;">
-      <div class="chk-quick-row">
-        <input class="input" id="chk-quick-input" type="text" placeholder="체크할 항목 입력">
-        <button class="btn primary" id="chk-quick-add" type="button">추가</button>
+    <div id="chk-detail-view" style="display:none;">
+      <div class="chk-detail-bar">
+        <button class="icon-btn" id="chk-back-btn" type="button" aria-label="목록으로">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="chk-detail-title" id="chk-section-title">체크리스트</div>
+        <button class="btn small" type="button" id="chk-detail-manage">관리</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="section-head" style="margin-bottom:8px;">
-        <h2 class="section-title" id="chk-section-title">전체 항목</h2>
-        <span class="section-count" id="chk-section-count"></span>
-      </div>
-      <div class="chk-toolbar">
+      <div id="chk-detail-menu" class="chk-toolbar" style="display:none;">
         <button type="button" class="btn small" id="chk-uncheck-all">모두 해제</button>
         <button type="button" class="btn small danger" id="chk-clear-done">완료 정리</button>
       </div>
-      <div id="chk-list-wrap"></div>
+
+      <div class="card" style="padding:14px 16px;">
+        <div id="chk-list-wrap"></div>
+
+        <div class="chk-quick-row" style="margin-top:8px;">
+          <input class="input" id="chk-quick-input" type="text" placeholder="+ 항목 추가">
+          <button class="btn primary" id="chk-quick-add" type="button">추가</button>
+        </div>
+
+        <div id="chk-done-section" style="display:none;">
+          <div class="chk-divider"></div>
+          <button type="button" class="chk-done-toggle" id="chk-done-toggle">
+            <span id="chk-done-arrow">⌄</span>
+            <span id="chk-done-label">완료된 항목</span>
+          </button>
+          <div id="chk-done-wrap"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3868,73 +3987,131 @@ button, input, textarea, select {
       renderChecklist();
     }));
   }
+  let chkOpenDone = sessionStorage.getItem('hn:chkOpenDone') !== '0';
+  let chkInDetail = sessionStorage.getItem('hn:chkInDetail') === '1';
+
   function renderChecklist() {
+    const foldersView = document.getElementById('chk-folders-view');
+    const detailView = document.getElementById('chk-detail-view');
     const subEl = document.getElementById('chk-sub');
-    const chipsEl = document.getElementById('chk-chips');
-    const wrap = document.getElementById('chk-list-wrap');
-    if (!subEl || !chipsEl || !wrap) return;
+    const folderCardsEl = document.getElementById('chk-folder-cards');
+    const activeWrap = document.getElementById('chk-list-wrap');
+    const doneSection = document.getElementById('chk-done-section');
+    const doneWrap = document.getElementById('chk-done-wrap');
+    if (!foldersView || !detailView || !activeWrap) return;
 
     const lists = getChkLists();
     const listNames = lists.map(l => l.name);
-    if (chkActiveList !== '전체' && !listNames.includes(chkActiveList)) {
-      chkActiveList = '전체';
-      sessionStorage.setItem('hn:chkList', chkActiveList);
+    const allItems = getChkItems();
+
+    if (chkInDetail && !listNames.includes(chkActiveList)) {
+      chkInDetail = false;
+      sessionStorage.setItem('hn:chkInDetail', '0');
     }
 
-    const allItems = getChkItems();
-    const filtered = chkActiveList === '전체' ? allItems : allItems.filter(x => x.list === chkActiveList);
-    const doneCnt = filtered.filter(x => x.done).length;
+    foldersView.style.display = chkInDetail ? 'none' : 'block';
+    detailView.style.display = chkInDetail ? 'block' : 'none';
 
-    subEl.textContent = `완료 ${doneCnt} / ${filtered.length}개`;
-    document.getElementById('chk-section-title').textContent = chkActiveList === '전체' ? '전체 항목' : chkActiveList;
-    document.getElementById('chk-section-count').textContent = filtered.length ? `${filtered.length}개` : '';
-
-    const chipItems = [
-      { key: '전체', label: `전체 ${allItems.length}` },
-      ...lists.map(l => ({ key: l.name, label: `${l.name} ${allItems.filter(x => x.list === l.name).length}` }))
-    ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${chkActiveList === c.key ? 'active' : ''}" data-cl="${esc(c.key)}">${esc(c.label)}</button>`).join('');
-    chipsEl.querySelectorAll('[data-cl]').forEach(b => b.addEventListener('click', () => {
-      chkActiveList = b.dataset.cl;
-      sessionStorage.setItem('hn:chkList', chkActiveList);
-      renderChecklist();
-    }));
-
-    if (!filtered.length) {
-      wrap.innerHTML = `<div class="empty-line">체크할 항목이 아직 없어요. 위에서 바로 추가해 보세요!</div>`;
+    if (!chkInDetail) {
+      const totalDone = allItems.filter(x => x.done).length;
+      if (subEl) subEl.textContent = `폴더 ${lists.length}개 · 완료 ${totalDone} / ${allItems.length}개`;
+      if (!lists.length) {
+        folderCardsEl.innerHTML = `<div class="card empty-line">아직 폴더가 없어요. 오른쪽 위 + 폴더로 만들어 보세요!</div>`;
+        return;
+      }
+      folderCardsEl.innerHTML = lists.map(l => {
+        const items = allItems.filter(x => x.list === l.name);
+        const undone = items.filter(x => !x.done);
+        const done = items.filter(x => x.done);
+        const preview = undone.length ? undone.slice(0, 2).map(x => x.title).join(' · ') : (done.length ? '모두 완료했어요!' : '아직 항목이 없어요');
+        return `
+          <button type="button" class="chk-folder-card" data-open-cl="${esc(l.name)}">
+            <div class="chk-folder-info">
+              <div class="chk-folder-name">${esc(l.name)}</div>
+              <div class="chk-folder-meta">할 일 ${undone.length}개${done.length ? ` · 완료 ${done.length}개` : ''}</div>
+              <div class="chk-folder-preview">${esc(preview)}</div>
+            </div>
+            <svg class="glyph" style="color:var(--faint);width:18px;height:18px;flex-shrink:0;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+          </button>
+        `;
+      }).join('');
+      folderCardsEl.querySelectorAll('[data-open-cl]').forEach(btn => btn.addEventListener('click', () => {
+        chkActiveList = btn.dataset.openCl;
+        chkInDetail = true;
+        sessionStorage.setItem('hn:chkList', chkActiveList);
+        sessionStorage.setItem('hn:chkInDetail', '1');
+        renderChecklist();
+      }));
       return;
     }
-    wrap.innerHTML = filtered.map(it => `
-      <div class="check-row">
-        <button type="button" class="check-btn" data-toggle-chk="${esc(it.id)}">
-          <span class="check-box ${it.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
-          <span class="row-main">
-            <span class="row-title ${it.done ? 'done' : ''}">${esc(it.title)}</span>
-            ${chkActiveList === '전체' && it.list ? `<span class="row-meta"><span class="tag c-blue">${esc(it.list)}</span></span>` : ''}
-          </span>
+
+    document.getElementById('chk-section-title').textContent = chkActiveList;
+    const filtered = allItems.filter(x => x.list === chkActiveList);
+    const undone = filtered.filter(x => !x.done);
+    const done = filtered.filter(x => x.done);
+
+    const rowHtml = it => `
+      <div class="chk-item-row ${it.done ? 'is-done' : ''}">
+        <button type="button" class="chk-item-toggle" data-toggle-chk="${esc(it.id)}">
+          <span class="chk-sq-box ${it.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+          <span class="chk-item-text">${esc(it.title)}</span>
         </button>
-        <button type="button" class="row-edit-btn" data-del-chk="${esc(it.id)}" aria-label="삭제" style="color:var(--faint);">
+        <button type="button" class="row-edit-btn" data-del-chk="${esc(it.id)}" aria-label="삭제" style="color:var(--faint);flex-shrink:0;padding:2px;">
           <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-x"></use></svg>
         </button>
       </div>
-    `).join('');
+    `;
 
-    wrap.querySelectorAll('[data-toggle-chk]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.toggleChk;
-      const raw = localStorage.getItem('chk:' + id);
-      if (!raw) return;
-      try {
-        const obj = JSON.parse(raw);
-        obj.done = !obj.done;
-        localStorage.setItem('chk:' + id, JSON.stringify(obj));
+    activeWrap.innerHTML = undone.length
+      ? undone.map(rowHtml).join('')
+      : `<div class="empty-line" style="padding:14px 4px;">남은 항목이 없어요. 아래에서 추가해 보세요!</div>`;
+
+    if (done.length) {
+      doneSection.style.display = 'block';
+      document.getElementById('chk-done-arrow').textContent = chkOpenDone ? '⌄' : '›';
+      document.getElementById('chk-done-label').textContent = `완료된 항목 (${done.length})`;
+      doneWrap.style.display = chkOpenDone ? 'block' : 'none';
+      doneWrap.innerHTML = done.map(rowHtml).join('');
+    } else {
+      doneSection.style.display = 'none';
+      doneWrap.innerHTML = '';
+    }
+
+    const bindRowEvents = root => {
+      root.querySelectorAll('[data-toggle-chk]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.toggleChk;
+        const raw = localStorage.getItem('chk:' + id);
+        if (!raw) return;
+        try {
+          const obj = JSON.parse(raw);
+          obj.done = !obj.done;
+          localStorage.setItem('chk:' + id, JSON.stringify(obj));
+          renderChecklist();
+        } catch (e) {}
+      }));
+      root.querySelectorAll('[data-del-chk]').forEach(b => b.addEventListener('click', () => {
+        localStorage.removeItem('chk:' + b.dataset.delChk);
         renderChecklist();
-      } catch (e) {}
-    }));
-    wrap.querySelectorAll('[data-del-chk]').forEach(b => b.addEventListener('click', () => {
-      localStorage.removeItem('chk:' + b.dataset.delChk);
-      renderChecklist();
-    }));
+      }));
+    };
+    bindRowEvents(activeWrap);
+    bindRowEvents(doneWrap);
   }
+  document.getElementById('chk-back-btn').addEventListener('click', () => {
+    chkInDetail = false;
+    sessionStorage.setItem('hn:chkInDetail', '0');
+    document.getElementById('chk-detail-menu').style.display = 'none';
+    renderChecklist();
+  });
+  document.getElementById('chk-detail-manage').addEventListener('click', () => {
+    const m = document.getElementById('chk-detail-menu');
+    m.style.display = m.style.display === 'none' ? 'grid' : 'none';
+  });
+  document.getElementById('chk-done-toggle').addEventListener('click', () => {
+    chkOpenDone = !chkOpenDone;
+    sessionStorage.setItem('hn:chkOpenDone', chkOpenDone ? '1' : '0');
+    renderChecklist();
+  });
   document.getElementById('chk-quick-add').addEventListener('click', addChkItem);
   document.getElementById('chk-quick-input').addEventListener('keydown', e => { if (e.key === 'Enter') addChkItem(); });
   document.getElementById('btn-manage-chklists').addEventListener('click', () => { renderChkListManager(); openSheet('sheet-chklist'); });
