@@ -5163,17 +5163,22 @@ button, input, textarea, select {
     // Payslip pane
     const chipEl = document.getElementById('sal-wp-chips');
     const slipEl = document.getElementById('sal-slip-content');
-    if (salWpFilter !== '전체' && !wpMap[salWpFilter]) salWpFilter = '전체';
-    chipEl.innerHTML = [{ id: '전체', name: '전체 합계' }, ...wps].map(c =>
-      `<button type="button" class="chip ${salWpFilter === c.id ? 'active' : ''}" data-swp="${esc(c.id)}">${esc(c.name)}</button>`
-    ).join('');
-    chipEl.querySelectorAll('[data-swp]').forEach(b => b.addEventListener('click', () => {
-      salWpFilter = b.dataset.swp;
-      sessionStorage.setItem('hn:salWpFilter', salWpFilter);
-      renderSalary();
-    }));
+    if (!wps.length) {
+      salWpFilter = '';
+      chipEl.innerHTML = '';
+    } else {
+      if (!wpMap[salWpFilter]) salWpFilter = wps[0].id;
+      chipEl.innerHTML = wps.map(c =>
+        `<button type="button" class="chip ${salWpFilter === c.id ? 'active' : ''}" data-swp="${esc(c.id)}">${esc(c.name)}</button>`
+      ).join('');
+      chipEl.querySelectorAll('[data-swp]').forEach(b => b.addEventListener('click', () => {
+        salWpFilter = b.dataset.swp;
+        sessionStorage.setItem('hn:salWpFilter', salWpFilter);
+        renderSalary();
+      }));
+    }
 
-    const targetWps = salWpFilter === '전체' ? wps : wps.filter(w => w.id === salWpFilter);
+    const targetWps = wps.filter(w => w.id === salWpFilter);
     if (!targetWps.length) {
       slipEl.innerHTML = `<div class="card empty-line">아직 근무지가 없어요. + 근무지 버튼으로 추가해 보세요!</div>`;
     } else {
