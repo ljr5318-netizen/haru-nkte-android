@@ -4932,7 +4932,7 @@ button, input, textarea, select {
     amber: '#D97706', purple: '#7C3AED', pink: '#DB2777'
   };
   let detailShiftId = null;
-  let sdBdOpen = false;
+  let sdBdOpen = true;
   function formatDateShortDow(iso) {
     if (!iso) return '';
     const d = parseDateStr(iso);
@@ -4974,7 +4974,7 @@ button, input, textarea, select {
   function openShiftDetail(shift) {
     if (!shift) return;
     detailShiftId = shift.id;
-    sdBdOpen = false;
+    sdBdOpen = true;
     renderShiftDetail();
     openSheet('sheet-shift-detail');
   }
