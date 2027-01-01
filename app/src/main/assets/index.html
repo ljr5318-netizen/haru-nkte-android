@@ -1106,6 +1106,75 @@ button, input, textarea, select {
 .dday-count.is-today { font-size: 14px; color: var(--accent); background: var(--tint-blue); padding: 4px 10px; border-radius: 999px; }
 .dday-count.is-past { color: var(--quiet); }
 
+/* Tab (Folder) Management */
+.tab-mgr-btn {
+  flex: 0 0 auto;
+  position: sticky;
+  right: 0;
+  min-width: 48px;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--quiet);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 6px;
+  white-space: nowrap;
+  box-shadow: -8px 0 10px -6px rgb(0 0 0 / .18);
+}
+.tab-mgr-btn span:first-child { font-size: 15px; line-height: 1; }
+.tab-btn .tab-emoji { font-size: 17px; line-height: 18px; height: 18px; }
+.tabmgr-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--fill-strong); }
+.tabmgr-row:last-child { border-bottom: 0; }
+.tabmgr-emoji { width: 26px; text-align: center; font-size: 17px; flex-shrink: 0; }
+.tabmgr-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabmgr-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.tabmgr-btn {
+  border: 1px solid var(--fill-strong);
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 8px;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabmgr-btn.danger { color: var(--red); }
+.tabmgr-btn:disabled { opacity: .35; cursor: default; }
+.tabmgr-move { width: 28px; padding: 0; }
+.tabmgr-sec-title { font-size: 13px; font-weight: 700; color: var(--quiet); margin: 14px 0 4px; }
+.tabmgr-rename-input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; font-size: 13px; }
+.tabmgr-confirm { flex: 1; min-width: 0; font-size: 12px; color: var(--red); font-weight: 600; }
+.tabmgr-hidden-wrap { margin-top: 6px; }
+.tabmgr-add-card { background: var(--fill); border-radius: var(--radius-part); padding: 12px; margin-top: 14px; }
+.tabmgr-emoji-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabmgr-emoji-chip { width: 38px; height: 36px; border: 1px solid var(--fill-strong); border-radius: 10px; background: var(--card); font-size: 18px; cursor: pointer; padding: 0; }
+.tabmgr-emoji-chip.active { box-shadow: 0 0 0 2px var(--key); }
+.tabmgr-reset-btn { width: 100%; margin-top: 12px; }
+.ctab-card { padding: 14px 16px; margin-bottom: 10px; }
+.ctab-card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.ctab-card-body { font-size: 13.5px; color: var(--quiet); white-space: pre-wrap; line-height: 1.5; }
+.ctab-card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+.ctab-row { display: flex; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--fill-strong); }
+.ctab-row:last-child { border-bottom: 0; }
+.ctab-check { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--fill-strong); background: var(--fill); font-size: 14px; cursor: pointer; flex-shrink: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ctab-check.done { background: var(--key); color: var(--on-key); border-color: var(--key); }
+.ctab-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.ctab-text.done { text-decoration: line-through; color: var(--faint); }
+.ctab-editor { padding: 14px; margin-bottom: 12px; }
+.ctab-editor .input, .ctab-editor .textarea { margin-bottom: 8px; }
+.ctab-empty { text-align: center; padding: 26px 10px; font-size: 13px; color: var(--quiet); }
+
 /* Floating Calendar Add Pill & Day Popup Card */
 .cal-fab-add {
   position: fixed;
@@ -2325,6 +2394,21 @@ button, input, textarea, select {
     </div>
     <div class="dday-list" id="dday-list"></div>
   </section>
+
+  <!-- CUSTOM TAB VIEW (사용자 추가 탭/폴더) -->
+  <section id="view-custom-tab" class="view" aria-label="사용자 탭">
+    <button type="button" class="cal-fab-add" id="ctab-fab-add"><span id="ctab-fab-label">항목 추가</span><span class="cal-fab-plus">+</span></button>
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title" id="ctab-title">📁 폴더</h1>
+        <div class="top-sub" id="ctab-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" id="ctab-manage-btn" type="button">탭 관리</button>
+      </div>
+    </div>
+    <div id="ctab-body"></div>
+  </section>
 </div>
 
 <!-- Bottom Tab Bar -->
@@ -2374,8 +2458,47 @@ button, input, textarea, select {
       <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
       <span>기념일</span>
     </button>
+    <button class="tab-mgr-btn" id="tab-mgr-btn" type="button" aria-label="탭 관리">
+      <span aria-hidden="true">⚙️</span>
+      <span>관리</span>
+    </button>
   </div>
 </nav>
+
+<!-- TAB (FOLDER) MANAGEMENT SHEET -->
+<div class="backdrop" id="sheet-tabs-mgr" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="탭(폴더) 관리">
+    <div class="sheet-head">
+      <h2 class="sheet-title">탭(폴더) 관리</h2>
+      <button class="icon-btn" data-close="sheet-tabs-mgr" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="tabmgr-sec-title" style="margin-top:0;">표시 중인 탭</div>
+    <div id="tabmgr-list"></div>
+    <div class="tabmgr-hidden-wrap" id="tabmgr-hidden-wrap"></div>
+    <div class="tabmgr-add-card">
+      <div class="tabmgr-sec-title" style="margin-top:0;">새 탭(폴더) 추가</div>
+      <div class="field">
+        <label class="field-label" for="tabmgr-new-name">이름</label>
+        <input class="input" id="tabmgr-new-name" type="text" placeholder="예: 여행, 레시피, 아이디어">
+      </div>
+      <div class="field">
+        <label class="field-label" for="tabmgr-new-emoji">이모지</label>
+        <div class="tabmgr-emoji-chips" id="tabmgr-emoji-chips" style="margin-bottom:8px;"></div>
+        <input class="input" id="tabmgr-new-emoji" type="text" placeholder="직접 입력 (예: 🌷)" maxlength="4">
+      </div>
+      <div class="field">
+        <label class="field-label" for="tabmgr-new-type">유형</label>
+        <select class="select" id="tabmgr-new-type">
+          <option value="memo">메모형 (제목+내용 카드)</option>
+          <option value="check">체크리스트형 (체크박스 항목)</option>
+          <option value="todo">할일형 (할일 추가·완료)</option>
+        </select>
+      </div>
+      <button class="btn primary" id="tabmgr-add-btn" type="button" style="width:100%;">+ 추가</button>
+    </div>
+    <button class="btn tabmgr-reset-btn" id="tabmgr-reset-btn" type="button">기본 순서·표시로 되돌리기</button>
+  </div>
+</div>
 
 <!-- EVENT SHEET -->
 <div class="backdrop" id="sheet-event" aria-hidden="true">
@@ -3176,13 +3299,29 @@ button, input, textarea, select {
   let diaryMood = '평온';
 
   function switchTab(tab) {
+    tab = resolveValidTab(tab);
     state.tab = tab;
     saveSession();
-    document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `view-${tab}`));
+    const isCustomTab = typeof tab === 'string' && tab.startsWith('ctab:');
+    const viewId = isCustomTab ? 'view-custom-tab' : `view-${tab}`;
+    document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === viewId));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+    if (!document.querySelector('.tab-btn.active')) renderTabBar();
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+    if (isCustomTab) { ctabEditingItemId = null; }
     renderAll();
   }
-  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  (function bindTabBar() {
+    const inner = document.querySelector('.tab-bar-inner');
+    if (!inner) return;
+    inner.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const tabBtn = t.closest('.tab-btn');
+      if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+      if (t.closest('#tab-mgr-btn')) openTabsManager();
+    });
+  })();
   document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
 
   function openSheet(id) { const el = document.getElementById(id); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
@@ -6123,10 +6262,525 @@ button, input, textarea, select {
     renderDiary();
     renderSalary();
     renderDdays();
+    renderCustomTab();
     syncAndroidWidget();
   }
 
-  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone };
+  // ===== TAB (FOLDER) MANAGEMENT =====
+  const BUILTIN_TABS = [
+    { id: 'home', label: '홈', icon: 'star', emoji: '🏠' },
+    { id: 'calendar', label: '캘린더', icon: 'calendar', emoji: '📅' },
+    { id: 'money', label: '가계부', icon: 'wallet', emoji: '💰' },
+    { id: 'memo', label: '메모', icon: 'bookmark', emoji: '📝' },
+    { id: 'todo', label: '할일', icon: 'check-circle', emoji: '✅' },
+    { id: 'checklist', label: '체크', icon: 'check', emoji: '☑️' },
+    { id: 'routine', label: '루틴', icon: 'repeat', emoji: '🔁' },
+    { id: 'habit', label: '습관', icon: 'flame', emoji: '🔥' },
+    { id: 'diary', label: '일기', icon: 'book', emoji: '📖' },
+    { id: 'salary', label: '월급', icon: 'wallet', emoji: '💵' },
+    { id: 'dday', label: '기념일', icon: 'calendar', emoji: '🎂' }
+  ];
+  const BUILTIN_TAB_IDS = BUILTIN_TABS.map(t => t.id);
+  const TAB_EMOJI_CHOICES = ['📁', '✈️', '🍳', '💡', '💪', '🎵', '🛍️', '📚'];
+  const CTAB_TYPES = { memo: '메모형', check: '체크리스트형', todo: '할일형' };
+  var tabmgrEditingId = null;
+  var tabmgrDeletingId = null;
+  var ctabEditingItemId = null;
+
+  function safeParseJson(raw, fallback) {
+    try { const v = JSON.parse(raw); return v === null || v === undefined ? fallback : v; } catch (_) { return fallback; }
+  }
+  function getCustomTabs() {
+    const raw = safeParseJson(localStorage.getItem('hn:custom_tabs'), []);
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(t => t && t.id).map(t => ({
+      id: String(t.id),
+      name: String(t.name || '폴더'),
+      emoji: String(t.emoji || '📁'),
+      type: CTAB_TYPES[t.type] ? t.type : 'memo'
+    }));
+  }
+  function saveCustomTabs(list) { localStorage.setItem('hn:custom_tabs', JSON.stringify(list)); }
+  function isBuiltInTab(id) { return BUILTIN_TAB_IDS.includes(id); }
+  function getTabCfg() {
+    const raw = safeParseJson(localStorage.getItem('hn:tab_cfg'), null);
+    const cfg = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const hidden = Array.isArray(cfg.hidden) ? cfg.hidden.filter(id => isBuiltInTab(id)) : [];
+    let labels = cfg.labels && typeof cfg.labels === 'object' && !Array.isArray(cfg.labels) ? cfg.labels : {};
+    if (!raw) {
+      const meta = safeParseJson(localStorage.getItem('hn:tab_meta'), null);
+      if (meta && typeof meta === 'object' && !Array.isArray(meta)) labels = meta;
+    }
+    const customs = getCustomTabs();
+    const allIds = BUILTIN_TAB_IDS.concat(customs.map(c => 'ctab:' + c.id));
+    const order = Array.isArray(cfg.order) ? cfg.order.filter(id => typeof id === 'string') : [];
+    const seen = new Set();
+    const cleanOrder = [];
+    for (const id of order) { if (allIds.includes(id) && !seen.has(id)) { seen.add(id); cleanOrder.push(id); } }
+    for (const id of allIds) { if (!seen.has(id)) { seen.add(id); cleanOrder.push(id); } }
+    const cleanLabels = {};
+    for (const k of Object.keys(labels)) {
+      if (isBuiltInTab(k) && typeof labels[k] === 'string' && labels[k].trim()) cleanLabels[k] = labels[k].trim();
+    }
+    return { order: cleanOrder, hidden: hidden.filter(id => cleanOrder.includes(id)), labels: cleanLabels };
+  }
+  function saveTabCfg(cfg) {
+    localStorage.setItem('hn:tab_cfg', JSON.stringify({ order: cfg.order, hidden: cfg.hidden, labels: cfg.labels }));
+    try { localStorage.setItem('hn:tab_meta', JSON.stringify(cfg.labels || {})); } catch (_) {}
+  }
+  function getCustomTabByKey(key) {
+    if (!key || typeof key !== 'string' || !key.startsWith('ctab:')) return null;
+    const id = key.slice(5);
+    return getCustomTabs().find(c => c.id === id) || null;
+  }
+  function getTabEmoji(id) {
+    const ct = getCustomTabByKey(id);
+    return ct ? (ct.emoji || '📁') : '📁';
+  }
+  function getTabLabel(id, cfg) {
+    const c = cfg || getTabCfg();
+    if (isBuiltInTab(id)) {
+      const def = BUILTIN_TABS.find(t => t.id === id);
+      return (c.labels && c.labels[id]) || (def ? def.label : id);
+    }
+    const ct = getCustomTabByKey(id);
+    return ct ? ct.name : id;
+  }
+  function visibleTabs() {
+    const cfg = getTabCfg();
+    const customs = getCustomTabs();
+    const valid = id => isBuiltInTab(id) || customs.some(c => 'ctab:' + c.id === id);
+    return cfg.order.filter(id => valid(id) && !cfg.hidden.includes(id));
+  }
+  function resolveValidTab(tab) {
+    const vis = visibleTabs();
+    if (vis.includes(tab)) return tab;
+    return vis[0] || 'home';
+  }
+  function renderTabBar() {
+    const inner = document.querySelector('.tab-bar-inner');
+    if (!inner) return;
+    const cfg = getTabCfg();
+    const vis = visibleTabs();
+    let html = '';
+    for (const id of vis) {
+      const label = getTabLabel(id, cfg);
+      const active = state.tab === id ? ' active' : '';
+      if (isBuiltInTab(id)) {
+        const def = BUILTIN_TABS.find(t => t.id === id) || { icon: 'star' };
+        html += `<button class="tab-btn${active}" data-tab="${esc(id)}" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-${def.icon}"></use></svg><span>${esc(label)}</span></button>`;
+      } else {
+        html += `<button class="tab-btn custom-tab-btn${active}" data-tab="${esc(id)}" type="button"><span class="tab-emoji" aria-hidden="true">${esc(getTabEmoji(id))}</span><span>${esc(label)}</span></button>`;
+      }
+    }
+    html += `<button class="tab-mgr-btn" id="tab-mgr-btn" type="button" aria-label="탭 관리"><span aria-hidden="true">⚙️</span><span>관리</span></button>`;
+    inner.innerHTML = html;
+  }
+  function openTabsManager() {
+    tabmgrEditingId = null;
+    tabmgrDeletingId = null;
+    renderTabsManager();
+    openSheet('sheet-tabs-mgr');
+  }
+  function renderTabsManager() {
+    const listEl = document.getElementById('tabmgr-list');
+    if (!listEl) return;
+    const cfg = getTabCfg();
+    const vis = visibleTabs();
+    listEl.innerHTML = vis.map((id, idx) => {
+      const label = getTabLabel(id, cfg);
+      const builtin = isBuiltInTab(id);
+      const def = builtin ? BUILTIN_TABS.find(t => t.id === id) : null;
+      const emoji = builtin ? ((def && def.emoji) || '📌') : getTabEmoji(id);
+      if (tabmgrEditingId === id) {
+        return `<div class="tabmgr-row" data-tabmgr-row="${esc(id)}">
+          <span class="tabmgr-emoji" aria-hidden="true">${esc(emoji)}</span>
+          <input class="input tabmgr-rename-input" id="tabmgr-rename-input" type="text" value="${esc(label)}" aria-label="탭 이름">
+          <span class="tabmgr-actions"><button type="button" class="tabmgr-btn" data-tabmgr-rename-save="${esc(id)}">저장</button><button type="button" class="tabmgr-btn" data-tabmgr-rename-cancel="1">취소</button></span>
+        </div>`;
+      }
+      if (tabmgrDeletingId === id && !builtin) {
+        return `<div class="tabmgr-row" data-tabmgr-row="${esc(id)}">
+          <span class="tabmgr-emoji" aria-hidden="true">${esc(emoji)}</span>
+          <span class="tabmgr-confirm">'${esc(label)}' 탭을 삭제할까요?</span>
+          <span class="tabmgr-actions"><button type="button" class="tabmgr-btn danger" data-tabmgr-del-confirm="${esc(id)}">삭제</button><button type="button" class="tabmgr-btn" data-tabmgr-del-cancel="1">취소</button></span>
+        </div>`;
+      }
+      const upDis = idx === 0 ? ' disabled' : '';
+      const dnDis = idx === vis.length - 1 ? ' disabled' : '';
+      const lastBtn = builtin
+        ? `<button type="button" class="tabmgr-btn" data-tabmgr-hide="${esc(id)}"${vis.length <= 1 ? ' disabled' : ''}>숨기기</button>`
+        : `<button type="button" class="tabmgr-btn danger" data-tabmgr-del="${esc(id)}">삭제</button>`;
+      return `<div class="tabmgr-row" data-tabmgr-row="${esc(id)}">
+        <span class="tabmgr-emoji" aria-hidden="true">${esc(emoji)}</span>
+        <span class="tabmgr-name">${esc(label)}</span>
+        <span class="tabmgr-actions">
+          <button type="button" class="tabmgr-btn tabmgr-move" data-tabmgr-move="-1" data-tabmgr-id="${esc(id)}" aria-label="위로 이동"${upDis}>▲</button>
+          <button type="button" class="tabmgr-btn tabmgr-move" data-tabmgr-move="1" data-tabmgr-id="${esc(id)}" aria-label="아래로 이동"${dnDis}>▼</button>
+          <button type="button" class="tabmgr-btn" data-tabmgr-edit="${esc(id)}">수정</button>
+          ${lastBtn}
+        </span>
+      </div>`;
+    }).join('');
+    const hw = document.getElementById('tabmgr-hidden-wrap');
+    if (hw) {
+      const hiddenBuiltins = cfg.order.filter(id => cfg.hidden.includes(id) && isBuiltInTab(id));
+      hw.innerHTML = hiddenBuiltins.length
+        ? `<div class="tabmgr-sec-title">숨긴 탭</div>` + hiddenBuiltins.map(id => {
+            const def = BUILTIN_TABS.find(t => t.id === id) || {};
+            return `<div class="tabmgr-row" data-tabmgr-hidden-row="${esc(id)}">
+              <span class="tabmgr-emoji" aria-hidden="true">${esc(def.emoji || '📌')}</span>
+              <span class="tabmgr-name" style="color:var(--quiet);">${esc(getTabLabel(id, cfg))}</span>
+              <span class="tabmgr-actions"><button type="button" class="tabmgr-btn" data-tabmgr-restore="${esc(id)}">복구</button></span>
+            </div>`;
+          }).join('')
+        : '';
+    }
+    const chips = document.getElementById('tabmgr-emoji-chips');
+    if (chips && !chips.dataset.ready) {
+      chips.innerHTML = TAB_EMOJI_CHOICES.map(em => `<button type="button" class="tabmgr-emoji-chip" data-tabmgr-emoji="${em}">${em}</button>`).join('');
+      chips.dataset.ready = '1';
+    }
+  }
+  function focusRenameInput() {
+    const inp = document.getElementById('tabmgr-rename-input');
+    if (inp) { try { inp.focus(); if (inp.select) inp.select(); } catch (_) {} }
+  }
+  function moveTabBy(id, dir) {
+    if (!id || (dir !== -1 && dir !== 1)) return;
+    const cfg = getTabCfg();
+    const vis = visibleTabs();
+    const i = vis.indexOf(id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= vis.length) return;
+    const ia = cfg.order.indexOf(vis[i]);
+    const ib = cfg.order.indexOf(vis[j]);
+    if (ia < 0 || ib < 0) return;
+    const tmp = cfg.order[ia]; cfg.order[ia] = cfg.order[ib]; cfg.order[ib] = tmp;
+    saveTabCfg(cfg);
+    renderTabBar();
+    renderTabsManager();
+  }
+  function saveTabRename(id) {
+    const inp = document.getElementById('tabmgr-rename-input');
+    if (!inp) return;
+    const val = String(inp.value || '').trim();
+    if (!val) { focusRenameInput(); return; }
+    if (isBuiltInTab(id)) {
+      const cfg = getTabCfg();
+      const def = BUILTIN_TABS.find(t => t.id === id);
+      if (def && val === def.label) delete cfg.labels[id]; else cfg.labels[id] = val;
+      saveTabCfg(cfg);
+    } else {
+      const customs = getCustomTabs();
+      const ct = customs.find(c => 'ctab:' + c.id === id);
+      if (!ct) return;
+      ct.name = val;
+      saveCustomTabs(customs);
+    }
+    tabmgrEditingId = null;
+    renderTabBar();
+    renderTabsManager();
+    if (state.tab === id && !isBuiltInTab(id)) renderCustomTab();
+  }
+  function hideTab(id) {
+    if (!isBuiltInTab(id)) return;
+    const cfg = getTabCfg();
+    const vis = visibleTabs();
+    if (vis.length <= 1 || !vis.includes(id)) return;
+    if (!cfg.hidden.includes(id)) cfg.hidden.push(id);
+    saveTabCfg(cfg);
+    if (state.tab === id) switchTab(visibleTabs()[0]);
+    renderTabBar();
+    renderTabsManager();
+  }
+  function restoreTab(id) {
+    const cfg = getTabCfg();
+    cfg.hidden = cfg.hidden.filter(x => x !== id);
+    saveTabCfg(cfg);
+    renderTabBar();
+    renderTabsManager();
+  }
+  function confirmDeleteCustomTab(id) {
+    const ct = getCustomTabByKey(id);
+    if (!ct) return;
+    saveCustomTabs(getCustomTabs().filter(c => 'ctab:' + c.id !== id));
+    const cfg = getTabCfg();
+    cfg.order = cfg.order.filter(x => x !== id);
+    cfg.hidden = cfg.hidden.filter(x => x !== id);
+    saveTabCfg(cfg);
+    localStorage.removeItem('hn:ctab_items:' + ct.id);
+    tabmgrDeletingId = null;
+    tabmgrEditingId = null;
+    if (state.tab === id) switchTab(visibleTabs()[0]);
+    renderTabBar();
+    renderTabsManager();
+  }
+  function addCustomTabFromForm() {
+    const nameEl = document.getElementById('tabmgr-new-name');
+    const emojiEl = document.getElementById('tabmgr-new-emoji');
+    const typeEl = document.getElementById('tabmgr-new-type');
+    const name = String(nameEl && nameEl.value || '').trim();
+    if (!name) { if (nameEl) nameEl.focus(); return; }
+    const emoji = String(emojiEl && emojiEl.value || '').trim() || '📁';
+    const type = typeEl && CTAB_TYPES[typeEl.value] ? typeEl.value : 'memo';
+    const customs = getCustomTabs();
+    let id; do { id = uid('ct'); } while (customs.some(c => c.id === id));
+    customs.push({ id, name, emoji, type });
+    saveCustomTabs(customs);
+    const cfg = getTabCfg();
+    if (!cfg.order.includes('ctab:' + id)) cfg.order.push('ctab:' + id);
+    saveTabCfg(cfg);
+    if (nameEl) nameEl.value = '';
+    if (emojiEl) emojiEl.value = '';
+    if (typeEl) typeEl.value = 'memo';
+    const sheet = document.getElementById('sheet-tabs-mgr');
+    if (sheet) sheet.querySelectorAll('.tabmgr-emoji-chip').forEach(c => c.classList.remove('active'));
+    renderTabBar();
+    renderTabsManager();
+  }
+  function resetTabsToDefault() {
+    const customs = getCustomTabs();
+    const cfg = getTabCfg();
+    const customOrder = cfg.order.filter(id => !isBuiltInTab(id) && customs.some(c => 'ctab:' + c.id === id));
+    cfg.order = BUILTIN_TAB_IDS.concat(customOrder);
+    cfg.hidden = [];
+    cfg.labels = {};
+    saveTabCfg(cfg);
+    tabmgrEditingId = null;
+    tabmgrDeletingId = null;
+    if (!visibleTabs().includes(state.tab)) switchTab(visibleTabs()[0]);
+    renderTabBar();
+    renderTabsManager();
+  }
+
+  // ----- Custom tab (커스텀 폴더) view CRUD -----
+  function getCtabItems(id) {
+    const arr = safeParseJson(localStorage.getItem('hn:ctab_items:' + id), []);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(it => it && it.id).map((it, i) => ({
+      id: String(it.id),
+      title: String(it.title !== undefined ? it.title : (it.text || '')),
+      body: String(it.body || ''),
+      text: String(it.text !== undefined ? it.text : (it.title || '')),
+      done: !!it.done,
+      order: i
+    }));
+  }
+  function saveCtabItems(id, items) {
+    items.forEach((it, i) => { it.order = i; });
+    localStorage.setItem('hn:ctab_items:' + id, JSON.stringify(items));
+  }
+  function activeCustomTab() {
+    if (!state.tab || typeof state.tab !== 'string' || !state.tab.startsWith('ctab:')) return null;
+    return getCustomTabByKey(state.tab);
+  }
+  function ctabMoveButtons(id, idx, total) {
+    const base = 'border:1px solid var(--fill-strong);background:var(--fill);color:var(--text);border-radius:7px;width:28px;height:26px;font-size:11px;font-weight:800;cursor:pointer;padding:0;';
+    const up = idx === 0, dn = idx === total - 1;
+    return `<span style="display:inline-flex;gap:4px;flex-shrink:0;">` +
+      `<button type="button" data-ctab-move="-1" data-ctab-id="${esc(id)}" aria-label="위로 이동" style="${base}${up ? 'opacity:.3;' : ''}"${up ? ' disabled' : ''}>▲</button>` +
+      `<button type="button" data-ctab-move="1" data-ctab-id="${esc(id)}" aria-label="아래로 이동" style="${base}${dn ? 'opacity:.3;' : ''}"${dn ? ' disabled' : ''}>▼</button>` +
+      `</span>`;
+  }
+  function renderCustomTab() {
+    const ct = activeCustomTab();
+    const sec = document.getElementById('view-custom-tab');
+    if (!sec || !ct) return;
+    const titleEl = document.getElementById('ctab-title');
+    const subEl = document.getElementById('ctab-sub');
+    const fabLbl = document.getElementById('ctab-fab-label');
+    const body = document.getElementById('ctab-body');
+    if (titleEl) titleEl.textContent = `${ct.emoji || '📁'} ${ct.name}`;
+    sec.setAttribute('aria-label', ct.name);
+    const items = getCtabItems(ct.id);
+    if (subEl) subEl.textContent = `${CTAB_TYPES[ct.type] || '메모형'} · ${items.length}개`;
+    if (fabLbl) fabLbl.textContent = ct.type === 'memo' ? '메모 추가' : '항목 추가';
+    if (!body) return;
+    const editing = (ctabEditingItemId && ctabEditingItemId !== 'new') ? items.find(x => x.id === ctabEditingItemId) : null;
+    let html = '';
+    if (ctabEditingItemId) {
+      if (ct.type === 'memo') {
+        html += `<div class="card ctab-editor" id="ctab-editor">
+          <label class="field-label" for="ctab-item-title">제목</label>
+          <input class="input" id="ctab-item-title" type="text" placeholder="제목" value="${esc(editing ? editing.title : '')}">
+          <label class="field-label" for="ctab-item-body">내용</label>
+          <textarea class="textarea" id="ctab-item-body" placeholder="내용">${esc(editing ? editing.body : '')}</textarea>
+          <div class="sheet-actions" style="margin-top:4px;">
+            <button type="button" class="btn" data-ctab-cancel="1">취소</button>
+            <button type="button" class="btn primary" id="ctab-item-save">저장</button>
+          </div>
+        </div>`;
+      } else {
+        html += `<div class="card ctab-editor" id="ctab-editor">
+          <label class="field-label" for="ctab-item-title">${ct.type === 'check' ? '체크 항목' : '할일'}</label>
+          <input class="input" id="ctab-item-title" type="text" placeholder="${ct.type === 'check' ? '예: 우산 챙기기' : '예: 장보기'}" value="${esc(editing ? (editing.text || editing.title) : '')}">
+          <div class="sheet-actions" style="margin-top:4px;">
+            <button type="button" class="btn" data-ctab-cancel="1">취소</button>
+            <button type="button" class="btn primary" id="ctab-item-save">저장</button>
+          </div>
+        </div>`;
+      }
+    }
+    if (ct.type === 'memo') {
+      if (!items.length) html += `<div class="card ctab-empty">아직 '${esc(ct.name)}' 메모가 없어요. 아래 + 버튼으로 추가해 보세요.</div>`;
+      else html += items.map((it, idx) => `<div class="card ctab-card" data-ctab-card="${esc(it.id)}">
+        <div class="ctab-card-title">${esc(it.title || '(제목 없음)')}</div>
+        ${it.body ? `<div class="ctab-card-body">${esc(it.body)}</div>` : ''}
+        <div class="ctab-card-foot">
+          ${ctabMoveButtons(it.id, idx, items.length)}
+          <button type="button" class="tabmgr-btn" data-ctab-edit="${esc(it.id)}">수정</button>
+          <button type="button" class="tabmgr-btn danger" data-ctab-del="${esc(it.id)}">삭제</button>
+        </div>
+      </div>`).join('');
+    } else {
+      const doneCount = items.filter(x => x.done).length;
+      if (ct.type === 'check') {
+        html += `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="btn small" id="ctab-clear-done"${doneCount ? '' : ' disabled'}>완료 정리${doneCount ? ` (${doneCount})` : ''}</button></div>`;
+      }
+      if (!items.length) html += `<div class="card ctab-empty">아직 항목이 없어요. 아래 + 버튼으로 추가해 보세요.</div>`;
+      else html += `<div class="card" style="padding:6px 14px;">` + items.map((it, idx) => `<div class="ctab-row" data-ctab-row="${esc(it.id)}">
+        <button type="button" class="ctab-check${it.done ? ' done' : ''}" data-ctab-toggle="${esc(it.id)}" aria-label="완료 토글" aria-pressed="${it.done ? 'true' : 'false'}">${it.done ? '✓' : ''}</button>
+        <span class="ctab-text${it.done ? ' done' : ''}">${esc(it.text || it.title)}</span>
+        ${ctabMoveButtons(it.id, idx, items.length)}
+        <button type="button" class="tabmgr-btn" data-ctab-edit="${esc(it.id)}">수정</button>
+        <button type="button" class="tabmgr-btn danger" data-ctab-del="${esc(it.id)}">삭제</button>
+      </div>`).join('') + `</div>`;
+    }
+    body.innerHTML = html;
+  }
+  function focusCtabInput() {
+    const inp = document.getElementById('ctab-item-title');
+    if (inp) { try { inp.focus(); } catch (_) {} }
+  }
+  function moveCtabItem(itemId, dir) {
+    const ct = activeCustomTab();
+    if (!ct || (dir !== -1 && dir !== 1)) return;
+    const items = getCtabItems(ct.id);
+    const i = items.findIndex(x => x.id === itemId);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= items.length) return;
+    const tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+    saveCtabItems(ct.id, items);
+    renderCustomTab();
+  }
+  function toggleCtabItem(itemId) {
+    const ct = activeCustomTab();
+    if (!ct || ct.type === 'memo') return;
+    const items = getCtabItems(ct.id);
+    const it = items.find(x => x.id === itemId);
+    if (!it) return;
+    it.done = !it.done;
+    saveCtabItems(ct.id, items);
+    renderCustomTab();
+  }
+  function deleteCtabItem(itemId) {
+    const ct = activeCustomTab();
+    if (!ct) return;
+    const items = getCtabItems(ct.id).filter(x => x.id !== itemId);
+    saveCtabItems(ct.id, items);
+    if (ctabEditingItemId === itemId) ctabEditingItemId = null;
+    renderCustomTab();
+  }
+  function clearCtabDone() {
+    const ct = activeCustomTab();
+    if (!ct) return;
+    saveCtabItems(ct.id, getCtabItems(ct.id).filter(x => !x.done));
+    renderCustomTab();
+  }
+  function saveCtabItemFromEditor() {
+    const ct = activeCustomTab();
+    if (!ct || !ctabEditingItemId) return;
+    const titleEl = document.getElementById('ctab-item-title');
+    const textVal = String(titleEl && titleEl.value || '').trim();
+    if (!textVal) { focusCtabInput(); return; }
+    const items = getCtabItems(ct.id);
+    if (ct.type === 'memo') {
+      const bodyEl = document.getElementById('ctab-item-body');
+      const bodyVal = String(bodyEl && bodyEl.value || '');
+      if (ctabEditingItemId === 'new') {
+        items.push({ id: uid('ci'), title: textVal, body: bodyVal, text: '', done: false, order: items.length });
+      } else {
+        const it = items.find(x => x.id === ctabEditingItemId);
+        if (it) { it.title = textVal; it.body = bodyVal; }
+      }
+    } else {
+      if (ctabEditingItemId === 'new') {
+        items.push({ id: uid('ci'), title: textVal, body: '', text: textVal, done: false, order: items.length });
+      } else {
+        const it = items.find(x => x.id === ctabEditingItemId);
+        if (it) { it.title = textVal; it.text = textVal; }
+      }
+    }
+    saveCtabItems(ct.id, items);
+    ctabEditingItemId = null;
+    renderCustomTab();
+  }
+
+  (function bindTabMgmt() {
+    const sheet = document.getElementById('sheet-tabs-mgr');
+    if (sheet) {
+      sheet.addEventListener('click', e => {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        const moveBtn = t.closest('[data-tabmgr-move]');
+        if (moveBtn) { moveTabBy(moveBtn.dataset.tabmgrId, Number(moveBtn.dataset.tabmgrMove)); return; }
+        const editBtn = t.closest('[data-tabmgr-edit]');
+        if (editBtn) { tabmgrEditingId = editBtn.dataset.tabmgrEdit; tabmgrDeletingId = null; renderTabsManager(); focusRenameInput(); return; }
+        const saveBtn = t.closest('[data-tabmgr-rename-save]');
+        if (saveBtn) { saveTabRename(saveBtn.dataset.tabmgrRenameSave); return; }
+        if (t.closest('[data-tabmgr-rename-cancel]')) { tabmgrEditingId = null; renderTabsManager(); return; }
+        const hideBtn = t.closest('[data-tabmgr-hide]');
+        if (hideBtn) { hideTab(hideBtn.dataset.tabmgrHide); return; }
+        const restoreBtn = t.closest('[data-tabmgr-restore]');
+        if (restoreBtn) { restoreTab(restoreBtn.dataset.tabmgrRestore); return; }
+        const delBtn = t.closest('[data-tabmgr-del]');
+        if (delBtn) { tabmgrDeletingId = delBtn.dataset.tabmgrDel; tabmgrEditingId = null; renderTabsManager(); return; }
+        const delConfirm = t.closest('[data-tabmgr-del-confirm]');
+        if (delConfirm) { confirmDeleteCustomTab(delConfirm.dataset.tabmgrDelConfirm); return; }
+        if (t.closest('[data-tabmgr-del-cancel]')) { tabmgrDeletingId = null; renderTabsManager(); return; }
+        const emojiBtn = t.closest('[data-tabmgr-emoji]');
+        if (emojiBtn) {
+          const inp = document.getElementById('tabmgr-new-emoji');
+          if (inp) inp.value = emojiBtn.dataset.tabmgrEmoji;
+          sheet.querySelectorAll('.tabmgr-emoji-chip').forEach(c => c.classList.toggle('active', c === emojiBtn));
+          return;
+        }
+        if (t.closest('#tabmgr-add-btn')) { addCustomTabFromForm(); return; }
+        if (t.closest('#tabmgr-reset-btn')) { resetTabsToDefault(); return; }
+      });
+      sheet.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const t = e.target;
+        if (!t || !t.id) return;
+        if (t.id === 'tabmgr-rename-input') { e.preventDefault(); if (tabmgrEditingId) saveTabRename(tabmgrEditingId); }
+        else if (t.id === 'tabmgr-new-name') { e.preventDefault(); addCustomTabFromForm(); }
+      });
+    }
+    const ctabView = document.getElementById('view-custom-tab');
+    if (ctabView) {
+      ctabView.addEventListener('click', e => {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#ctab-manage-btn')) { openTabsManager(); return; }
+        const move = t.closest('[data-ctab-move]');
+        if (move) { moveCtabItem(move.dataset.ctabId, Number(move.dataset.ctabMove)); return; }
+        const tog = t.closest('[data-ctab-toggle]');
+        if (tog) { toggleCtabItem(tog.dataset.ctabToggle); return; }
+        const edit = t.closest('[data-ctab-edit]');
+        if (edit) { ctabEditingItemId = edit.dataset.ctabEdit; renderCustomTab(); focusCtabInput(); return; }
+        const del = t.closest('[data-ctab-del]');
+        if (del) { deleteCtabItem(del.dataset.ctabDel); return; }
+        if (t.closest('#ctab-item-save')) { saveCtabItemFromEditor(); return; }
+        if (t.closest('[data-ctab-cancel]')) { ctabEditingItemId = null; renderCustomTab(); return; }
+        if (t.closest('#ctab-clear-done')) { clearCtabDone(); return; }
+        if (t.closest('#ctab-fab-add')) { ctabEditingItemId = 'new'; renderCustomTab(); focusCtabInput(); return; }
+      });
+    }
+  })();
+
+  renderTabBar();
+    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone };
   switchTab(state.tab);
 })();
 
