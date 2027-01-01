@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하루노트</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --fill-strong: #E8EAEE;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+
+  --red: #E5484D;
+  --blue: #2F7CF6;
+  --green: #16A34A;
+  --amber: #D97706;
+  --pink: #DB2777;
+  --purple: #7C3AED;
+
+  --tint-blue: #EFF6FF;
+  --tint-green: #F0FDF4;
+  --tint-amber: #FFFBEB;
+  --tint-pink: #FDF2F8;
+  --tint-purple: #F5F3FF;
+  --tint-red: #FEF2F2;
+
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --sheet-shadow: 0 10px 34px rgb(0 0 0 / .16);
+  --tab-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --fill-strong: rgb(255 255 255 / .12);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+
+    --red: #F87171;
+    --blue: #60A5FA;
+    --green: #4ADE80;
+    --amber: #FBBF24;
+    --pink: #F472B6;
+    --purple: #A78BFA;
+
+    --tint-blue: rgb(96 165 250 / .14);
+    --tint-green: rgb(74 222 128 / .14);
+    --tint-amber: rgb(251 191 36 / .14);
+    --tint-pink: rgb(244 114 182 / .14);
+    --tint-purple: rgb(167 139 250 / .14);
+    --tint-red: rgb(248 113 113 / .14);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.app {
+  max-width: 740px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 16px 16px calc(var(--tab-h) + 28px + env(safe-area-inset-bottom));
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  min-height: 44px;
+}
+
+.top-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.top-sub {
+  font-size: 13px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.icon-btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.icon-btn:active, .btn:active, .chip:active, .day-cell:active, .list-row:active, .memo-card:active, .tab-btn:active, .week-pill:active, .color-dot-btn:active, .seg-btn:active, .mood-btn:active, .step-btn:active {
+  transform: scale(.96);
+}
+
+.btn {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.btn.primary { background: var(--key); color: var(--on-key); }
+.btn.danger { background: var(--tint-red); color: var(--red); }
+.btn.small { height: 36px; min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 999px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.summary-card {
+  background: radial-gradient(120% 140% at 15% 10%, #1F6F66 0%, #12363A 55%, #0F171A 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.summary-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-num {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.summary-unit {
+  font-size: 19px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .72);
+  margin-left: 2px;
+}
+
+.summary-meta {
+  font-size: 13px;
+  color: rgb(255 255 255 / .8);
+  margin-top: 6px;
+}
+
+.summary-track {
+  margin-top: 14px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .22);
+  overflow: hidden;
+}
+
+.summary-fill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 999px;
+  transition: width 200ms ease-out;
+}
+
+/* Segmented control */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  background: var(--fill-strong);
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.seg-btn {
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+}
+
+.seg-btn.active {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Calendar */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-month-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.weekdays, .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays { text-align: center; margin-bottom: 4px; }
+.weekday { font-size: 12px; color: var(--quiet); padding: 6px 0; font-weight: 600; }
+.weekday.sun { color: var(--red); }
+.weekday.sat { color: var(--blue); }
+
+.cal-grid { gap: 2px; }
+
+.day-cell {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 6px 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.day-cell.outside { opacity: .35; }
+.day-cell.selected { background: var(--fill-strong); }
+
+.day-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.day-cell.sun .day-num { color: var(--red); }
+.day-cell.sat .day-num { color: var(--blue); }
+.day-cell.today .day-num { background: var(--key); color: var(--on-key); }
+.day-cell.selected:not(.today) .day-num { background: var(--text); color: var(--card); }
+
+.day-bars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 3px;
+  min-height: 14px;
+}
+
+.day-pill {
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 1px 3px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-weight: 600;
+}
+
+.day-more { font-size: 10px; color: var(--quiet); text-align: center; line-height: 1; }
+
+/* Colors */
+.c-blue { background: var(--tint-blue); color: var(--blue); }
+.c-green { background: var(--tint-green); color: var(--green); }
+.c-amber { background: var(--tint-amber); color: var(--amber); }
+.c-pink { background: var(--tint-pink); color: var(--pink); }
+.c-purple { background: var(--tint-purple); color: var(--purple); }
+.c-red { background: var(--tint-red); color: var(--red); }
+.c-none { background: var(--fill); color: var(--text); }
+
+.dot-blue { background: var(--blue); }
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--amber); }
+.dot-pink { background: var(--pink); }
+.dot-purple { background: var(--purple); }
+.dot-red { background: var(--red); }
+.dot-none { background: var(--quiet); }
+
+.memo-tint-blue { background: var(--tint-blue); }
+.memo-tint-green { background: var(--tint-green); }
+.memo-tint-amber { background: var(--tint-amber); }
+.memo-tint-pink { background: var(--tint-pink); }
+.memo-tint-purple { background: var(--tint-purple); }
+.memo-tint-none { background: var(--card); }
+
+/* Overview mini-grid inside calendar */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.quick-tile {
+  border: 0;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 68px;
+}
+
+.quick-tile:active { transform: scale(.97); }
+.quick-tile-label { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.quick-tile-val { font-size: 17px; font-weight: 700; }
+
+/* Sections & rows */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-title { margin: 0; font-size: 15px; font-weight: 700; }
+.section-count { font-size: 13px; color: var(--quiet); font-weight: 500; }
+
+.list-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 10px 4px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.list-row:active { background: var(--fill); }
+
+.event-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+.row-main { flex: 1; min-width: 0; }
+
+.row-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-title.done { color: var(--quiet); text-decoration: line-through; }
+
+.row-meta {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.empty-line {
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+/* Search & chips */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap .glyph {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 0 16px 0 42px;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  min-width: 0;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active { background: var(--key); color: var(--on-key); }
+
+/* Memo grid */
+.memo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (min-width: 640px) {
+  .memo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.memo-card {
+  border: 0;
+  border-radius: var(--radius-card);
+  padding: 15px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 124px;
+}
+.memo-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.memo-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.memo-card-body {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+.memo-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--quiet);
+}
+.pin-icon { color: var(--amber); width: 16px; height: 16px; }
+
+/* Checkboxes & Routine/Todo rows */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.week-pill {
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  min-height: 58px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.week-pill-dow { font-size: 11px; color: var(--quiet); font-weight: 600; }
+.week-pill-num { font-size: 15px; font-weight: 700; }
+.week-pill.active { background: var(--key); color: var(--on-key); }
+.week-pill.active .week-pill-dow { color: rgb(255 255 255 / .75); }
+@media (prefers-color-scheme: dark) {
+  .week-pill.active .week-pill-dow { color: rgb(17 18 20 / .65); }
+}
+.week-pill-dot { width: 5px; height: 5px; border-radius: 999px; background: var(--green); }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+}
+
+.check-btn {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  min-height: 48px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.check-btn:active { background: var(--fill); }
+
+.check-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--on-key);
+  transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+.check-box.checked { background: var(--key); border-color: var(--key); }
+.check-box svg { width: 15px; height: 15px; opacity: 0; transform: scale(.7); transition: opacity 140ms ease-out, transform 140ms ease-out; }
+.check-box.checked svg { opacity: 1; transform: scale(1); }
+
+.mini-dots { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.mini-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--fill-strong); }
+.mini-dot.done { background: var(--green); }
+.mini-dot.off { opacity: .25; }
+
+.row-edit-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.row-edit-btn:active { background: var(--fill); }
+
+/* Habit card */
+.habit-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.habit-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber);
+}
+.step-btn {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.step-btn.done { background: var(--key); color: var(--on-key); }
+
+/* Diary */
+.diary-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mood-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.mood-btn {
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mood-btn.active { background: var(--key); color: var(--on-key); }
+
+/* Quick add inline row */
+.quick-add {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.quick-add .input { flex: 1; height: 44px; padding: 0 14px; }
+
+/* Bottom Tab Bar (5 clean tabs) */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -1px 0 rgb(0 0 0 / .06);
+  z-index: 20;
+}
+@media (prefers-color-scheme: dark) {
+  .tab-bar { box-shadow: 0 -1px 0 rgb(255 255 255 / .08); }
+}
+
+.tab-bar-inner {
+  max-width: 740px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+}
+
+.tab-btn {
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--quiet);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9.5px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 1px;
+  white-space: nowrap;
+}
+.tab-btn.active { color: var(--text); background: var(--fill); }
+
+/* Modal Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.backdrop.open { display: flex; }
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--sheet-shadow);
+}
+@media (min-width: 640px) {
+  .backdrop { align-items: center; padding: 16px; }
+  .sheet { border-radius: 24px; }
+}
+
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sheet-title { margin: 0; font-size: 18px; font-weight: 700; }
+.field { margin-bottom: 14px; }
+.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+
+.input, .textarea, .select {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-part);
+  background: var(--fill);
+  padding: 12px 14px;
+  font-size: 15px;
+  outline: none;
+}
+.input:focus, .textarea:focus, .select:focus { box-shadow: 0 0 0 2px var(--key); }
+.textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 0; }
+.switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  cursor: pointer;
+  padding: 0;
+  transition: background 150ms ease-out;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .2);
+  transition: transform 150ms ease-out;
+}
+.switch.on { background: var(--key); }
+.switch.on::after { transform: translateX(20px); }
+@media (prefers-color-scheme: dark) {
+  .switch.on::after { background: #111214; }
+}
+
+.color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-dot-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+.color-dot-btn.selected { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--key); }
+
+.day-pick-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.day-pick-btn { height: 40px; border: 0; border-radius: 10px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 600; cursor: pointer; }
+.day-pick-btn.active { background: var(--key); color: var(--on-key); }
+
+.sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
+.sheet-actions .btn.primary { flex: 1; }
+
+.confirm-bar {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-part);
+  background: var(--tint-red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--red);
+  font-weight: 600;
+}
+.saved-badge {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 600;
+}
+.money-amt { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.money-amt.expense { color: var(--text); }
+.money-amt.income { color: var(--green); }
+.money-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+.money-stat-box { background: rgb(255 255 255 / .12); border-radius: 12px; padding: 10px 12px; }
+.money-stat-label { font-size: 11px; color: rgb(255 255 255 / .75); }
+.money-stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+.tab-btn .glyph { width: 18px; height: 18px; }
+.hb-month-block { margin-bottom: 16px; }
+.hb-month-block:last-child { margin-bottom: 0; }
+.hb-month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hb-month-name { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; min-width: 0; }
+.hb-month-stat { font-size: 12px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+.hb-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.hb-cal-dow { font-size: 10px; color: var(--faint); text-align: center; padding-bottom: 2px; font-weight: 600; }
+.hb-cal-cell { border: 0; border-radius: 6px; aspect-ratio: 1 / 1; max-height: 30px; width: 100%; background: var(--fill); color: var(--quiet); font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.hb-cal-cell.empty { background: transparent; cursor: default; }
+.hb-cal-cell.done-blue { background: var(--blue); color: #fff; }
+.hb-cal-cell.done-green { background: var(--green); color: #fff; }
+.hb-cal-cell.done-amber { background: var(--amber); color: #fff; }
+.hb-cal-cell.done-pink { background: var(--pink); color: #fff; }
+.hb-cal-cell.done-purple { background: var(--purple); color: #fff; }
+.hb-cal-cell.done-none { background: var(--key); color: var(--on-key); }
+.hb-cal-cell.today-ring { box-shadow: 0 0 0 1.5px var(--key); }
+.hb-cal-cell:active:not(.empty) { transform: scale(.92); }
+.mn-view-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--fill); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+.mn-view-btn { border: 0; border-radius: 9px; padding: 9px 0; font-size: 13px; font-weight: 700; color: var(--quiet); background: transparent; cursor: pointer; }
+.mn-view-btn.active { background: var(--paper); color: var(--text); box-shadow: 0 2px 8px rgb(15 23 26 / .08); }
+.mn-sub-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--fill); padding: 3px; border-radius: 10px; margin-bottom: 14px; }
+.mn-sub-btn { border: 0; border-radius: 8px; padding: 8px 0; font-size: 12.5px; font-weight: 700; color: var(--quiet); background: transparent; cursor: pointer; }
+.mn-sub-btn.active { background: var(--key); color: var(--on-key); }
+.donut-wrap { position: relative; width: 220px; height: 220px; margin: 4px auto 14px; display: flex; align-items: center; justify-content: center; }
+.donut-svg { width: 220px; height: 220px; transform: rotate(-90deg); }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; padding: 0 28px; }
+.donut-center-label { font-size: 12px; font-weight: 600; color: var(--quiet); margin-bottom: 2px; }
+.donut-center-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.donut-center-val.exp { color: #D94848; }
+.donut-center-val.inc { color: #16805D; }
+.cat-stat-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; text-align: left; padding: 12px 2px; cursor: pointer; color: var(--text); border-bottom: 1px solid var(--line); }
+.cat-stat-row:last-child { border-bottom: 0; }
+.cat-stat-icon { width: 34px; height: 34px; border-radius: 999px; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cat-stat-name { flex: 1; font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-stat-amt { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cat-stat-amt.exp { color: #D94848; }
+.cat-stat-amt.inc { color: #16805D; }
+.cat-stat-pct { width: 38px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.cat-stat-detail { padding: 4px 0 8px 46px; border-bottom: 1px solid var(--line); }
+.cat-stat-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 12.5px; cursor: pointer; }
+.fm-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.fm-row:last-child { border-bottom: 0; }
+.fm-name-input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--fill); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 600; font-family: inherit; }
+.fm-name-input:focus { outline: none; border-color: var(--key); background: var(--paper); }
+.fm-cnt { font-size: 11px; color: var(--quiet); white-space: nowrap; }
+.fm-btn { border: 0; border-radius: 8px; background: var(--fill); color: var(--text); min-width: 30px; height: 32px; padding: 0 7px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.fm-btn:disabled { opacity: .32; cursor: default; }
+.fm-btn.save { background: var(--key); color: var(--on-key); }
+.fm-btn.del { background: rgb(217 72 72 / .12); color: #C92A2A; }
+.fm-tip { font-size: 11.5px; color: var(--quiet); margin: 0 0 10px; }
+</style>
+<meta name="theme-color" content="#1F6F66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="하루노트">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20192%20192%22%3E%3Crect%20width%3D%22192%22%20height%3D%22192%22%20rx%3D%2244%22%20fill%3D%22%231F6F66%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2246%22%20width%3D%22124%22%20height%3D%22114%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2246%22%20width%3D%22124%22%20height%3D%2232%22%20rx%3D%2214%22%20fill%3D%22%2312363A%22/%3E%3Crect%20x%3D%2260%22%20y%3D%2232%22%20width%3D%2214%22%20height%3D%2228%22%20rx%3D%227%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2232%22%20width%3D%2214%22%20height%3D%2228%22%20rx%3D%227%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%2256%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%231F6F66%22/%3E%3Crect%20x%3D%2286%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%22116%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%2256%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%2286%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23E07A38%22/%3E%3Crect%20x%3D%22116%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20192%20192%22%3E%3Crect%20width%3D%22192%22%20height%3D%22192%22%20rx%3D%2244%22%20fill%3D%22%231F6F66%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2246%22%20width%3D%22124%22%20height%3D%22114%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2246%22%20width%3D%22124%22%20height%3D%2232%22%20rx%3D%2214%22%20fill%3D%22%2312363A%22/%3E%3Crect%20x%3D%2260%22%20y%3D%2232%22%20width%3D%2214%22%20height%3D%2228%22%20rx%3D%227%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2232%22%20width%3D%2214%22%20height%3D%2228%22%20rx%3D%227%22%20fill%3D%22%23FFFFFF%22/%3E%3Crect%20x%3D%2256%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%231F6F66%22/%3E%3Crect%20x%3D%2286%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%22116%22%20y%3D%2296%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%2256%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3Crect%20x%3D%2286%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23E07A38%22/%3E%3Crect%20x%3D%22116%22%20y%3D%22124%22%20width%3D%2222%22%20height%3D%2218%22%20rx%3D%225%22%20fill%3D%22%23CFE7E3%22/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22%ED%95%98%EB%A3%A8%EB%85%B8%ED%8A%B8%22%2C%20%22short_name%22%3A%20%22%ED%95%98%EB%A3%A8%EB%85%B8%ED%8A%B8%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23F6F7F8%22%2C%20%22theme_color%22%3A%20%22%231F6F66%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520192%2520192%2522%253E%253Crect%2520width%253D%2522192%2522%2520height%253D%2522192%2522%2520rx%253D%252244%2522%2520fill%253D%2522%25231F6F66%2522/%253E%253Crect%2520x%253D%252234%2522%2520y%253D%252246%2522%2520width%253D%2522124%2522%2520height%253D%2522114%2522%2520rx%253D%252218%2522%2520fill%253D%2522%2523FFFFFF%2522/%253E%253Crect%2520x%253D%252234%2522%2520y%253D%252246%2522%2520width%253D%2522124%2522%2520height%253D%252232%2522%2520rx%253D%252214%2522%2520fill%253D%2522%252312363A%2522/%253E%253Crect%2520x%253D%252260%2522%2520y%253D%252232%2522%2520width%253D%252214%2522%2520height%253D%252228%2522%2520rx%253D%25227%2522%2520fill%253D%2522%2523FFFFFF%2522/%253E%253Crect%2520x%253D%2522118%2522%2520y%253D%252232%2522%2520width%253D%252214%2522%2520height%253D%252228%2522%2520rx%253D%25227%2522%2520fill%253D%2522%2523FFFFFF%2522/%253E%253Crect%2520x%253D%252256%2522%2520y%253D%252296%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%25231F6F66%2522/%253E%253Crect%2520x%253D%252286%2522%2520y%253D%252296%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%2523CFE7E3%2522/%253E%253Crect%2520x%253D%2522116%2522%2520y%253D%252296%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%2523CFE7E3%2522/%253E%253Crect%2520x%253D%252256%2522%2520y%253D%2522124%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%2523CFE7E3%2522/%253E%253Crect%2520x%253D%252286%2522%2520y%253D%2522124%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%2523E07A38%2522/%253E%253Crect%2520x%253D%2522116%2522%2520y%253D%2522124%2522%2520width%253D%252222%2522%2520height%253D%252218%2522%2520rx%253D%25225%2522%2520fill%253D%2522%2523CFE7E3%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="glyph-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="glyph-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="glyph-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="glyph-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="glyph-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+</svg>
+<div class="app">
+  <!-- CALENDAR VIEW -->
+  <section id="view-calendar" class="view active" aria-label="캘린더">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">캘린더</h1>
+        <div class="top-sub" id="cal-today-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" id="btn-go-today" type="button">오늘</button>
+        <button class="icon-btn primary" id="btn-add-event" type="button" aria-label="일정 추가">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cal-header">
+        <button class="icon-btn" id="btn-prev-month" type="button" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="cal-month-label" id="cal-month-label"></div>
+        <button class="icon-btn" id="btn-next-month" type="button" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="weekdays">
+        <div class="weekday sun">일</div>
+        <div class="weekday">월</div>
+        <div class="weekday">화</div>
+        <div class="weekday">수</div>
+        <div class="weekday">목</div>
+        <div class="weekday">금</div>
+        <div class="weekday sat">토</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="quick-grid">
+      <button type="button" class="quick-tile" data-jump="todo">
+        <span class="quick-tile-label">남은 할일</span>
+        <span class="quick-tile-val" id="qt-todo">0개</span>
+      </button>
+      <button type="button" class="quick-tile" data-jump="routine">
+        <span class="quick-tile-label">오늘 루틴</span>
+        <span class="quick-tile-val" id="qt-rt">0%</span>
+      </button>
+      <button type="button" class="quick-tile" data-jump="diary">
+        <span class="quick-tile-label">일기</span>
+        <span class="quick-tile-val" id="qt-diary">미작성</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="selected-date-title">선택한 날 일정</h2>
+        <span class="section-count" id="selected-date-count"></span>
+      </div>
+      <div id="selected-events-list"></div>
+    </div>
+  </section>
+
+  <!-- MONEY VIEW -->
+  <section id="view-money" class="view" aria-label="가계부">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">가계부</h1>
+        <div class="top-sub" id="mn-top-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn small" id="mn-go-today" type="button">이번 달</button>
+        <button class="icon-btn primary" id="btn-add-money" type="button" aria-label="내역 추가">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mn-view-seg">
+      <button type="button" class="mn-view-btn active" id="mn-view-list">내역</button>
+      <button type="button" class="mn-view-btn" id="mn-view-stats">분류 통계</button>
+    </div>
+
+    <div class="summary-card" style="padding:16px 18px;">
+      <div class="cal-header" style="margin-bottom:8px;">
+        <button class="icon-btn" id="mn-prev-month" type="button" aria-label="이전 달" style="background:rgb(255 255 255 / .14);color:#fff;width:36px;height:36px;">
+          <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div style="font-size:15px;font-weight:700;" id="mn-month-label"></div>
+        <button class="icon-btn" id="mn-next-month" type="button" aria-label="다음 달" style="background:rgb(255 255 255 / .14);color:#fff;width:36px;height:36px;">
+          <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div style="font-size:12px;color:rgb(255 255 255 / .78);font-weight:600;">이번 달 지출 합계</div>
+      <div class="summary-num"><span id="mn-sum-expense">0</span><span class="summary-unit">원</span></div>
+      <div class="money-stats">
+        <div class="money-stat-box">
+          <div class="money-stat-label">수입</div>
+          <div class="money-stat-val" id="mn-sum-income">0원</div>
+        </div>
+        <div class="money-stat-box">
+          <div class="money-stat-label">잔액</div>
+          <div class="money-stat-val" id="mn-sum-balance">0원</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mn-pane-list">
+      <div class="chip-row" id="mn-chips"></div>
+      <div id="mn-list-wrap"></div>
+    </div>
+
+    <div id="mn-pane-stats" style="display:none;">
+      <div class="card">
+        <div class="mn-sub-seg">
+          <button type="button" class="mn-sub-btn active" id="mn-stats-exp">분류별 지출</button>
+          <button type="button" class="mn-sub-btn" id="mn-stats-inc">분류별 수입</button>
+        </div>
+        <div id="mn-donut-area"></div>
+      </div>
+      <div class="card" id="mn-cat-list-card" style="padding:4px 16px;"></div>
+    </div>
+  </section>
+
+  <!-- TODO VIEW -->
+  <section id="view-todo" class="view" aria-label="할일">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">할일</h1>
+        <div class="top-sub" id="todo-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="todo">+ 폴더</button><button class="icon-btn primary" id="btn-add-todo" type="button" aria-label="할일 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button></div>
+    </div>
+
+    <div class="quick-add">
+      <input class="input" id="todo-quick-input" type="text" placeholder="빠르게 할일 추가">
+      <button class="btn primary" id="todo-quick-btn" type="button">추가</button>
+    </div>
+
+    <div class="chip-row" id="todo-chips"></div>
+
+    <div class="card" id="todo-active-card">
+      <div class="section-head">
+        <h2 class="section-title" id="todo-active-title">할일 목록</h2>
+        <span class="section-count" id="todo-active-count"></span>
+      </div>
+      <div id="todo-active-list"></div>
+    </div>
+
+    <div class="card" id="todo-done-card" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">완료한 할일</h2>
+        <span class="section-count" id="todo-done-count"></span>
+      </div>
+      <div id="todo-done-list"></div>
+    </div>
+  </section>
+
+  <!-- ROUTINE VIEW -->
+  <section id="view-routine" class="view" aria-label="루틴">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">루틴</h1>
+        <div class="top-sub" id="rt-top-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="routine">+ 폴더</button><button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div style="font-size:13px;color:rgb(255 255 255 / .78);font-weight:600;" id="rt-summary-date">오늘 루틴 달성률</div>
+          <div class="summary-num"><span id="rt-summary-pct">0</span><span class="summary-unit">%</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:14px;font-weight:600;" id="rt-summary-ratio">0 / 0 완료</div>
+          <div class="summary-meta" id="rt-summary-hint">하나씩 가볍게 시작해요</div>
+        </div>
+      </div>
+      <div class="summary-track">
+        <div class="summary-fill" id="rt-summary-fill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="week-strip" id="rt-week-strip"></div>
+    <div class="chip-row" id="rt-chips"></div>
+    <div id="rt-groups"></div>
+  </section>
+
+  <!-- HABIT VIEW -->
+  <section id="view-habit" class="view" aria-label="습관">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">습관</h1>
+        <div class="top-sub" id="hb-top-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="habit">+ 폴더</button><button class="icon-btn primary" id="btn-add-habit" type="button" aria-label="습관 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div style="font-size:13px;color:rgb(255 255 255 / .78);font-weight:600;" id="hb-summary-date">오늘 습관 달성률</div>
+          <div class="summary-num"><span id="hb-summary-pct">0</span><span class="summary-unit">%</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:14px;font-weight:600;" id="hb-summary-ratio">0 / 0 목표 달성</div>
+          <div class="summary-meta" id="hb-summary-hint">작은 반복이 쌓이고 있어요</div>
+        </div>
+      </div>
+      <div class="summary-track">
+        <div class="summary-fill" id="hb-summary-fill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="week-strip" id="hb-week-strip"></div>
+    <div class="chip-row" id="hb-chips"></div>
+    <div id="habit-list"></div>
+
+    <div class="card" id="hb-month-card">
+      <div class="cal-header" style="margin-bottom:12px;">
+        <button class="icon-btn" id="hb-prev-month" type="button" aria-label="이전 달" style="width:36px;height:36px;">
+          <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;" id="hb-month-label">한 달 기록</div>
+          <div style="font-size:11px;color:var(--quiet);">날짜를 누르면 바로 체크돼요</div>
+        </div>
+        <button class="icon-btn" id="hb-next-month" type="button" aria-label="다음 달" style="width:36px;height:36px;">
+          <svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div id="hb-month-grid"></div>
+    </div>
+  </section>
+
+  <!-- MEMO VIEW -->
+  <section id="view-memo" class="view" aria-label="메모">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">메모</h1>
+        <div class="top-sub" id="memo-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="memo">+ 폴더</button><button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      </button></div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input class="search-input" id="memo-search" type="search" placeholder="메모 검색">
+    </div>
+
+    <div class="chip-row" id="memo-chips"></div>
+
+    <div id="memo-pinned-section" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">고정 메모</h2>
+        <span class="section-count" id="memo-pinned-count"></span>
+      </div>
+      <div class="memo-grid" id="memo-pinned-grid"></div>
+    </div>
+
+    <div id="memo-other-section">
+      <div class="section-head">
+        <h2 class="section-title" id="memo-other-title">전체 메모</h2>
+        <span class="section-count" id="memo-other-count"></span>
+      </div>
+      <div class="memo-grid" id="memo-other-grid"></div>
+    </div>
+  </section>
+
+  <!-- DIARY VIEW -->
+  <section id="view-diary" class="view" aria-label="일기">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">일기</h1>
+        <div class="top-sub" id="diary-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="diary">+ 폴더</button><button class="btn small" id="diary-go-today" type="button">오늘</button></div>
+    </div>
+
+    <div class="card">
+      <div class="diary-nav">
+        <button class="icon-btn" id="diary-prev" type="button" aria-label="이전 날짜">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="cal-month-label" id="diary-date-label"></div>
+        <button class="icon-btn" id="diary-next" type="button" aria-label="다음 날짜">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <span class="field-label">오늘의 기분</span>
+        <div class="mood-row" id="diary-moods"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="diary-folder">폴더</label>
+        <select class="select" id="diary-folder"></select>
+      </div>
+
+      <div class="field">
+        <input class="input" id="diary-title" type="text" placeholder="오늘을 한 줄로 표현한다면?">
+      </div>
+      <div class="field">
+        <textarea class="textarea" id="diary-body" style="min-height:150px;" placeholder="오늘 있었던 일, 좋았던 순간, 떠오른 생각을 편하게 적어 보세요."></textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span class="saved-badge" id="diary-saved-msg"></span>
+        <button class="btn primary" id="diary-save-btn" type="button">저장하기</button>
+      </div>
+    </div>
+
+    <div class="chip-row" id="diary-chips"></div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="diary-history-title">지난 일기</h2>
+        <span class="section-count" id="diary-history-count"></span>
+      </div>
+      <div id="diary-history-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Tab Bar -->
+<nav class="tab-bar" aria-label="탭 메뉴">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" data-tab="calendar" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+      <span>캘린더</span>
+    </button>
+    <button class="tab-btn" data-tab="money" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg>
+      <span>가계부</span>
+    </button>
+    <button class="tab-btn" data-tab="memo" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>
+      <span>메모</span>
+    </button>
+    <button class="tab-btn" data-tab="todo" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
+      <span>할일</span>
+    </button>
+    <button class="tab-btn" data-tab="routine" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+      <span>루틴</span>
+    </button>
+    <button class="tab-btn" data-tab="habit" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-flame"></use></svg>
+      <span>습관</span>
+    </button>
+    <button class="tab-btn" data-tab="diary" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>
+      <span>일기</span>
+    </button>
+  </div>
+</nav>
+
+<!-- EVENT SHEET -->
+<div class="backdrop" id="sheet-event" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-event-title">일정 추가</h2>
+      <button class="icon-btn" data-close="sheet-event" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="ev-title">제목</label><input class="input" id="ev-title" type="text" placeholder="예: 치과 예약, 친구 약속"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="ev-date">날짜</label><input class="input" id="ev-date" type="date"></div>
+      <div id="ev-time-wrap"><label class="field-label" for="ev-time">시간</label><input class="input" id="ev-time" type="time"></div>
+    </div>
+    <div class="toggle-row field"><span style="font-size:14px;font-weight:600;">종일 일정</span><button class="switch" id="ev-allday" type="button" role="switch" aria-checked="false"></button></div>
+    <div class="field"><span class="field-label">색상</span><div class="color-row" id="ev-colors"></div></div>
+    <div class="field"><label class="field-label" for="ev-note">메모</label><textarea class="textarea" id="ev-note" style="min-height:80px;" placeholder="장소나 간단한 메모"></textarea></div>
+    <div id="ev-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="ev-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="ev-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- TODO SHEET -->
+<div class="backdrop" id="sheet-todo" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-todo-title">할일 추가</h2>
+      <button class="icon-btn" data-close="sheet-todo" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="todo-title">내용</label><input class="input" id="todo-title" type="text" placeholder="예: 택배 접수하기"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="todo-due">마감일</label><input class="input" id="todo-due" type="date"></div>
+      <div>
+        <label class="field-label" for="todo-prio">중요도</label>
+        <select class="select" id="todo-prio">
+          <option value="high">중요</option>
+          <option value="normal" selected>보통</option>
+          <option value="low">가볍게</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="todo-folder">폴더</label>
+      <select class="select" id="todo-folder"></select>
+    </div>
+    <div id="todo-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="todo-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="todo-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMO SHEET -->
+<div class="backdrop" id="sheet-memo" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-memo-title">메모 추가</h2>
+      <button class="icon-btn" data-close="sheet-memo" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="memo-title">제목</label><input class="input" id="memo-title" type="text" placeholder="짧은 제목"></div>
+    <div class="field"><label class="field-label" for="memo-body">내용</label><textarea class="textarea" id="memo-body" placeholder="잊어버리기 전에 바로 적어두세요"></textarea></div>
+    <div class="row-2 field">
+      <div>
+        <label class="field-label" for="memo-cat">폴더</label>
+        <select class="select" id="memo-cat">
+          <option value="생활">생활</option>
+          <option value="할일">할일</option>
+          <option value="아이디어">아이디어</option>
+          <option value="메모">메모</option>
+        </select>
+      </div>
+      <div class="toggle-row" style="align-items:flex-end;padding-bottom:6px;"><span style="font-size:14px;font-weight:600;">상단 고정</span><button class="switch" id="memo-pin" type="button" role="switch" aria-checked="false"></button></div>
+    </div>
+    <div class="field"><span class="field-label">카드 색상</span><div class="color-row" id="memo-colors"></div></div>
+    <div id="memo-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="memo-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="memo-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROUTINE SHEET -->
+<div class="backdrop" id="sheet-routine" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-routine-title">루틴 추가</h2>
+      <button class="icon-btn" data-close="sheet-routine" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="rt-title">루틴 이름</label><input class="input" id="rt-title" type="text" placeholder="예: 물 한 잔 마시기"></div>
+    <div class="field">
+      <label class="field-label" for="rt-period">시간대</label>
+      <select class="select" id="rt-period">
+        <option value="아침">아침</option>
+        <option value="낮">낮</option>
+        <option value="저녁">저녁</option>
+        <option value="언제나">언제나</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="rt-folder">폴더</label>
+      <select class="select" id="rt-folder"></select>
+    </div>
+    <div class="field">
+      <span class="field-label">반복 요일</span>
+      <div class="day-pick-row" id="rt-day-picks"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn small" type="button" data-preset="all">매일</button>
+        <button class="btn small" type="button" data-preset="weekday">평일</button>
+        <button class="btn small" type="button" data-preset="weekend">주말</button>
+      </div>
+    </div>
+    <div id="rt-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="rt-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="rt-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- HABIT SHEET -->
+<div class="backdrop" id="sheet-habit" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-habit-title">습관 추가</h2>
+      <button class="icon-btn" data-close="sheet-habit" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="hb-title">습관 이름</label><input class="input" id="hb-title" type="text" placeholder="예: 물 마시기, 독서 20분"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="hb-target">하루 목표 횟수</label><input class="input" id="hb-target" type="number" min="1" max="20" value="1"></div>
+      <div><label class="field-label" for="hb-unit">단위</label><input class="input" id="hb-unit" type="text" placeholder="회, 잔, 분" value="회"></div>
+    </div>
+    <div class="field"><label class="field-label" for="hb-folder">폴더</label><select class="select" id="hb-folder"></select></div>
+    <div class="field"><span class="field-label">색상</span><div class="color-row" id="hb-colors"></div></div>
+    <div id="hb-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="hb-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="hb-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MONEY SHEET -->
+<div class="backdrop" id="sheet-money" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-money-title">내역 추가</h2>
+      <button class="icon-btn" data-close="sheet-money" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="seg" role="tablist">
+      <button class="seg-btn active" id="mn-type-expense" type="button" data-mn-type="expense">지출</button>
+      <button class="seg-btn" id="mn-type-income" type="button" data-mn-type="income">수입</button>
+    </div>
+    <div class="field"><label class="field-label" for="mn-amount">금액 (원)</label><input class="input" id="mn-amount" type="number" inputmode="numeric" placeholder="예: 12000"></div>
+    <div class="field"><label class="field-label" for="mn-title">내용</label><input class="input" id="mn-title" type="text" placeholder="예: 점심 식사, 월급"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="mn-date">날짜</label><input class="input" id="mn-date" type="date"></div>
+      <div>
+        <label class="field-label" for="mn-cat">분류</label>
+        <select class="select" id="mn-cat">
+          <option value="식비">식비</option>
+          <option value="카페">카페</option>
+          <option value="교통">교통</option>
+          <option value="쇼핑">쇼핑</option>
+          <option value="생활">생활</option>
+          <option value="건강">건강</option>
+          <option value="문화">문화</option>
+          <option value="월급">월급</option>
+          <option value="용돈">용돈</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="field-label" for="mn-note">메모</label><input class="input" id="mn-note" type="text" placeholder="간단한 메모 (선택)"></div>
+    <div id="mn-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="mn-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="mn-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOLDER SHEET -->
+<div class="backdrop" id="sheet-folder" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-folder" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="folder-new-input" type="text" placeholder="새 폴더 이름 (예: 여행, 공부, 레시피)">
+      <button class="btn primary" id="folder-add-btn" type="button">추가</button>
+    </div>
+    <div id="folder-list-wrap"></div>
+  </div>
+</div>
+
+<!-- TODO FOLDER SHEET -->
+<div class="backdrop" id="sheet-tfolder" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">할일 폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-tfolder" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="tfolder-new-input" type="text" placeholder="새 폴더 이름 (예: 운동, 여행, 공부)">
+      <button class="btn primary" id="tfolder-add-btn" type="button">추가</button>
+    </div>
+    <div id="tfolder-list-wrap"></div>
+  </div>
+</div>
+
+<!-- DIARY FOLDER SHEET -->
+<div class="backdrop" id="sheet-dfolder" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">일기 폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-dfolder" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="dfolder-new-input" type="text" placeholder="새 폴더 이름 (예: 여행, 감사, 독서)">
+      <button class="btn primary" id="dfolder-add-btn" type="button">추가</button>
+    </div>
+    <div id="dfolder-list-wrap"></div>
+  </div>
+</div>
+
+<!-- HABIT FOLDER SHEET -->
+<div class="backdrop" id="sheet-hfolder" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">습관 폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-hfolder" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="hfolder-new-input" type="text" placeholder="새 폴더 이름 (예: 운동, 독서, 뷰티)">
+      <button class="btn primary" id="hfolder-add-btn" type="button">추가</button>
+    </div>
+    <div id="hfolder-list-wrap"></div>
+  </div>
+</div>
+
+<!-- ROUTINE FOLDER SHEET -->
+<div class="backdrop" id="sheet-rfolder" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title">루틴 폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-rfolder" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="rfolder-new-input" type="text" placeholder="새 폴더 이름 (예: 건강, 자기계발, 집안일)">
+      <button class="btn primary" id="rfolder-add-btn" type="button">추가</button>
+    </div>
+    <div id="rfolder-list-wrap"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const PERIODS = ['아침', '낮', '저녁', '언제나'];
+  const STARTER_HABIT_FOLDERS = [
+    { id: 'seed-hf-health', name: '건강' },
+    { id: 'seed-hf-study', name: '공부' },
+    { id: 'seed-hf-mind', name: '마음' },
+    { id: 'seed-hf-life', name: '생활' }
+  ];
+  const STARTER_DIARY_FOLDERS = [
+    { id: 'seed-df-daily', name: '일상' },
+    { id: 'seed-df-thanks', name: '감사' },
+    { id: 'seed-df-trip', name: '여행' },
+    { id: 'seed-df-thought', name: '생각' }
+  ];
+  const STARTER_ROUTINE_FOLDERS = [
+    { id: 'seed-rf-morning', name: '아침', order: 0 },
+    { id: 'seed-rf-health', name: '건강', order: 1 },
+    { id: 'seed-rf-life', name: '생활', order: 2 },
+    { id: 'seed-rf-night', name: '저녁', order: 3 }
+  ];
+  const STARTER_TODO_FOLDERS = [
+    { id: 'seed-tf-personal', name: '개인' },
+    { id: 'seed-tf-work', name: '업무' },
+    { id: 'seed-tf-shop', name: '장보기' },
+    { id: 'seed-tf-home', name: '집안일' }
+  ];
+  const STARTER_FOLDERS = [
+    { id: 'seed-f-life', name: '생활' },
+    { id: 'seed-f-todo', name: '할일' },
+    { id: 'seed-f-idea', name: '아이디어' },
+    { id: 'seed-f-memo', name: '메모' }
+  ];
+  const TODO_FILTERS = ['전체', '오늘', '중요', '완료'];
+  const MONEY_FILTERS = ['전체', '지출', '수입'];
+  const MOODS = ['신남', '좋음', '평온', '피곤', '우울'];
+  const COLORS = [
+    { id: 'blue', label: '파랑', css: 'var(--blue)' },
+    { id: 'green', label: '초록', css: 'var(--green)' },
+    { id: 'amber', label: '노랑', css: 'var(--amber)' },
+    { id: 'pink', label: '핑크', css: 'var(--pink)' },
+    { id: 'purple', label: '보라', css: 'var(--purple)' },
+    { id: 'none', label: '기본', css: 'var(--quiet)' }
+  ];
+
+  // Starter items (never written to localStorage on load)
+  const STARTER_EVENTS = [
+    { id: 'seed-newyear', title: '신정 · 새해 계획 세우기', date: '2027-01-01', time: '', allDay: true, color: 'green', note: '올 한 해 목표 가볍게 적어보기' },
+    { id: 'seed-shop', title: '주간 장보기 & 정리', date: '2027-01-03', time: '15:00', allDay: false, color: 'blue', note: '메모 탭 장보기 리스트 확인' },
+    { id: 'seed-bday', title: '정란님 생일', date: '2027-01-05', time: '', allDay: true, color: 'pink', note: '맛있는 거 챙겨 먹기' }
+  ];
+  const STARTER_TODOS = [
+    { id: 'seed-t1', title: '2027 새해 목표 3가지 정리하기', due: '2027-01-01', priority: 'high', done: false },
+    { id: 'seed-t2', title: '이번 주 장보기 목록 체크', due: '2027-01-03', priority: 'normal', done: false },
+    { id: 'seed-t3', title: '안 쓰는 구독 앱 점검하기', due: '', priority: 'low', done: false }
+  ];
+  const STARTER_MEMOS = [
+    { id: 'seed-grocery', title: '이번 주 장보기', body: '• 계란, 우유\n• 양파, 대파\n• 그릭요거트', category: '생활', color: 'amber', pinned: true, updatedAt: '2027-01-01' },
+    { id: 'seed-goals', title: '2027 새해 목표', body: '• 아침 물 한 잔 마시기\n• 주 3회 가볍게 운동\n• 지출 주간 체크', category: '아이디어', color: 'blue', pinned: true, updatedAt: '2027-01-01' },
+    { id: 'seed-reading', title: '읽고 싶은 책 / 영상', body: '주말에 하나씩 정리하기', category: '메모', color: 'none', pinned: false, updatedAt: '2027-01-01' }
+  ];
+  const STARTER_ROUTINES = [
+    { id: 'seed-water', title: '기상 후 물 한 잔', period: '아침', days: [0,1,2,3,4,5,6] },
+    { id: 'seed-vitamin', title: '영양제 챙겨 먹기', period: '아침', days: [0,1,2,3,4,5,6] },
+    { id: 'seed-stretch', title: '스트레칭 10분', period: '낮', days: [1,2,3,4,5] },
+    { id: 'seed-journal', title: '하루 3줄 일기 쓰기', period: '저녁', days: [0,1,2,3,4,5,6] }
+  ];
+  const STARTER_MONEY = [
+    { id: 'seed-m1', type: 'expense', amount: 14500, title: '새해 첫 커피 & 브런치', date: '2027-01-01', category: '카페', note: '' },
+    { id: 'seed-m2', type: 'expense', amount: 1400, title: '지하철', date: '2027-01-01', category: '교통', note: '' }
+  ];
+  const STARTER_HABITS = [
+    { id: 'seed-h-water', title: '물 마시기', target: 5, unit: '잔', color: 'blue' },
+    { id: 'seed-h-walk', title: '가볍게 걷기', target: 1, unit: '회', color: 'green' },
+    { id: 'seed-h-read', title: '독서하기', target: 1, unit: '회', color: 'purple' }
+  ];
+
+  // Helpers
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toDateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function parseDateStr(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(s, delta) { const d = parseDateStr(s); d.setDate(d.getDate() + delta); return toDateStr(d); }
+  function formatDateKo(s) { const d = parseDateStr(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW_KO[d.getDay()]})`; }
+  function todayStr() { return toDateStr(new Date()); }
+  function uid(p) { return `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; }
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function loadCollection(prefix, delPrefix, starters) {
+    const map = new Map();
+    for (const s of starters) {
+      if (localStorage.getItem(delPrefix + s.id) !== '1') map.set(s.id, { ...s });
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id) map.set(item.id, item);
+        } catch (_) {}
+      }
+    }
+    return Array.from(map.values());
+  }
+
+  const getEvents = () => loadCollection('ev:', 'ev_del:', STARTER_EVENTS);
+  const getTodos = () => loadCollection('todo:', 'todo_del:', STARTER_TODOS);
+  const getMemos = () => loadCollection('memo:', 'memo_del:', STARTER_MEMOS);
+  const getMemoFolders = () => sortFolders(loadCollection('mfolder:', 'mfolder_del:', STARTER_FOLDERS));
+  const getTodoFolders = () => sortFolders(loadCollection('tfolder:', 'tfolder_del:', STARTER_TODO_FOLDERS));
+  function sortFolders(arr) {
+    return arr.slice().sort((a, b) => {
+      const oa = typeof a.order === 'number' ? a.order : 9999;
+      const ob = typeof b.order === 'number' ? b.order : 9999;
+      if (oa !== ob) return oa - ob;
+      return String(a.id).localeCompare(String(b.id));
+    });
+  }
+  const getRoutineFolders = () => sortFolders(loadCollection('rfolder:', 'rfolder_del:', STARTER_ROUTINE_FOLDERS));
+  const getDiaryFolders = () => sortFolders(loadCollection('dfolder:', 'dfolder_del:', STARTER_DIARY_FOLDERS));
+  const getHabitFolders = () => sortFolders(loadCollection('hfolder:', 'hfolder_del:', STARTER_HABIT_FOLDERS));
+
+  const isRoutineDone = (ds, id) => localStorage.getItem(`log:${ds}:${id}`) === '1';
+  const setRoutineDone = (ds, id, done) => { const k = `log:${ds}:${id}`; if (done) localStorage.setItem(k, '1'); else localStorage.removeItem(k); };
+
+  const getHabitCount = (ds, id) => Number(localStorage.getItem(`hlog:${ds}:${id}`) || '0') || 0;
+  const setHabitCount = (ds, id, n) => { const k = `hlog:${ds}:${id}`; if (n > 0) localStorage.setItem(k, String(n)); else localStorage.removeItem(k); };
+
+  function getHabitStreak(habit) {
+    let streak = 0;
+    let cur = today;
+    for (let i = 0; i < 90; i++) {
+      if (getHabitCount(cur, habit.id) >= (habit.target || 1)) {
+        streak++;
+        cur = addDays(cur, -1);
+      } else {
+        if (i === 0) { cur = addDays(cur, -1); continue; }
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function getDiary(ds) {
+    try {
+      const raw = localStorage.getItem('diary:' + ds);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+  function getAllDiaries() {
+    const arr = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('diary:')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.date) arr.push(item);
+        } catch (_) {}
+      }
+    }
+    return arr.sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  function getWeekDates(anchorStr) {
+    const d = parseDateStr(anchorStr);
+    const dow = d.getDay();
+    const mondayOffset = dow === 0 ? -6 : 1 - dow;
+    const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + mondayOffset);
+    return Array.from({ length: 7 }, (_, i) => toDateStr(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+  }
+
+  // State
+  const today = todayStr();
+  let state = {
+    tab: sessionStorage.getItem('hn:tab') || 'calendar',
+    hrMode: sessionStorage.getItem('hn:hrMode') || 'routine',
+    calYear: parseDateStr(today).getFullYear(),
+    calMonth: parseDateStr(today).getMonth(),
+    selectedDate: sessionStorage.getItem('hn:selDate') || today,
+    todoFilter: sessionStorage.getItem('hn:todoFilter') || '전체',
+    memoCat: sessionStorage.getItem('hn:memoCat') || '전체',
+    memoSearch: '',
+    mnYear: parseDateStr(today).getFullYear(),
+    mnMonth: parseDateStr(today).getMonth(),
+    mnFilter: sessionStorage.getItem('hn:mnFilter') || '전체',
+    mnView: sessionStorage.getItem('hn:mnView') || 'list',
+    mnStatsType: sessionStorage.getItem('hn:mnStatsType') || 'expense',
+    mnOpenCat: '',
+    hbYear: parseDateStr(today).getFullYear(),
+    hbMonth: parseDateStr(today).getMonth(),
+    hbFolder: sessionStorage.getItem('hn:hbFolder') || '전체',
+    rtDate: sessionStorage.getItem('hn:rtDate') || today,
+    diaryDate: sessionStorage.getItem('hn:diaryDate') || today,
+    rtFolder: sessionStorage.getItem('hn:rtFolder') || '전체',
+    diaryFolder: sessionStorage.getItem('hn:diaryFolder') || '전체'
+  };
+
+
+  function saveSession() {
+    sessionStorage.setItem('hn:tab', state.tab);
+    sessionStorage.setItem('hn:hrMode', state.hrMode);
+    sessionStorage.setItem('hn:selDate', state.selectedDate);
+    sessionStorage.setItem('hn:todoFilter', state.todoFilter);
+    sessionStorage.setItem('hn:memoCat', state.memoCat);
+    sessionStorage.setItem('hn:mnFilter', state.mnFilter);
+    sessionStorage.setItem('hn:rtDate', state.rtDate);
+    sessionStorage.setItem('hn:diaryDate', state.diaryDate);
+  }
+
+  // Editing states
+  let editingEventId = null, eventColor = 'blue', eventAllDay = false;
+  let editingTodoId = null;
+  let editingMoneyId = null, moneyType = 'expense';
+  let editingMemoId = null, memoColor = 'amber', memoPinned = false;
+  let editingRoutineId = null, routineDays = [0,1,2,3,4,5,6];
+  let editingHabitId = null, habitColor = 'blue';
+  let diaryMood = '평온';
+
+  function switchTab(tab) {
+    state.tab = tab;
+    saveSession();
+    document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `view-${tab}`));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+    renderAll();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
+
+  function openSheet(id) { const el = document.getElementById(id); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
+  function closeSheet(id) { const el = document.getElementById(id); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
+  document.querySelectorAll('.backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) closeSheet(bd.id); }));
+
+  function setSwitch(btn, on) { btn.classList.toggle('on', on); btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  function renderColorPicker(containerId, current, onPick) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = COLORS.map(c => `
+      <button type="button" class="color-dot-btn ${c.id === current ? 'selected' : ''}" data-color="${c.id}" style="background:${c.css}" aria-label="${c.label}">
+        ${c.id === current ? '<svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : ''}
+      </button>
+    `).join('');
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.dataset.color)));
+  }
+
+  // CALENDAR
+  function renderCalendar() {
+    document.getElementById('cal-today-sub').textContent = `오늘 ${formatDateKo(today)}`;
+    document.getElementById('cal-month-label').textContent = `${state.calYear}년 ${state.calMonth + 1}월`;
+
+    const events = getEvents();
+    const byDate = {};
+    for (const ev of events) (byDate[ev.date] ||= []).push(ev);
+    Object.values(byDate).forEach(arr => arr.sort((a, b) => (a.allDay === b.allDay ? (a.time || '').localeCompare(b.time || '') : (a.allDay ? -1 : 1))));
+
+    const first = new Date(state.calYear, state.calMonth, 1);
+    const gridStart = new Date(state.calYear, state.calMonth, 1 - first.getDay());
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const ds = toDateStr(d), dow = d.getDay();
+      const dayEvs = byDate[ds] || [];
+      let bars = dayEvs.slice(0, 2).map(ev => `<div class="day-pill c-${esc(ev.color || 'blue')}">${esc(ev.title)}</div>`).join('');
+      if (dayEvs.length > 2) bars += `<div class="day-more">+${dayEvs.length - 2}</div>`;
+      cells.push(`
+        <button type="button" class="day-cell ${d.getMonth() !== state.calMonth ? 'outside' : ''} ${dow===0?'sun':''} ${dow===6?'sat':''} ${ds===today?'today':''} ${ds===state.selectedDate?'selected':''}" data-date="${ds}">
+          <span class="day-num">${d.getDate()}</span>
+          <div class="day-bars">${bars}</div>
+        </button>
+      `);
+    }
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = cells.join('');
+    grid.querySelectorAll('.day-cell').forEach(b => b.addEventListener('click', () => {
+      state.selectedDate = b.dataset.date;
+      const d = parseDateStr(state.selectedDate);
+      state.calYear = d.getFullYear(); state.calMonth = d.getMonth();
+      saveSession(); renderCalendar();
+    }));
+
+    // Quick overview tiles
+    const openTodos = getTodos().filter(t => !t.done).length;
+    document.getElementById('qt-todo').textContent = `${openTodos}개`;
+    const rts = getRoutines().filter(r => (r.days || []).includes(parseDateStr(today).getDay()));
+    const rDone = rts.filter(r => isRoutineDone(today, r.id)).length;
+    document.getElementById('qt-rt').textContent = rts.length ? `${Math.round(rDone / rts.length * 100)}%` : '-';
+    const dEntry = getDiary(today);
+    document.getElementById('qt-diary').textContent = dEntry ? (dEntry.mood || '작성됨') : '미작성';
+
+    // Selected date events
+    const selEvs = byDate[state.selectedDate] || [];
+    document.getElementById('selected-date-title').textContent = `${formatDateKo(state.selectedDate)} 일정`;
+    document.getElementById('selected-date-count').textContent = selEvs.length ? `${selEvs.length}개` : '';
+    const listEl = document.getElementById('selected-events-list');
+    if (!selEvs.length) {
+      listEl.innerHTML = `<div class="empty-line">등록된 일정이 없어요. + 버튼으로 추가해 보세요.</div>`;
+    } else {
+      listEl.innerHTML = selEvs.map(ev => `
+        <button type="button" class="list-row" data-ev-id="${esc(ev.id)}">
+          <span class="event-dot dot-${esc(ev.color || 'blue')}"></span>
+          <span class="row-main">
+            <span class="row-title">${esc(ev.title)}</span>
+            <span class="row-meta">${ev.allDay ? '종일' : (ev.time || '시간 미정')}${ev.note ? ' · ' + esc(ev.note) : ''}</span>
+          </span>
+          <svg class="glyph" style="color:var(--faint);width:16px;height:16px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      `).join('');
+      listEl.querySelectorAll('[data-ev-id]').forEach(b => b.addEventListener('click', () => {
+        const ev = selEvs.find(x => x.id === b.dataset.evId);
+        if (ev) openEventModal(ev);
+      }));
+    }
+  }
+
+  document.getElementById('btn-prev-month').addEventListener('click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+  document.getElementById('btn-next-month').addEventListener('click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+  document.getElementById('btn-go-today').addEventListener('click', () => { const d = parseDateStr(today); state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); state.selectedDate = today; saveSession(); renderCalendar(); });
+
+  function pickEventColor(c) { eventColor = c; renderColorPicker('ev-colors', eventColor, pickEventColor); }
+  function openEventModal(ev) {
+    editingEventId = ev ? ev.id : null;
+    eventColor = ev ? (ev.color || 'blue') : 'blue';
+    eventAllDay = ev ? !!ev.allDay : false;
+    document.getElementById('sheet-event-title').textContent = ev ? '일정 수정' : '일정 추가';
+    document.getElementById('ev-title').value = ev ? ev.title : '';
+    document.getElementById('ev-date').value = ev ? ev.date : state.selectedDate;
+    document.getElementById('ev-time').value = ev ? (ev.time || '') : '10:00';
+    document.getElementById('ev-note').value = ev ? (ev.note || '') : '';
+    document.getElementById('ev-confirm-wrap').innerHTML = '';
+    setSwitch(document.getElementById('ev-allday'), eventAllDay);
+    document.getElementById('ev-time-wrap').style.opacity = eventAllDay ? '.4' : '1';
+    document.getElementById('ev-time').disabled = eventAllDay;
+    document.getElementById('ev-delete-btn').style.display = ev ? 'inline-flex' : 'none';
+    renderColorPicker('ev-colors', eventColor, pickEventColor);
+    openSheet('sheet-event');
+  }
+  document.getElementById('btn-add-event').addEventListener('click', () => openEventModal(null));
+  document.getElementById('ev-allday').addEventListener('click', () => {
+    eventAllDay = !eventAllDay;
+    setSwitch(document.getElementById('ev-allday'), eventAllDay);
+    document.getElementById('ev-time-wrap').style.opacity = eventAllDay ? '.4' : '1';
+    document.getElementById('ev-time').disabled = eventAllDay;
+  });
+  document.getElementById('ev-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('ev-title').value.trim();
+    if (!title) return document.getElementById('ev-title').focus();
+    const id = editingEventId || uid('ev');
+    const date = document.getElementById('ev-date').value || state.selectedDate;
+    const item = { id, title, date, time: eventAllDay ? '' : document.getElementById('ev-time').value, allDay: eventAllDay, color: eventColor, note: document.getElementById('ev-note').value.trim() };
+    localStorage.setItem('ev:' + id, JSON.stringify(item));
+    localStorage.removeItem('ev_del:' + id);
+    state.selectedDate = date;
+    const d = parseDateStr(date); state.calYear = d.getFullYear(); state.calMonth = d.getMonth();
+    saveSession(); closeSheet('sheet-event'); renderAll();
+  });
+  document.getElementById('ev-delete-btn').addEventListener('click', () => {
+    if (!editingEventId) return;
+    document.getElementById('ev-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 일정을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="ev-dc">취소</button><button class="btn small danger" type="button" id="ev-do">삭제</button></div></div>`;
+    document.getElementById('ev-dc').addEventListener('click', () => { document.getElementById('ev-confirm-wrap').innerHTML = ''; });
+    document.getElementById('ev-do').addEventListener('click', () => {
+      localStorage.removeItem('ev:' + editingEventId);
+      if (STARTER_EVENTS.some(x => x.id === editingEventId)) localStorage.setItem('ev_del:' + editingEventId, '1');
+      closeSheet('sheet-event'); renderAll();
+    });
+  });
+
+  // MONEY (가계부)
+  function renderMoney() {
+    const ym = `${state.mnYear}-${pad(state.mnMonth + 1)}`;
+    document.getElementById('mn-month-label').textContent = `${state.mnYear}년 ${state.mnMonth + 1}월`;
+    const monthAll = getMoney().filter(m => (m.date || '').startsWith(ym));
+    const totalExp = monthAll.filter(m => m.type !== 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
+    const totalInc = monthAll.filter(m => m.type === 'income').reduce((s, m) => s + Number(m.amount || 0), 0);
+    const bal = totalInc - totalExp;
+
+    document.getElementById('mn-top-sub').textContent = `이번 달 ${monthAll.length}건 기록`;
+    document.getElementById('mn-sum-expense').textContent = fmtWon(totalExp);
+    document.getElementById('mn-sum-income').textContent = `${fmtWon(totalInc)}원`;
+    document.getElementById('mn-sum-balance').textContent = `${bal >= 0 ? '' : '-'}${fmtWon(Math.abs(bal))}원`;
+
+    // Toggle list / category stats view
+    const isStats = state.mnView === 'stats';
+    document.getElementById('mn-view-list').classList.toggle('active', !isStats);
+    document.getElementById('mn-view-stats').classList.toggle('active', isStats);
+    document.getElementById('mn-pane-list').style.display = isStats ? 'none' : 'block';
+    document.getElementById('mn-pane-stats').style.display = isStats ? 'block' : 'none';
+    if (isStats) renderMoneyStats(monthAll);
+
+    const chips = document.getElementById('mn-chips');
+    chips.innerHTML = MONEY_FILTERS.map(f => `<button type="button" class="chip ${state.mnFilter === f ? 'active' : ''}" data-mf="${f}">${f}</button>`).join('');
+    chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { state.mnFilter = b.dataset.mf; saveSession(); renderMoney(); }));
+
+    const filtered = monthAll.filter(m => {
+      if (state.mnFilter === '지출') return m.type !== 'income';
+      if (state.mnFilter === '수입') return m.type === 'income';
+      return true;
+    }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    const wrap = document.getElementById('mn-list-wrap');
+    if (!filtered.length) {
+      wrap.innerHTML = `<div class="card empty-line">이번 달 내역이 없어요. 오른쪽 위 + 버튼으로 기록해 보세요.</div>`;
+      return;
+    }
+
+    const groups = {};
+    for (const m of filtered) (groups[m.date] ||= []).push(m);
+    const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+    wrap.innerHTML = dates.map(ds => {
+      const items = groups[ds];
+      const dayExp = items.filter(x => x.type !== 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      return `
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">${formatDateKo(ds)}</h2>
+            <span class="section-count">${dayExp > 0 ? `-${fmtWon(dayExp)}원` : `${items.length}건`}</span>
+          </div>
+          ${items.map(m => `
+            <button type="button" class="list-row" data-mn-id="${esc(m.id)}">
+              <span class="tag ${m.type === 'income' ? 'c-green' : 'c-blue'}">${esc(m.category || '기타')}</span>
+              <span class="row-main">
+                <span class="row-title">${esc(m.title || '내역')}</span>
+                ${m.note ? `<span class="row-meta">${esc(m.note)}</span>` : ''}
+              </span>
+              <span class="money-amt ${m.type === 'income' ? 'income' : 'expense'}">${m.type === 'income' ? '+' : '-'}${fmtWon(m.amount)}원</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+
+    wrap.querySelectorAll('[data-mn-id]').forEach(b => b.addEventListener('click', () => {
+      const item = monthAll.find(x => x.id === b.dataset.mnId);
+      if (item) openMoneyModal(item);
+    }));
+  }
+
+  document.getElementById('mn-prev-month').addEventListener('click', () => { state.mnMonth--; if (state.mnMonth < 0) { state.mnMonth = 11; state.mnYear--; } renderMoney(); });
+  document.getElementById('mn-next-month').addEventListener('click', () => { state.mnMonth++; if (state.mnMonth > 11) { state.mnMonth = 0; state.mnYear++; } renderMoney(); });
+  document.getElementById('mn-go-today').addEventListener('click', () => { const d = parseDateStr(today); state.mnYear = d.getFullYear(); state.mnMonth = d.getMonth(); renderMoney(); });
+
+  function setMoneyType(t) {
+    moneyType = t;
+    document.getElementById('mn-type-expense').classList.toggle('active', t === 'expense');
+    document.getElementById('mn-type-income').classList.toggle('active', t === 'income');
+  }
+  document.getElementById('mn-type-expense').addEventListener('click', () => setMoneyType('expense'));
+  document.getElementById('mn-type-income').addEventListener('click', () => setMoneyType('income'));
+
+  function openMoneyModal(m) {
+    editingMoneyId = m ? m.id : null;
+    setMoneyType(m ? (m.type || 'expense') : 'expense');
+    document.getElementById('sheet-money-title').textContent = m ? '내역 수정' : '내역 추가';
+    document.getElementById('mn-amount').value = m ? m.amount : '';
+    document.getElementById('mn-title').value = m ? (m.title || '') : '';
+    document.getElementById('mn-date').value = m ? (m.date || today) : `${state.mnYear}-${pad(state.mnMonth + 1)}-${pad(parseDateStr(today).getDate())}`;
+    document.getElementById('mn-cat').value = m ? (m.category || '식비') : '식비';
+    document.getElementById('mn-note').value = m ? (m.note || '') : '';
+    document.getElementById('mn-confirm-wrap').innerHTML = '';
+    document.getElementById('mn-delete-btn').style.display = m ? 'inline-flex' : 'none';
+    openSheet('sheet-money');
+  }
+  document.getElementById('btn-add-money').addEventListener('click', () => openMoneyModal(null));
+  document.getElementById('mn-save-btn').addEventListener('click', () => {
+    const amount = Number(document.getElementById('mn-amount').value);
+    const title = document.getElementById('mn-title').value.trim();
+    if (!amount || amount <= 0) return document.getElementById('mn-amount').focus();
+    const id = editingMoneyId || uid('mn');
+    const date = document.getElementById('mn-date').value || today;
+    const category = document.getElementById('mn-cat').value;
+    const note = document.getElementById('mn-note').value.trim();
+    localStorage.setItem('money:' + id, JSON.stringify({ id, type: moneyType, amount, title: title || category, date, category, note }));
+    localStorage.removeItem('money_del:' + id);
+    const d = parseDateStr(date); state.mnYear = d.getFullYear(); state.mnMonth = d.getMonth();
+    closeSheet('sheet-money'); renderAll();
+  });
+  document.getElementById('mn-delete-btn').addEventListener('click', () => {
+    if (!editingMoneyId) return;
+    document.getElementById('mn-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 내역을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="mn-dc">취소</button><button class="btn small danger" type="button" id="mn-do">삭제</button></div></div>`;
+    document.getElementById('mn-dc').addEventListener('click', () => { document.getElementById('mn-confirm-wrap').innerHTML = ''; });
+    document.getElementById('mn-do').addEventListener('click', () => {
+      localStorage.removeItem('money:' + editingMoneyId);
+      if (STARTER_MONEY.some(x => x.id === editingMoneyId)) localStorage.setItem('money_del:' + editingMoneyId, '1');
+      closeSheet('sheet-money'); renderAll();
+    });
+  });
+
+  // TODO & FOLDERS
+  function syncTodoFolderSelect(selectedName) {
+    const folders = getTodoFolders();
+    const sel = document.getElementById('todo-folder');
+    const names = folders.map(f => f.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    sel.innerHTML = `<option value="">미분류</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+  }
+
+  function _old_renderTodoFolderList() {
+    const folders = getTodoFolders();
+    const all = getTodos();
+    const wrap = document.getElementById('tfolder-list-wrap');
+    if (!folders.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = folders.map(f => {
+      const cnt = `남은 할일 ${all.filter(t => t.folder === f.name && !t.done).length}개`;
+      return `
+        <div class="list-row" style="cursor:default;justify-content:space-between;">
+          <span class="row-main">
+            <span class="row-title">${esc(f.name)}</span>
+            <span class="row-meta">${cnt}</span>
+          </span>
+          <button type="button" class="btn small danger" data-del-tfolder="${esc(f.id)}">삭제</button>
+        </div>
+      `;
+    }).join('');
+    wrap.querySelectorAll('[data-del-tfolder]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-del-tfolder');
+      const f = folders.find(x => x.id === id);
+      localStorage.removeItem('tfolder:' + id);
+      if (STARTER_TODO_FOLDERS.some(x => x.id === id)) localStorage.setItem('tfolder_del:' + id, '1');
+      if (f && state.todoFilter === f.name) { state.todoFilter = '전체'; saveSession(); }
+      renderTodoFolderList(); renderTodos();
+    }));
+  }
+
+  function addTodoFolder() {
+    const inp = document.getElementById('tfolder-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    if (TODO_FILTERS.includes(name) || getTodoFolders().some(f => f.name === name)) { inp.value = ''; return; }
+    const id = uid('tf');
+    localStorage.setItem('tfolder:' + id, JSON.stringify({ id, name }));
+    localStorage.removeItem('tfolder_del:' + id);
+    inp.value = '';
+    renderTodoFolderList(); renderTodos();
+  }
+  document.getElementById('tfolder-add-btn').addEventListener('click', addTodoFolder);
+  document.getElementById('tfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTodoFolder(); });
+
+  function renderTodos() {
+    const all = getTodos();
+    const folders = getTodoFolders();
+    const folderNames = folders.map(f => f.name);
+    if (!TODO_FILTERS.includes(state.todoFilter) && !folderNames.includes(state.todoFilter)) {
+      state.todoFilter = '전체';
+    }
+    const isFolderFilter = !TODO_FILTERS.includes(state.todoFilter);
+    const openCount = all.filter(t => !t.done).length;
+    document.getElementById('todo-sub').textContent = `폴더 ${folders.length}개 · 남은 할일 ${openCount}개 · 완료 ${all.length - openCount}개`;
+
+    const chipsEl = document.getElementById('todo-chips');
+    const chipItems = [
+      ...TODO_FILTERS.map(f => ({ key: f, label: f })),
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(t => !t.done && t.folder === f.name).length}` }))
+    ];
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.todoFilter === c.key ? 'active' : ''}" data-tf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-tfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    chipsEl.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { state.todoFilter = b.dataset.tf; saveSession(); renderTodos(); }));
+    document.getElementById('btn-manage-tfolders').addEventListener('click', () => { renderTodoFolderList(); openSheet('sheet-tfolder'); });
+
+    const active = all.filter(t => {
+      if (t.done) return false;
+      if (state.todoFilter === '완료') return false;
+      if (state.todoFilter === '오늘' && t.due !== today) return false;
+      if (state.todoFilter === '중요' && t.priority !== 'high') return false;
+      if (isFolderFilter && t.folder !== state.todoFilter) return false;
+      return true;
+    }).sort((a, b) => {
+      const pr = { high: 0, normal: 1, low: 2 };
+      const pDiff = (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1);
+      return pDiff !== 0 ? pDiff : (a.due || '9999').localeCompare(b.due || '9999');
+    });
+
+    const done = all.filter(t => t.done && (!isFolderFilter || t.folder === state.todoFilter));
+    const activeCard = document.getElementById('todo-active-card');
+    const doneCard = document.getElementById('todo-done-card');
+
+    if (state.todoFilter === '완료') {
+      activeCard.style.display = 'none';
+      doneCard.style.display = 'block';
+    } else {
+      activeCard.style.display = 'block';
+      document.getElementById('todo-active-title').textContent = state.todoFilter === '전체' ? '남은 할일' : (isFolderFilter ? `${state.todoFilter} 폴더` : `${state.todoFilter} 할일`);
+      document.getElementById('todo-active-count').textContent = active.length ? `${active.length}개` : '';
+      document.getElementById('todo-active-list').innerHTML = active.length
+        ? active.map(todoRowHtml).join('')
+        : `<div class="empty-line">${isFolderFilter ? '이 폴더에 남은 할일이 없어요.' : '남은 할일이 없어요!'}</div>`;
+      doneCard.style.display = ((state.todoFilter === '전체' || isFolderFilter) && done.length) ? 'block' : 'none';
+    }
+
+    document.getElementById('todo-done-count').textContent = `${done.length}개`;
+    document.getElementById('todo-done-list').innerHTML = done.length
+      ? done.map(todoRowHtml).join('')
+      : `<div class="empty-line">완료한 할일이 없어요.</div>`;
+
+    document.querySelectorAll('[data-toggle-todo]').forEach(b => b.addEventListener('click', () => {
+      const t = all.find(x => x.id === b.dataset.toggleTodo);
+      if (!t) return;
+      const updated = { ...t, done: !t.done };
+      localStorage.setItem('todo:' + t.id, JSON.stringify(updated));
+      renderAll();
+    }));
+    document.querySelectorAll('[data-edit-todo]').forEach(b => b.addEventListener('click', () => {
+      const t = all.find(x => x.id === b.dataset.editTodo);
+      if (t) openTodoModal(t);
+    }));
+  }
+
+  function todoRowHtml(t) {
+    const prioTag = t.priority === 'high' ? `<span class="tag c-red">중요</span>` : (t.priority === 'low' ? `<span class="tag c-none">가볍게</span>` : '');
+    const folderTag = t.folder ? `<span class="tag c-blue">${esc(t.folder)}</span>` : '';
+    const dueText = t.due ? `<span>${t.due === today ? '오늘' : formatDateKo(t.due)}</span>` : '';
+    return `
+      <div class="check-row">
+        <button type="button" class="check-btn" data-toggle-todo="${esc(t.id)}">
+          <span class="check-box ${t.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+          <span class="row-main">
+            <span class="row-title ${t.done ? 'done' : ''}">${esc(t.title)}</span>
+            ${(folderTag || prioTag || dueText) ? `<span class="row-meta">${folderTag}${prioTag}${dueText}</span>` : ''}
+          </span>
+        </button>
+        <button type="button" class="row-edit-btn" data-edit-todo="${esc(t.id)}" aria-label="할일 수정">
+          <svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+        </button>
+      </div>
+    `;
+  }
+
+  function addQuickTodo() {
+    const inp = document.getElementById('todo-quick-input');
+    const title = inp.value.trim();
+    if (!title) return inp.focus();
+    const id = uid('todo');
+    const folder = !TODO_FILTERS.includes(state.todoFilter) ? state.todoFilter : '';
+    localStorage.setItem('todo:' + id, JSON.stringify({ id, title, due: state.todoFilter === '오늘' ? today : '', priority: state.todoFilter === '중요' ? 'high' : 'normal', folder, done: false }));
+    inp.value = '';
+    renderAll();
+  }
+  document.getElementById('todo-quick-btn').addEventListener('click', addQuickTodo);
+  document.getElementById('todo-quick-input').addEventListener('keydown', e => { if (e.key === 'Enter') addQuickTodo(); });
+
+  function openTodoModal(t) {
+    editingTodoId = t ? t.id : null;
+    document.getElementById('sheet-todo-title').textContent = t ? '할일 수정' : '할일 추가';
+    document.getElementById('todo-title').value = t ? t.title : '';
+    document.getElementById('todo-due').value = t ? (t.due || '') : '';
+    document.getElementById('todo-prio').value = t ? (t.priority || 'normal') : 'normal';
+    const defaultFolder = !TODO_FILTERS.includes(state.todoFilter) ? state.todoFilter : '';
+    syncTodoFolderSelect(t ? (t.folder || '') : defaultFolder);
+    document.getElementById('todo-confirm-wrap').innerHTML = '';
+    document.getElementById('todo-delete-btn').style.display = t ? 'inline-flex' : 'none';
+    openSheet('sheet-todo');
+  }
+  document.getElementById('btn-add-todo').addEventListener('click', () => openTodoModal(null));
+  document.getElementById('todo-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('todo-title').value.trim();
+    if (!title) return document.getElementById('todo-title').focus();
+    const prev = editingTodoId ? getTodos().find(x => x.id === editingTodoId) : null;
+    const id = editingTodoId || uid('todo');
+    localStorage.setItem('todo:' + id, JSON.stringify({ id, title, due: document.getElementById('todo-due').value, priority: document.getElementById('todo-prio').value, folder: document.getElementById('todo-folder').value, done: prev ? !!prev.done : false }));
+    localStorage.removeItem('todo_del:' + id);
+    closeSheet('sheet-todo'); renderAll();
+  });
+  document.getElementById('todo-delete-btn').addEventListener('click', () => {
+    if (!editingTodoId) return;
+    document.getElementById('todo-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 할일을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="td-dc">취소</button><button class="btn small danger" type="button" id="td-do">삭제</button></div></div>`;
+    document.getElementById('td-dc').addEventListener('click', () => { document.getElementById('todo-confirm-wrap').innerHTML = ''; });
+    document.getElementById('td-do').addEventListener('click', () => {
+      localStorage.removeItem('todo:' + editingTodoId);
+      if (STARTER_TODOS.some(x => x.id === editingTodoId)) localStorage.setItem('todo_del:' + editingTodoId, '1');
+      closeSheet('sheet-todo'); renderAll();
+    });
+  });
+
+  // ROUTINE & HABIT (separate tabs)
+  document.getElementById('btn-add-routine').addEventListener('click', () => openRoutineModal(null));
+  document.getElementById('btn-add-habit').addEventListener('click', () => openHabitModal(null));
+
+  function renderRoutines() {
+    const allRoutines = getRoutines();
+    const rFolders = getRoutineFolders();
+    const rFolderNames = rFolders.map(f => f.name);
+    if (state.rtFolder !== '전체' && !rFolderNames.includes(state.rtFolder)) state.rtFolder = '전체';
+    const rtChips = document.getElementById('rt-chips');
+    if (rtChips) {
+      const chipItems = [
+        { key: '전체', label: `전체 ${allRoutines.length}` },
+        ...rFolders.map(f => ({ key: f.name, label: `${f.name} ${allRoutines.filter(r => r.folder === f.name).length}` }))
+      ];
+      rtChips.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.rtFolder === c.key ? 'active' : ''}" data-rf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+        `<button type="button" class="chip" id="btn-manage-rfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+      rtChips.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', () => {
+        state.rtFolder = b.dataset.rf;
+        sessionStorage.setItem('hn:rtFolder', state.rtFolder);
+        renderRoutines();
+      }));
+      document.getElementById('btn-manage-rfolders').addEventListener('click', () => { renderRoutineFolderList(); openSheet('sheet-rfolder'); });
+    }
+    const routines = state.rtFolder === '전체' ? allRoutines : allRoutines.filter(r => r.folder === state.rtFolder);
+    const week = getWeekDates(state.rtDate);
+    const selDow = parseDateStr(state.rtDate).getDay();
+    const active = routines.filter(r => (r.days || []).includes(selDow));
+    const done = active.filter(r => isRoutineDone(state.rtDate, r.id)).length;
+    const pct = active.length ? Math.round(done / active.length * 100) : 0;
+
+    document.getElementById('rt-top-sub').textContent = state.rtDate === today ? `오늘 ${formatDateKo(today)}` : formatDateKo(state.rtDate);
+    document.getElementById('rt-summary-date').textContent = state.rtDate === today ? '오늘 루틴 달성률' : `${formatDateKo(state.rtDate)} 루틴`;
+    document.getElementById('rt-summary-pct').textContent = String(pct);
+    document.getElementById('rt-summary-ratio').textContent = `${done} / ${active.length} 완료`;
+    document.getElementById('rt-summary-fill').style.width = `${pct}%`;
+    document.getElementById('rt-summary-hint').textContent = !active.length ? '쉬어가는 날이에요' : (pct === 100 ? '오늘 루틴 모두 완료!' : '하나씩 가볍게 체크해 보세요');
+
+    const strip = document.getElementById('rt-week-strip');
+    strip.innerHTML = week.map(ds => {
+      const d = parseDateStr(ds), dow = d.getDay();
+      const dr = routines.filter(r => (r.days || []).includes(dow));
+      const allDone = dr.length > 0 && dr.every(r => isRoutineDone(ds, r.id));
+      return `
+        <button type="button" class="week-pill ${ds === state.rtDate ? 'active' : ''}" data-rt-date="${ds}">
+          <span class="week-pill-dow">${DOW_KO[dow]}</span>
+          <span class="week-pill-num">${d.getDate()}</span>
+          <span class="week-pill-dot" style="opacity:${allDone ? 1 : 0};"></span>
+        </button>
+      `;
+    }).join('');
+    strip.querySelectorAll('[data-rt-date]').forEach(b => b.addEventListener('click', () => { state.rtDate = b.dataset.rtDate; saveSession(); renderRoutines(); renderHabits(); }));
+
+    const rtGroups = document.getElementById('rt-groups');
+    if (!active.length) {
+      rtGroups.innerHTML = `<div class="card empty-line">예정된 루틴이 없어요. + 버튼으로 추가해 보세요.</div>`;
+      return;
+    }
+    rtGroups.innerHTML = PERIODS.map(period => {
+      const items = active.filter(r => (r.period || '언제나') === period);
+      if (!items.length) return '';
+      const pDone = items.filter(r => isRoutineDone(state.rtDate, r.id)).length;
+      return `
+        <div class="card">
+          <div class="section-head"><h2 class="section-title">${period}</h2><span class="section-count">${pDone} / ${items.length}</span></div>
+          ${items.map(r => {
+            const checked = isRoutineDone(state.rtDate, r.id);
+            const dots = week.map(ds => {
+              const sch = (r.days || []).includes(parseDateStr(ds).getDay());
+              return `<span class="mini-dot ${!sch ? 'off' : (isRoutineDone(ds, r.id) ? 'done' : '')}"></span>`;
+            }).join('');
+            return `
+              <div class="check-row">
+                <button type="button" class="check-btn" data-toggle-rt="${esc(r.id)}">
+                  <span class="check-box ${checked ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+                  <span class="row-main"><span class="row-title ${checked ? 'done' : ''}">${esc(r.title)}</span><span class="row-meta">${r.folder ? `<span class="tag c-blue">${esc(r.folder)}</span>` : ''}<span class="mini-dots">${dots}</span></span></span>
+                </button>
+                <button type="button" class="row-edit-btn" data-edit-rt="${esc(r.id)}" aria-label="루틴 수정"><svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-pencil"></use></svg></button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
+    rtGroups.querySelectorAll('[data-toggle-rt]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.toggleRt;
+      setRoutineDone(state.rtDate, id, !isRoutineDone(state.rtDate, id));
+      renderAll();
+    }));
+    rtGroups.querySelectorAll('[data-edit-rt]').forEach(b => b.addEventListener('click', () => {
+      const r = routines.find(x => x.id === b.dataset.editRt);
+      if (r) openRoutineModal(r);
+    }));
+  }
+
+  function syncHabitFolderSelect(selectedName) {
+    const folders = getHabitFolders();
+    const sel = document.getElementById('hb-folder');
+    const names = folders.map(f => f.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    sel.innerHTML = `<option value="">미분류</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+  }
+
+  function _old_renderHabitFolderList() {
+    const folders = getHabitFolders();
+    const all = getHabits();
+    const wrap = document.getElementById('hfolder-list-wrap');
+    if (!folders.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = folders.map(f => {
+      const cnt = `습관 ${all.filter(h => h.folder === f.name).length}개`;
+      return `
+        <div class="list-row" style="cursor:default;justify-content:space-between;">
+          <span class="row-main">
+            <span class="row-title">${esc(f.name)}</span>
+            <span class="row-meta">${cnt}</span>
+          </span>
+          <button type="button" class="btn small danger" data-del-hfolder="${esc(f.id)}">삭제</button>
+        </div>
+      `;
+    }).join('');
+    wrap.querySelectorAll('[data-del-hfolder]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-del-hfolder');
+      const f = folders.find(x => x.id === id);
+      localStorage.removeItem('hfolder:' + id);
+      if (STARTER_HABIT_FOLDERS.some(x => x.id === id)) localStorage.setItem('hfolder_del:' + id, '1');
+      if (f && state.hbFolder === f.name) { state.hbFolder = '전체'; sessionStorage.setItem('hn:hbFolder', '전체'); }
+      renderHabitFolderList(); renderHabits();
+    }));
+  }
+
+  function addHabitFolder() {
+    const inp = document.getElementById('hfolder-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    if (name === '전체' || getHabitFolders().some(f => f.name === name)) { inp.value = ''; return; }
+    const id = uid('hf');
+    localStorage.setItem('hfolder:' + id, JSON.stringify({ id, name }));
+    localStorage.removeItem('hfolder_del:' + id);
+    inp.value = '';
+    renderHabitFolderList(); renderHabits();
+  }
+  document.getElementById('hfolder-add-btn').addEventListener('click', addHabitFolder);
+  document.getElementById('hfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addHabitFolder(); });
+
+  function renderHabits() {
+    const allHabits = getHabits();
+    const folders = getHabitFolders();
+    const folderNames = folders.map(f => f.name);
+    if (state.hbFolder !== '전체' && !folderNames.includes(state.hbFolder)) {
+      state.hbFolder = '전체';
+    }
+    const chipsEl = document.getElementById('hb-chips');
+    const chipItems = [
+      { key: '전체', label: `전체 ${allHabits.length}` },
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allHabits.filter(h => h.folder === f.name).length}` }))
+    ];
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.hbFolder === c.key ? 'active' : ''}" data-hf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-hfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    chipsEl.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => {
+      state.hbFolder = b.dataset.hf;
+      sessionStorage.setItem('hn:hbFolder', state.hbFolder);
+      renderHabits();
+    }));
+    document.getElementById('btn-manage-hfolders').addEventListener('click', () => { renderHabitFolderList(); openSheet('sheet-hfolder'); });
+
+    const habits = state.hbFolder === '전체' ? allHabits : allHabits.filter(h => h.folder === state.hbFolder);
+    const week = getWeekDates(state.rtDate);
+    const done = habits.filter(h => getHabitCount(state.rtDate, h.id) >= (h.target || 1)).length;
+    const pct = habits.length ? Math.round(done / habits.length * 100) : 0;
+
+    document.getElementById('hb-top-sub').textContent = state.rtDate === today ? `오늘 ${formatDateKo(today)}` : formatDateKo(state.rtDate);
+    document.getElementById('hb-summary-date').textContent = state.rtDate === today ? '오늘 습관 달성률' : `${formatDateKo(state.rtDate)} 습관`;
+    document.getElementById('hb-summary-pct').textContent = String(pct);
+    document.getElementById('hb-summary-ratio').textContent = `${done} / ${habits.length} 목표 달성`;
+    document.getElementById('hb-summary-fill').style.width = `${pct}%`;
+    document.getElementById('hb-summary-hint').textContent = pct === 100 && habits.length ? '오늘 습관 완주!' : '작은 반복이 쌓이고 있어요';
+
+    const strip = document.getElementById('hb-week-strip');
+    strip.innerHTML = week.map(ds => {
+      const d = parseDateStr(ds), dow = d.getDay();
+      const allDone = habits.length > 0 && habits.every(h => getHabitCount(ds, h.id) >= (h.target || 1));
+      return `
+        <button type="button" class="week-pill ${ds === state.rtDate ? 'active' : ''}" data-hb-date="${ds}">
+          <span class="week-pill-dow">${DOW_KO[dow]}</span>
+          <span class="week-pill-num">${d.getDate()}</span>
+          <span class="week-pill-dot" style="opacity:${allDone ? 1 : 0};"></span>
+        </button>
+      `;
+    }).join('');
+    strip.querySelectorAll('[data-hb-date]').forEach(b => b.addEventListener('click', () => { state.rtDate = b.dataset.hbDate; saveSession(); renderRoutines(); renderHabits(); }));
+
+    const hbList = document.getElementById('habit-list');
+    if (!habits.length) {
+      hbList.innerHTML = `<div class="card empty-line">${state.hbFolder === '전체' ? '등록된 습관이 없어요. + 버튼으로 추가해 보세요.' : '이 폴더에 아직 습관이 없어요.'}</div>`;
+      document.getElementById('hb-month-card').style.display = 'none';
+      return;
+    }
+    hbList.innerHTML = habits.map(h => {
+      const count = getHabitCount(state.rtDate, h.id);
+      const target = h.target || 1;
+      const doneItem = count >= target;
+      const streak = getHabitStreak(h);
+      const dots = week.map(ds => `<span class="mini-dot ${getHabitCount(ds, h.id) >= target ? 'done' : ''}"></span>`).join('');
+      return `
+        <div class="card habit-card">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="event-dot dot-${esc(h.color || 'blue')}"></span>
+              <span class="row-title">${esc(h.title)}</span>
+            </div>
+            <div class="row-meta">
+              <span>${count} / ${target}${esc(h.unit || '회')}</span>
+              ${streak > 0 ? `<span class="habit-streak"><svg class="glyph" style="width:13px;height:13px;" aria-hidden="true"><use href="#glyph-flame"></use></svg>${streak}일 연속</span>` : ''}
+            </div>
+            <div class="mini-dots">${dots}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${count > 0 ? `<button type="button" class="step-btn" data-hb-dec="${esc(h.id)}" aria-label="1 줄이기">-</button>` : ''}
+            <button type="button" class="step-btn ${doneItem ? 'done' : ''}" data-hb-inc="${esc(h.id)}">${doneItem ? '<svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '+1'}</button>
+            <button type="button" class="row-edit-btn" data-edit-hb="${esc(h.id)}" aria-label="습관 수정"><svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-pencil"></use></svg></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    hbList.querySelectorAll('[data-hb-inc]').forEach(b => b.addEventListener('click', () => {
+      const h = habits.find(x => x.id === b.dataset.hbInc);
+      if (!h) return;
+      const c = getHabitCount(state.rtDate, h.id);
+      const next = (h.target || 1) === 1 ? (c >= 1 ? 0 : 1) : c + 1;
+      setHabitCount(state.rtDate, h.id, next);
+      renderAll();
+    }));
+    hbList.querySelectorAll('[data-hb-dec]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.hbDec;
+      setHabitCount(state.rtDate, id, Math.max(0, getHabitCount(state.rtDate, id) - 1));
+      renderAll();
+    }));
+    hbList.querySelectorAll('[data-edit-hb]').forEach(b => b.addEventListener('click', () => {
+      const h = habits.find(x => x.id === b.dataset.editHb);
+      if (h) openHabitModal(h);
+    }));
+
+    // Monthly habit grid
+    const monthCard = document.getElementById('hb-month-card');
+    const monthGrid = document.getElementById('hb-month-grid');
+    if (!habits.length) {
+      monthCard.style.display = 'none';
+      return;
+    }
+    monthCard.style.display = 'block';
+    document.getElementById('hb-month-label').textContent = `${state.hbYear}년 ${state.hbMonth + 1}월 한 달 기록`;
+    const firstDay = new Date(state.hbYear, state.hbMonth, 1);
+    const startOffset = firstDay.getDay();
+    const daysInMonth = new Date(state.hbYear, state.hbMonth + 1, 0).getDate();
+    const ymPrefix = `${state.hbYear}-${pad(state.hbMonth + 1)}`;
+
+    monthGrid.innerHTML = habits.map(h => {
+      const target = h.target || 1;
+      let doneDays = 0;
+      let cells = DOW_KO.map(d => `<div class="hb-cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < startOffset; i++) cells += `<div class="hb-cal-cell empty"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${ymPrefix}-${pad(day)}`;
+        const isDone = getHabitCount(ds, h.id) >= target;
+        if (isDone) doneDays++;
+        const isToday = ds === today;
+        cells += `<button type="button" class="hb-cal-cell ${isDone ? 'done-' + esc(h.color || 'blue') : ''} ${isToday ? 'today-ring' : ''}" data-hbm-id="${esc(h.id)}" data-hbm-date="${ds}" aria-label="${esc(h.title)} ${day}일">${day}</button>`;
+      }
+      return `
+        <div class="hb-month-block">
+          <div class="hb-month-head">
+            <span class="hb-month-name"><span class="event-dot dot-${esc(h.color || 'blue')}"></span><span>${esc(h.title)}</span></span>
+            <span class="hb-month-stat">${doneDays} / ${daysInMonth}일</span>
+          </div>
+          <div class="hb-cal-grid">${cells}</div>
+        </div>
+      `;
+    }).join('');
+
+    monthGrid.querySelectorAll('[data-hbm-id]').forEach(b => b.addEventListener('click', () => {
+      const h = habits.find(x => x.id === b.dataset.hbmId);
+      if (!h) return;
+      const ds = b.dataset.hbmDate;
+      const target = h.target || 1;
+      const cur = getHabitCount(ds, h.id);
+      setHabitCount(ds, h.id, cur >= target ? 0 : target);
+      renderHabits();
+    }));
+  }
+
+  document.getElementById('hb-prev-month').addEventListener('click', () => { state.hbMonth--; if (state.hbMonth < 0) { state.hbMonth = 11; state.hbYear--; } renderHabits(); });
+  document.getElementById('hb-next-month').addEventListener('click', () => { state.hbMonth++; if (state.hbMonth > 11) { state.hbMonth = 0; state.hbYear++; } renderHabits(); });
+
+  function renderDayPicks() {
+    const el = document.getElementById('rt-day-picks');
+    el.innerHTML = DOW_KO.map((name, i) => `<button type="button" class="day-pick-btn ${routineDays.includes(i) ? 'active' : ''}" data-dow="${i}">${name}</button>`).join('');
+    el.querySelectorAll('[data-dow]').forEach(b => b.addEventListener('click', () => {
+      const d = Number(b.dataset.dow);
+      if (routineDays.includes(d)) { if (routineDays.length > 1) routineDays = routineDays.filter(x => x !== d); }
+      else routineDays = [...routineDays, d].sort((a, b) => a - b);
+      renderDayPicks();
+    }));
+  }
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const p = b.dataset.preset;
+    routineDays = p === 'all' ? [0,1,2,3,4,5,6] : (p === 'weekday' ? [1,2,3,4,5] : [0,6]);
+    renderDayPicks();
+  }));
+  function openRoutineModal(r) {
+    editingRoutineId = r ? r.id : null;
+    routineDays = r && Array.isArray(r.days) ? [...r.days] : [0,1,2,3,4,5,6];
+    document.getElementById('sheet-routine-title').textContent = r ? '루틴 수정' : '루틴 추가';
+    document.getElementById('rt-title').value = r ? r.title : '';
+    document.getElementById('rt-period').value = r ? (r.period || '아침') : '아침';
+    const defRtFolder = state.rtFolder !== '전체' ? state.rtFolder : '';
+    syncRoutineFolderSelect(r ? (r.folder || '') : defRtFolder);
+    document.getElementById('rt-confirm-wrap').innerHTML = '';
+    document.getElementById('rt-delete-btn').style.display = r ? 'inline-flex' : 'none';
+    renderDayPicks(); openSheet('sheet-routine');
+  }
+  document.getElementById('rt-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('rt-title').value.trim();
+    if (!title) return document.getElementById('rt-title').focus();
+    const id = editingRoutineId || uid('rt');
+    localStorage.setItem('rt:' + id, JSON.stringify({ id, title, period: document.getElementById('rt-period').value, folder: document.getElementById('rt-folder').value, days: [...routineDays] }));
+    localStorage.removeItem('rt_del:' + id);
+    closeSheet('sheet-routine'); renderAll();
+  });
+  document.getElementById('rt-delete-btn').addEventListener('click', () => {
+    if (!editingRoutineId) return;
+    document.getElementById('rt-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 루틴을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="rt-dc">취소</button><button class="btn small danger" type="button" id="rt-do">삭제</button></div></div>`;
+    document.getElementById('rt-dc').addEventListener('click', () => { document.getElementById('rt-confirm-wrap').innerHTML = ''; });
+    document.getElementById('rt-do').addEventListener('click', () => {
+      localStorage.removeItem('rt:' + editingRoutineId);
+      if (STARTER_ROUTINES.some(x => x.id === editingRoutineId)) localStorage.setItem('rt_del:' + editingRoutineId, '1');
+      closeSheet('sheet-routine'); renderAll();
+    });
+  });
+
+  function pickHabitColor(c) { habitColor = c; renderColorPicker('hb-colors', habitColor, pickHabitColor); }
+  function openHabitModal(h) {
+    editingHabitId = h ? h.id : null;
+    habitColor = h ? (h.color || 'blue') : 'blue';
+    document.getElementById('sheet-habit-title').textContent = h ? '습관 수정' : '습관 추가';
+    document.getElementById('hb-title').value = h ? h.title : '';
+    document.getElementById('hb-target').value = h ? (h.target || 1) : 1;
+    document.getElementById('hb-unit').value = h ? (h.unit || '회') : '회';
+    const defaultFolder = state.hbFolder !== '전체' ? state.hbFolder : '';
+    syncHabitFolderSelect(h ? (h.folder || '') : defaultFolder);
+    document.getElementById('hb-confirm-wrap').innerHTML = '';
+    document.getElementById('hb-delete-btn').style.display = h ? 'inline-flex' : 'none';
+    renderColorPicker('hb-colors', habitColor, pickHabitColor);
+    openSheet('sheet-habit');
+  }
+  document.getElementById('hb-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('hb-title').value.trim();
+    if (!title) return document.getElementById('hb-title').focus();
+    const id = editingHabitId || uid('habit');
+    const target = Math.max(1, Math.min(20, Number(document.getElementById('hb-target').value) || 1));
+    localStorage.setItem('habit:' + id, JSON.stringify({ id, title, target, unit: document.getElementById('hb-unit').value.trim() || '회', folder: document.getElementById('hb-folder').value, color: habitColor }));
+    localStorage.removeItem('habit_del:' + id);
+    closeSheet('sheet-habit'); renderAll();
+  });
+  document.getElementById('hb-delete-btn').addEventListener('click', () => {
+    if (!editingHabitId) return;
+    document.getElementById('hb-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 습관을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="hb-dc">취소</button><button class="btn small danger" type="button" id="hb-do">삭제</button></div></div>`;
+    document.getElementById('hb-dc').addEventListener('click', () => { document.getElementById('hb-confirm-wrap').innerHTML = ''; });
+    document.getElementById('hb-do').addEventListener('click', () => {
+      localStorage.removeItem('habit:' + editingHabitId);
+      if (STARTER_HABITS.some(x => x.id === editingHabitId)) localStorage.setItem('habit_del:' + editingHabitId, '1');
+      closeSheet('sheet-habit'); renderAll();
+    });
+  });
+
+
+  const CAT_PALETTE = ['#2A8FA8', '#E07A38', '#44A882', '#95A550', '#D95D5D', '#B0743D', '#8C5EB8', '#4A7AB5', '#D66B9C', '#64748B'];
+
+  function renderMoneyStats(monthAll) {
+    const isExp = state.mnStatsType !== 'income';
+    document.getElementById('mn-stats-exp').classList.toggle('active', isExp);
+    document.getElementById('mn-stats-inc').classList.toggle('active', !isExp);
+
+    const items = monthAll.filter(m => isExp ? m.type !== 'income' : m.type === 'income');
+    const total = items.reduce((s, m) => s + Number(m.amount || 0), 0);
+    const donutArea = document.getElementById('mn-donut-area');
+    const listCard = document.getElementById('mn-cat-list-card');
+
+    if (!items.length || total <= 0) {
+      donutArea.innerHTML = `<div class="empty-line" style="padding:36px 8px;">이번 달 ${isExp ? '지출' : '수입'} 내역이 없어요.</div>`;
+      listCard.style.display = 'none';
+      return;
+    }
+
+    const byCat = {};
+    for (const m of items) {
+      const cat = m.category || (isExp ? '기타' : '수입');
+      (byCat[cat] ||= { cat, sum: 0, list: [] });
+      byCat[cat].sum += Number(m.amount || 0);
+      byCat[cat].list.push(m);
+    }
+    const rows = Object.values(byCat).sort((a, b) => b.sum - a.sum);
+
+    const r = 78;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const circles = rows.map((row, idx) => {
+      const color = CAT_PALETTE[idx % CAT_PALETTE.length];
+      const frac = row.sum / total;
+      const dash = frac * circ;
+      const seg = `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${color}" stroke-width="30" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" />`;
+      offset += dash;
+      return seg;
+    }).join('');
+
+    donutArea.innerHTML = `
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 220 220" aria-label="${isExp ? '지출' : '수입'} 분류 도넛 차트">
+          <circle cx="110" cy="110" r="${r}" fill="none" stroke="var(--fill)" stroke-width="30" />
+          ${circles}
+        </svg>
+        <div class="donut-center">
+          <div class="donut-center-label">${isExp ? '지출 총액' : '수입 총액'}</div>
+          <div class="donut-center-val ${isExp ? 'exp' : 'inc'}">${fmtWon(total)}</div>
+        </div>
+      </div>
+    `;
+
+    listCard.style.display = 'block';
+    listCard.innerHTML = rows.map((row, idx) => {
+      const color = CAT_PALETTE[idx % CAT_PALETTE.length];
+      const pct = Math.round((row.sum / total) * 100);
+      const isOpen = state.mnOpenCat === row.cat;
+      const badge = Array.from(row.cat)[0] || '•';
+      const detailHtml = isOpen
+        ? `<div class="cat-stat-detail">${row.list.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(m => `
+            <div class="cat-stat-item" data-edit-mn="${esc(m.id)}">
+              <span>${esc(m.title || row.cat)} <span style="color:var(--faint);">· ${(m.date || '').slice(5)}</span></span>
+              <strong style="color:${isExp ? '#D94848' : '#16805D'};font-variant-numeric:tabular-nums;">${fmtWon(m.amount)}원</strong>
+            </div>
+          `).join('')}</div>`
+        : '';
+      return `
+        <div>
+          <button type="button" class="cat-stat-row" data-stat-cat="${esc(row.cat)}">
+            <span class="cat-stat-icon" style="background:${color};">${esc(badge)}</span>
+            <span class="cat-stat-name">${esc(row.cat)}</span>
+            <span class="cat-stat-amt ${isExp ? 'exp' : 'inc'}">${fmtWon(row.sum)}원</span>
+            <span class="cat-stat-pct">${pct}%</span>
+          </button>
+          ${detailHtml}
+        </div>
+      `;
+    }).join('');
+
+    listCard.querySelectorAll('[data-stat-cat]').forEach(b => b.addEventListener('click', () => {
+      const c = b.dataset.statCat;
+      state.mnOpenCat = (state.mnOpenCat === c) ? '' : c;
+      renderMoneyStats(monthAll);
+    }));
+    listCard.querySelectorAll('[data-edit-mn]').forEach(el => el.addEventListener('click', () => {
+      const m = items.find(x => x.id === el.dataset.editMn);
+      if (m) openMoneyModal(m);
+    }));
+  }
+
+  document.getElementById('mn-view-list').addEventListener('click', () => { state.mnView = 'list'; sessionStorage.setItem('hn:mnView', 'list'); renderMoney(); });
+  document.getElementById('mn-view-stats').addEventListener('click', () => { state.mnView = 'stats'; sessionStorage.setItem('hn:mnView', 'stats'); renderMoney(); });
+  document.getElementById('mn-stats-exp').addEventListener('click', () => { state.mnStatsType = 'expense'; state.mnOpenCat = ''; sessionStorage.setItem('hn:mnStatsType', 'expense'); renderMoney(); });
+  document.getElementById('mn-stats-inc').addEventListener('click', () => { state.mnStatsType = 'income'; state.mnOpenCat = ''; sessionStorage.setItem('hn:mnStatsType', 'income'); renderMoney(); });
+
+  // MEMO & FOLDERS
+  function syncMemoFolderSelect(selectedName) {
+    const folders = getMemoFolders();
+    const sel = document.getElementById('memo-cat');
+    const names = folders.map(f => f.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (selectedName && names.includes(selectedName)) sel.value = selectedName;
+  }
+
+  function _old_renderFolderList() {
+    const folders = getMemoFolders();
+    const all = getMemos();
+    const wrap = document.getElementById('folder-list-wrap');
+    if (!folders.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = folders.map(f => {
+      const cnt = `메모 ${all.filter(m => m.category === f.name).length}개`;
+      return `
+        <div class="list-row" style="cursor:default;justify-content:space-between;">
+          <span class="row-main">
+            <span class="row-title">${esc(f.name)}</span>
+            <span class="row-meta">${cnt}</span>
+          </span>
+          <button type="button" class="btn small danger" data-del-folder="${esc(f.id)}">삭제</button>
+        </div>
+      `;
+    }).join('');
+    wrap.querySelectorAll('[data-del-folder]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-del-folder');
+      const f = folders.find(x => x.id === id);
+      localStorage.removeItem('mfolder:' + id);
+      if (STARTER_FOLDERS.some(x => x.id === id)) localStorage.setItem('mfolder_del:' + id, '1');
+      if (f && state.memoCat === f.name) { state.memoCat = '전체'; saveSession(); }
+      renderFolderList(); renderMemos();
+    }));
+  }
+
+  function addMemoFolder() {
+    const inp = document.getElementById('folder-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    const exists = getMemoFolders().some(f => f.name === name);
+    if (exists) { inp.value = ''; return; }
+    const id = uid('mf');
+    localStorage.setItem('mfolder:' + id, JSON.stringify({ id, name }));
+    localStorage.removeItem('mfolder_del:' + id);
+    inp.value = '';
+    renderFolderList(); renderMemos();
+  }
+  document.getElementById('folder-add-btn').addEventListener('click', addMemoFolder);
+  document.getElementById('folder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addMemoFolder(); });
+
+  function renderMemos() {
+    const allMemos = getMemos().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const folders = getMemoFolders();
+    const folderNames = folders.map(f => f.name);
+    if (state.memoCat !== '전체' && state.memoCat !== '고정' && !folderNames.includes(state.memoCat)) {
+      state.memoCat = '전체';
+    }
+    document.getElementById('memo-sub').textContent = `폴더 ${folders.length}개 · 메모 ${allMemos.length}개 · 고정 ${allMemos.filter(m => m.pinned).length}개`;
+
+    const chipsEl = document.getElementById('memo-chips');
+    const allCats = [
+      { key: '전체', label: `전체 ${allMemos.length}` },
+      { key: '고정', label: `고정 ${allMemos.filter(m => m.pinned).length}` },
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allMemos.filter(m => m.category === f.name).length}` }))
+    ];
+    chipsEl.innerHTML = allCats.map(c => `<button type="button" class="chip ${state.memoCat === c.key ? 'active' : ''}" data-cat="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-folders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    chipsEl.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { state.memoCat = b.dataset.cat; saveSession(); renderMemos(); }));
+    document.getElementById('btn-manage-folders').addEventListener('click', () => { renderFolderList(); openSheet('sheet-folder'); });
+
+    const q = state.memoSearch.trim().toLowerCase();
+    const filtered = allMemos.filter(m => {
+      if (state.memoCat === '고정' && !m.pinned) return false;
+      if (state.memoCat !== '전체' && state.memoCat !== '고정' && m.category !== state.memoCat) return false;
+      if (q && !(m.title + ' ' + m.body).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const pinned = state.memoCat === '전체' ? filtered.filter(m => m.pinned) : [];
+    const others = state.memoCat === '전체' ? filtered.filter(m => !m.pinned) : filtered;
+
+    const pinSec = document.getElementById('memo-pinned-section');
+    pinSec.style.display = pinned.length ? 'block' : 'none';
+    document.getElementById('memo-pinned-count').textContent = `${pinned.length}개`;
+    document.getElementById('memo-pinned-grid').innerHTML = pinned.map(memoCardHtml).join('');
+
+    document.getElementById('memo-other-title').textContent = state.memoCat === '전체' ? '나머지 메모' : `${state.memoCat} 폴더`;
+    document.getElementById('memo-other-count').textContent = others.length ? `${others.length}개` : '';
+    document.getElementById('memo-other-grid').innerHTML = others.length
+      ? others.map(memoCardHtml).join('')
+      : (!pinned.length ? `<div class="card empty-line" style="grid-column:1/-1;">이 폴더에 아직 메모가 없어요.</div>` : '');
+
+    document.querySelectorAll('[data-memo-id]').forEach(b => b.addEventListener('click', () => {
+      const m = allMemos.find(x => x.id === b.dataset.memoId);
+      if (m) openMemoModal(m);
+    }));
+  }
+  function memoCardHtml(m) {
+    return `
+      <button type="button" class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}">
+        <div class="memo-card-head">
+          <div class="memo-card-title">${esc(m.title || '제목 없음')}</div>
+          ${m.pinned ? '<svg class="glyph pin-icon" aria-hidden="true"><use href="#glyph-star"></use></svg>' : ''}
+        </div>
+        <div class="memo-card-body">${esc(m.body)}</div>
+        <div class="memo-card-foot"><span>${esc(m.category || '메모')}</span><span>${esc((m.updatedAt || '').slice(5))}</span></div>
+      </button>
+    `;
+  }
+  document.getElementById('memo-search').addEventListener('input', e => { state.memoSearch = e.target.value; renderMemos(); });
+  function pickMemoColor(c) { memoColor = c; renderColorPicker('memo-colors', memoColor, pickMemoColor); }
+  function openMemoModal(m) {
+    editingMemoId = m ? m.id : null;
+    memoColor = m ? (m.color || 'none') : 'amber';
+    memoPinned = m ? !!m.pinned : false;
+    document.getElementById('sheet-memo-title').textContent = m ? '메모 수정' : '메모 추가';
+    document.getElementById('memo-title').value = m ? m.title : '';
+    document.getElementById('memo-body').value = m ? m.body : '';
+    const defaultFolder = (state.memoCat !== '전체' && state.memoCat !== '고정') ? state.memoCat : ((getMemoFolders()[0] && getMemoFolders()[0].name) || '메모');
+    syncMemoFolderSelect(m ? (m.category || defaultFolder) : defaultFolder);
+    document.getElementById('memo-confirm-wrap').innerHTML = '';
+    setSwitch(document.getElementById('memo-pin'), memoPinned);
+    document.getElementById('memo-delete-btn').style.display = m ? 'inline-flex' : 'none';
+    renderColorPicker('memo-colors', memoColor, pickMemoColor);
+    openSheet('sheet-memo');
+  }
+  document.getElementById('btn-add-memo').addEventListener('click', () => openMemoModal(null));
+  document.getElementById('memo-pin').addEventListener('click', () => { memoPinned = !memoPinned; setSwitch(document.getElementById('memo-pin'), memoPinned); });
+  document.getElementById('memo-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('memo-title').value.trim();
+    const body = document.getElementById('memo-body').value.trim();
+    if (!title && !body) return document.getElementById('memo-title').focus();
+    const id = editingMemoId || uid('memo');
+    localStorage.setItem('memo:' + id, JSON.stringify({ id, title: title || body.split('\n')[0].slice(0, 18), body, category: document.getElementById('memo-cat').value, color: memoColor, pinned: memoPinned, updatedAt: today }));
+    localStorage.removeItem('memo_del:' + id);
+    closeSheet('sheet-memo'); renderAll();
+  });
+  document.getElementById('memo-delete-btn').addEventListener('click', () => {
+    if (!editingMemoId) return;
+    document.getElementById('memo-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 메모를 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="mm-dc">취소</button><button class="btn small danger" type="button" id="mm-do">삭제</button></div></div>`;
+    document.getElementById('mm-dc').addEventListener('click', () => { document.getElementById('memo-confirm-wrap').innerHTML = ''; });
+    document.getElementById('mm-do').addEventListener('click', () => {
+      localStorage.removeItem('memo:' + editingMemoId);
+      if (STARTER_MEMOS.some(x => x.id === editingMemoId)) localStorage.setItem('memo_del:' + editingMemoId, '1');
+      closeSheet('sheet-memo'); renderAll();
+    });
+  });
+
+  // DIARY & FOLDERS
+  function syncDiaryFolderSelect(selectedName) {
+    const folders = getDiaryFolders();
+    const sel = document.getElementById('diary-folder');
+    const names = folders.map(f => f.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    sel.innerHTML = `<option value="">미분류</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+  }
+
+  function _old_renderDiaryFolderList() {
+    const folders = getDiaryFolders();
+    const all = getAllDiaries();
+    const wrap = document.getElementById('dfolder-list-wrap');
+    if (!folders.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = folders.map(f => {
+      const cnt = `일기 ${all.filter(d => d.folder === f.name).length}편`;
+      return `
+        <div class="list-row" style="cursor:default;justify-content:space-between;">
+          <span class="row-main">
+            <span class="row-title">${esc(f.name)}</span>
+            <span class="row-meta">${cnt}</span>
+          </span>
+          <button type="button" class="btn small danger" data-del-dfolder="${esc(f.id)}">삭제</button>
+        </div>
+      `;
+    }).join('');
+    wrap.querySelectorAll('[data-del-dfolder]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-del-dfolder');
+      const f = folders.find(x => x.id === id);
+      localStorage.removeItem('dfolder:' + id);
+      if (STARTER_DIARY_FOLDERS.some(x => x.id === id)) localStorage.setItem('dfolder_del:' + id, '1');
+      if (f && state.diaryFolder === f.name) { state.diaryFolder = '전체'; sessionStorage.setItem('hn:diaryFolder', '전체'); }
+      renderDiaryFolderList(); renderDiary();
+    }));
+  }
+
+  function addDiaryFolder() {
+    const inp = document.getElementById('dfolder-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    if (name === '전체' || getDiaryFolders().some(f => f.name === name)) { inp.value = ''; return; }
+    const id = uid('df');
+    localStorage.setItem('dfolder:' + id, JSON.stringify({ id, name }));
+    localStorage.removeItem('dfolder_del:' + id);
+    inp.value = '';
+    renderDiaryFolderList(); renderDiary();
+  }
+  document.getElementById('dfolder-add-btn').addEventListener('click', addDiaryFolder);
+  document.getElementById('dfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addDiaryFolder(); });
+
+  function renderDiary() {
+    const all = getAllDiaries();
+    const folders = getDiaryFolders();
+    const folderNames = folders.map(f => f.name);
+    if (state.diaryFolder !== '전체' && !folderNames.includes(state.diaryFolder)) {
+      state.diaryFolder = '전체';
+    }
+    document.getElementById('diary-sub').textContent = `폴더 ${folders.length}개 · 지금까지 ${all.length}편 기록했어요`;
+    document.getElementById('diary-date-label').textContent = formatDateKo(state.diaryDate);
+
+    const entry = getDiary(state.diaryDate);
+    diaryMood = entry ? (entry.mood || '평온') : '평온';
+    const defaultFolder = state.diaryFolder !== '전체' ? state.diaryFolder : '';
+    syncDiaryFolderSelect(entry ? (entry.folder || '') : defaultFolder);
+    document.getElementById('diary-title').value = entry ? (entry.title || '') : '';
+    document.getElementById('diary-body').value = entry ? (entry.body || '') : '';
+    document.getElementById('diary-saved-msg').textContent = entry ? '저장된 일기' : '';
+
+    const moodEl = document.getElementById('diary-moods');
+    moodEl.innerHTML = MOODS.map(m => `<button type="button" class="mood-btn ${diaryMood === m ? 'active' : ''}" data-mood="${m}">${m}</button>`).join('');
+    moodEl.querySelectorAll('[data-mood]').forEach(b => b.addEventListener('click', () => {
+      diaryMood = b.dataset.mood;
+      moodEl.querySelectorAll('[data-mood]').forEach(x => x.classList.toggle('active', x.dataset.mood === diaryMood));
+    }));
+
+    const chipsEl = document.getElementById('diary-chips');
+    const chipItems = [
+      { key: '전체', label: `전체 ${all.length}` },
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(d => d.folder === f.name).length}` }))
+    ];
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.diaryFolder === c.key ? 'active' : ''}" data-df="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-dfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    chipsEl.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => {
+      state.diaryFolder = b.dataset.df;
+      sessionStorage.setItem('hn:diaryFolder', state.diaryFolder);
+      renderDiary();
+    }));
+    document.getElementById('btn-manage-dfolders').addEventListener('click', () => { renderDiaryFolderList(); openSheet('sheet-dfolder'); });
+
+    const filtered = state.diaryFolder === '전체' ? all : all.filter(d => d.folder === state.diaryFolder);
+    document.getElementById('diary-history-title').textContent = state.diaryFolder === '전체' ? '지난 일기' : `${state.diaryFolder} 폴더`;
+    document.getElementById('diary-history-count').textContent = filtered.length ? `${filtered.length}편` : '';
+    const histEl = document.getElementById('diary-history-list');
+    if (!filtered.length) {
+      histEl.innerHTML = `<div class="empty-line">${state.diaryFolder === '전체' ? '아직 기록한 일기가 없어요. 오늘 한 줄부터 시작해 보세요!' : '이 폴더에 아직 일기가 없어요.'}</div>`;
+    } else {
+      histEl.innerHTML = filtered.slice(0, 20).map(d => `
+        <button type="button" class="list-row" data-diary-date="${esc(d.date)}">
+          <span class="tag c-blue">${esc(d.mood || '평온')}</span>
+          <span class="row-main">
+            <span class="row-title">${esc(d.title || (d.body || '').slice(0, 24) || '일기')}</span>
+            <span class="row-meta">${d.folder ? `<span class="tag c-none">${esc(d.folder)}</span>` : ''}${formatDateKo(d.date)}</span>
+          </span>
+          <svg class="glyph" style="color:var(--faint);width:16px;height:16px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      `).join('');
+      histEl.querySelectorAll('[data-diary-date]').forEach(b => b.addEventListener('click', () => {
+        state.diaryDate = b.dataset.diaryDate; saveSession(); renderDiary();
+      }));
+    }
+  }
+  document.getElementById('diary-prev').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, -1); saveSession(); renderDiary(); });
+  document.getElementById('diary-next').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, 1); saveSession(); renderDiary(); });
+  document.getElementById('diary-go-today').addEventListener('click', () => { state.diaryDate = today; saveSession(); renderDiary(); });
+  document.getElementById('diary-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('diary-title').value.trim();
+    const body = document.getElementById('diary-body').value.trim();
+    if (!title && !body) return document.getElementById('diary-body').focus();
+    const folder = document.getElementById('diary-folder').value;
+    localStorage.setItem('diary:' + state.diaryDate, JSON.stringify({ date: state.diaryDate, mood: diaryMood, folder, title, body, updatedAt: today }));
+    document.getElementById('diary-saved-msg').textContent = '저장했어요!';
+    renderDiary(); renderCalendar();
+  });
+
+
+  // SHARED FOLDER MANAGER (추가 · 이름 수정 · 순서 이동 · 삭제)
+  const FOLDER_SPECS = {
+    memo: {
+      prefix: 'mfolder:', delPrefix: 'mfolder_del:', starters: () => STARTER_FOLDERS,
+      getFolders: () => getMemoFolders(), getItems: () => getMemos(),
+      itemPrefix: 'memo:', itemField: 'category',
+      listWrapId: 'folder-list-wrap', unit: '개',
+      reserved: ['전체', '고정'],
+      getFilter: () => state.memoCat, setFilter: v => { state.memoCat = v; saveSession(); },
+      onChange: () => renderMemos()
+    },
+    todo: {
+      prefix: 'tfolder:', delPrefix: 'tfolder_del:', starters: () => STARTER_TODO_FOLDERS,
+      getFolders: () => getTodoFolders(), getItems: () => getTodos(),
+      itemPrefix: 'todo:', itemField: 'folder',
+      listWrapId: 'tfolder-list-wrap', unit: '개',
+      reserved: ['전체', '오늘', '중요', '완료'],
+      getFilter: () => state.todoFilter, setFilter: v => { state.todoFilter = v; saveSession(); },
+      onChange: () => renderTodos()
+    },
+    routine: {
+      prefix: 'rfolder:', delPrefix: 'rfolder_del:', starters: () => STARTER_ROUTINE_FOLDERS,
+      getFolders: () => getRoutineFolders(), getItems: () => getRoutines(),
+      itemPrefix: 'rt:', itemField: 'folder',
+      listWrapId: 'rfolder-list-wrap', unit: '개',
+      reserved: ['전체'],
+      getFilter: () => state.rtFolder, setFilter: v => { state.rtFolder = v; sessionStorage.setItem('hn:rtFolder', v); },
+      onChange: () => renderRoutines()
+    },
+    habit: {
+      prefix: 'hfolder:', delPrefix: 'hfolder_del:', starters: () => STARTER_HABIT_FOLDERS,
+      getFolders: () => getHabitFolders(), getItems: () => getHabits(),
+      itemPrefix: 'hb:', itemField: 'folder',
+      listWrapId: 'hfolder-list-wrap', unit: '개',
+      reserved: ['전체'],
+      getFilter: () => state.hbFolder, setFilter: v => { state.hbFolder = v; sessionStorage.setItem('hn:hbFolder', v); },
+      onChange: () => renderHabits()
+    },
+    diary: {
+      prefix: 'dfolder:', delPrefix: 'dfolder_del:', starters: () => STARTER_DIARY_FOLDERS,
+      getFolders: () => getDiaryFolders(), getItems: () => getAllDiaries(),
+      itemPrefix: 'diary:', itemField: 'folder', itemKey: item => item.date,
+      listWrapId: 'dfolder-list-wrap', unit: '편',
+      reserved: ['전체'],
+      getFilter: () => state.diaryFolder, setFilter: v => { state.diaryFolder = v; sessionStorage.setItem('hn:diaryFolder', v); },
+      onChange: () => renderDiary()
+    }
+  };
+
+  function persistFolderOrder(spec, folders) {
+    folders.forEach((f, idx) => {
+      localStorage.setItem(spec.prefix + f.id, JSON.stringify({ ...f, order: idx }));
+      localStorage.removeItem(spec.delPrefix + f.id);
+    });
+  }
+
+  function renderManagedFolderList(kind) {
+    const spec = FOLDER_SPECS[kind];
+    const folders = spec.getFolders();
+    const items = spec.getItems();
+    const wrap = document.getElementById(spec.listWrapId);
+    if (!wrap) return;
+    if (!folders.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = `<p class="fm-tip">이름을 고친 뒤 저장을 누르면 들어 있는 항목도 함께 옮겨져요. ▲▼ 버튼으로 순서를 바꿀 수 있어요.</p>` +
+      folders.map((f, idx) => {
+        const cnt = items.filter(it => (it[spec.itemField] || '') === f.name).length;
+        return `
+          <div class="fm-row">
+            <input class="fm-name-input" type="text" value="${esc(f.name)}" data-fm-input="${esc(f.id)}" aria-label="폴더 이름">
+            <span class="fm-cnt">${cnt}${spec.unit}</span>
+            <button type="button" class="fm-btn" data-fm-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="위로 이동">▲</button>
+            <button type="button" class="fm-btn" data-fm-down="${idx}" ${idx === folders.length - 1 ? 'disabled' : ''} aria-label="아래로 이동">▼</button>
+            <button type="button" class="fm-btn save" data-fm-save="${esc(f.id)}">저장</button>
+            <button type="button" class="fm-btn del" data-fm-del="${esc(f.id)}">삭제</button>
+          </div>
+        `;
+      }).join('');
+
+    wrap.querySelectorAll('[data-fm-up]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.dataset.fmUp);
+      if (idx <= 0) return;
+      const arr = folders.slice();
+      [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+      persistFolderOrder(spec, arr);
+      renderManagedFolderList(kind);
+      spec.onChange();
+    }));
+    wrap.querySelectorAll('[data-fm-down]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.dataset.fmDown);
+      if (idx >= folders.length - 1) return;
+      const arr = folders.slice();
+      [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+      persistFolderOrder(spec, arr);
+      renderManagedFolderList(kind);
+      spec.onChange();
+    }));
+    wrap.querySelectorAll('[data-fm-save]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.fmSave;
+      const f = folders.find(x => x.id === id);
+      const inp = wrap.querySelector(`[data-fm-input="${CSS.escape(id)}"]`);
+      if (!f || !inp) return;
+      const newName = inp.value.trim();
+      if (!newName || newName === f.name) { inp.value = f.name; return; }
+      if (spec.reserved.includes(newName) || folders.some(x => x.id !== id && x.name === newName)) {
+        inp.value = f.name;
+        inp.focus();
+        return;
+      }
+      const oldName = f.name;
+      const orderIdx = folders.findIndex(x => x.id === id);
+      localStorage.setItem(spec.prefix + id, JSON.stringify({ ...f, name: newName, order: orderIdx }));
+      items.forEach(it => {
+        if ((it[spec.itemField] || '') === oldName) {
+          const updated = { ...it, [spec.itemField]: newName };
+          const keyId = spec.itemKey ? spec.itemKey(it) : it.id;
+          localStorage.setItem(spec.itemPrefix + keyId, JSON.stringify(updated));
+        }
+      });
+      if (spec.getFilter() === oldName) spec.setFilter(newName);
+      renderManagedFolderList(kind);
+      spec.onChange();
+    }));
+    wrap.querySelectorAll('[data-fm-del]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.fmDel;
+      const f = folders.find(x => x.id === id);
+      localStorage.removeItem(spec.prefix + id);
+      if (spec.starters().some(x => x.id === id)) localStorage.setItem(spec.delPrefix + id, '1');
+      if (f && spec.getFilter() === f.name) spec.setFilter('전체');
+      renderManagedFolderList(kind);
+      spec.onChange();
+    }));
+  }
+
+  function renderFolderList() { renderManagedFolderList('memo'); }
+  function renderTodoFolderList() { renderManagedFolderList('todo'); }
+  function renderRoutineFolderList() { renderManagedFolderList('routine'); }
+  function renderHabitFolderList() { renderManagedFolderList('habit'); }
+  function renderDiaryFolderList() { renderManagedFolderList('diary'); }
+
+  function syncRoutineFolderSelect(selectedName) {
+    const folders = getRoutineFolders();
+    const sel = document.getElementById('rt-folder');
+    if (!sel) return;
+    const names = folders.map(f => f.name);
+    if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+    sel.innerHTML = `<option value="">미분류</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+  }
+
+  function addRoutineFolder() {
+    const inp = document.getElementById('rfolder-new-input');
+    const name = inp.value.trim();
+    if (!name) return inp.focus();
+    const folders = getRoutineFolders();
+    if (name === '전체' || folders.some(f => f.name === name)) { inp.value = ''; return; }
+    const id = uid('rf');
+    localStorage.setItem('rfolder:' + id, JSON.stringify({ id, name, order: folders.length }));
+    localStorage.removeItem('rfolder_del:' + id);
+    inp.value = '';
+    renderRoutineFolderList(); renderRoutines();
+  }
+  document.getElementById('rfolder-add-btn').addEventListener('click', addRoutineFolder);
+  document.getElementById('rfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addRoutineFolder(); });
+
+
+  const FM_SHEETS = {
+    memo: () => { renderFolderList(); openSheet('sheet-folder'); },
+    todo: () => { renderTodoFolderList(); openSheet('sheet-tfolder'); },
+    routine: () => { renderRoutineFolderList(); openSheet('sheet-rfolder'); },
+    habit: () => { renderHabitFolderList(); openSheet('sheet-hfolder'); },
+    diary: () => { renderDiaryFolderList(); openSheet('sheet-dfolder'); }
+  };
+  document.querySelectorAll('[data-open-fm]').forEach(b => b.addEventListener('click', () => {
+    const fn = FM_SHEETS[b.dataset.openFm];
+    if (fn) fn();
+  }));
+
+  function renderAll() {
+    renderCalendar();
+    renderMoney();
+    renderMemos();
+    renderTodos();
+    renderRoutines();
+    renderHabits();
+    renderDiary();
+  }
+
+  switchTab(state.tab);
+})();
+</script>
+</body>
+</html>
