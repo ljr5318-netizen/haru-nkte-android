@@ -2788,11 +2788,11 @@ button, input, textarea, select {
 
   function ordBtnPairHtml(attr, id, idx, total, row) {
     if (total <= 1) return '';
-    const disUp = idx === 0 ? 'disabled style="opacity:.25;"' : '';
-    const disDn = idx === total - 1 ? 'disabled style="opacity:.25;"' : '';
-    const dirStyle = row ? 'display:inline-flex;align-items:center;gap:4px;' : 'display:flex;flex-direction:column;gap:2px;margin-right:2px;';
-    const btnCss = 'border:0;background:var(--fill);color:var(--text);border-radius:6px;width:24px;height:20px;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-    return `<span style="${dirStyle}"><button type="button" ${attr}="-1" data-ord-id="${esc(id)}" ${disUp} aria-label="위로 이동" style="${btnCss}">▲</button><button type="button" ${attr}="1" data-ord-id="${esc(id)}" ${disDn} aria-label="아래로 이동" style="${btnCss}">▼</button></span>`;
+    const dirStyle = row ? 'display:inline-flex;align-items:center;gap:5px;' : 'display:flex;flex-direction:column;gap:3px;margin-right:4px;flex-shrink:0;';
+    const baseCss = 'border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.24);color:var(--text);border-radius:7px;width:28px;height:23px;font-size:11px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;';
+    const upAttr = idx === 0 ? `disabled style="${baseCss}opacity:.28;"` : `style="${baseCss}"`;
+    const dnAttr = idx === total - 1 ? `disabled style="${baseCss}opacity:.28;"` : `style="${baseCss}"`;
+    return `<span style="${dirStyle}"><button type="button" ${attr}="-1" data-ord-id="${esc(id)}" ${upAttr} aria-label="위로 이동">▲</button><button type="button" ${attr}="1" data-ord-id="${esc(id)}" ${dnAttr} aria-label="아래로 이동">▼</button></span>`;
   }
   function swapItemOrder(prefix, allItems, visItems, id, dir) {
     const curIdx = visItems.findIndex(x => x.id === id);
