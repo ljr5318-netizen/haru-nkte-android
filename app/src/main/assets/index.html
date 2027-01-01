@@ -970,6 +970,78 @@ button, input, textarea, select {
 .sal-net-amt { font-size: 30px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -0.02em; }
 .sal-net-pill { display: inline-block; background: rgba(255,255,255,.15); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 
+/* Shift Detail Full-screen Sheet */
+#sheet-shift-detail .sheet.sd-sheet {
+  padding: 0 0 calc(24px + env(safe-area-inset-bottom));
+  height: 100dvh; max-height: 100dvh; border-radius: 0;
+  display: flex; flex-direction: column; overflow-y: auto;
+  background: var(--bg);
+}
+.sd-hero {
+  padding: calc(16px + env(safe-area-inset-top)) 20px 26px;
+  color: #FFFFFF;
+}
+.sd-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 26px;
+}
+.sd-topbar-btn {
+  background: transparent; border: 0; color: #FFFFFF;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  min-width: 44px; min-height: 44px; display: inline-flex;
+  align-items: center; justify-content: center; padding: 0 6px;
+}
+.sd-sub { font-size: 15px; font-weight: 700; opacity: .95; margin-bottom: 6px; }
+.sd-amt { font-size: 32px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
+.sd-copy-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 16px 20px; background: var(--surface);
+  border-bottom: 8px solid var(--fill);
+}
+.sd-copy-text { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.sd-copy-btn {
+  background: var(--key); color: var(--on-key); border: 0;
+  border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 700;
+  cursor: pointer; flex-shrink: 0;
+}
+.sd-section { padding: 14px 20px; background: var(--surface); border-bottom: 8px solid var(--fill); }
+.sd-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; font-size: 15px;
+}
+.sd-row + .sd-row { border-top: 1px solid var(--line); }
+.sd-row-lbl { font-weight: 700; color: var(--text); }
+.sd-row-val { font-weight: 700; color: var(--text); }
+.sd-row-val.accent { color: var(--accent); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 0; font-size: 15px; padding: 0; }
+.sd-breakdown {
+  background: var(--fill); border-radius: 12px; padding: 10px 14px;
+  margin-top: 4px; margin-bottom: 8px; font-size: 13px;
+}
+.sd-bd-line { display: flex; justify-content: space-between; padding: 4px 0; color: var(--quiet); }
+.sd-memo-box {
+  width: 100%; min-height: 92px; margin-top: 10px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--bg); color: var(--text); padding: 12px 14px;
+  font-size: 14px; line-height: 1.5; resize: vertical;
+  box-sizing: border-box; font-family: inherit;
+}
+.sd-memo-count { text-align: right; font-size: 12px; color: var(--faint); margin-top: 6px; }
+.sd-settle-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface); border: 0; padding: 18px 20px; cursor: pointer;
+  color: var(--text); text-align: left;
+}
+.sd-settle-pill {
+  font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+  background: var(--fill); color: var(--quiet); flex-shrink: 0;
+}
+.sd-settle-pill.done { background: rgba(22,163,74,.14); color: var(--green); }
+.sal-settled-badge {
+  display: inline-block; font-size: 10px; font-weight: 800;
+  padding: 2px 6px; border-radius: 999px; margin-left: 4px;
+  background: rgba(22,163,74,.14); color: var(--green); vertical-align: middle;
+}
+
 .sh-mpick-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
 .sh-mpick-day {
   border: 0;
@@ -2146,6 +2218,52 @@ button, input, textarea, select {
       <button class="btn danger" id="wp-del-btn" type="button" style="display:none;">삭제</button>
       <button class="btn primary" id="wp-save-btn" type="button">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- SHIFT DETAIL SHEET -->
+<div class="backdrop" id="sheet-shift-detail" aria-hidden="true">
+  <div class="sheet sd-sheet" role="dialog" aria-modal="true">
+    <div class="sd-hero" id="sd-hero">
+      <div class="sd-topbar">
+        <button class="sd-topbar-btn" id="sd-back-btn" type="button" aria-label="뒤로">
+          <svg class="glyph" style="width:24px;height:24px;color:#fff;"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <button class="sd-topbar-btn" id="sd-edit-btn" type="button">수정</button>
+      </div>
+      <div class="sd-sub" id="sd-sub">💗 근무지에서 이만큼 벌었어요!</div>
+      <div class="sd-amt" id="sd-amt">0원</div>
+    </div>
+    <div class="sd-copy-bar">
+      <div class="sd-copy-text"><span style="display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--fill-strong);align-items:center;justify-content:center;font-weight:800;font-size:14px;">+</span>이 근무 내역을 다른 날짜로</div>
+      <button type="button" class="sd-copy-btn" id="sd-copy-btn">복사</button>
+    </div>
+    <div class="sd-section" style="padding-top:4px;padding-bottom:4px;">
+      <div class="sd-row">
+        <span class="sd-row-lbl">근무 날짜</span>
+        <span class="sd-row-val" id="sd-date"></span>
+      </div>
+      <div class="sd-row">
+        <span class="sd-row-lbl">총 급여</span>
+        <button type="button" class="sd-row-val accent" id="sd-total-toggle">
+          <span id="sd-total-val">0원</span>
+          <span id="sd-total-arrow" style="font-size:12px;">▾</span>
+        </button>
+      </div>
+      <div class="sd-breakdown" id="sd-breakdown" style="display:none;"></div>
+    </div>
+    <div class="sd-section">
+      <div class="sd-row-lbl" style="font-size:15px;">메모</div>
+      <textarea class="sd-memo-box" id="sd-memo-input" maxlength="300" placeholder="메모를 입력하세요"></textarea>
+      <div class="sd-memo-count"><span id="sd-memo-len">0</span>/300</div>
+    </div>
+    <button type="button" class="sd-settle-btn" id="sd-settle-btn">
+      <div>
+        <div class="sd-row-lbl" style="font-size:15px;">정산하기</div>
+        <div style="font-size:13px;color:var(--quiet);margin-top:3px;" id="sd-settle-sub">돈을 받았다면 체크해보세요</div>
+      </div>
+      <span class="sd-settle-pill" id="sd-settle-pill">미정산</span>
+    </button>
   </div>
 </div>
 
@@ -4772,11 +4890,13 @@ button, input, textarea, select {
 
     if (editingShiftId) {
       const date = document.getElementById('sh-date').value || today;
+      let prevSettled = false;
+      try { const prev = JSON.parse(localStorage.getItem('shift:' + editingShiftId) || '{}'); prevSettled = !!prev.settled; } catch (_) {}
       localStorage.setItem('shift:' + editingShiftId, JSON.stringify({
         id: editingShiftId, wpId, payType,
         dailyPay: payType === 'daily' ? amt : 0,
         hourlyWage: payType === 'hourly' ? amt : 0,
-        date, hours, mins, extra, memo
+        date, hours, mins, extra, memo, settled: prevSettled
       }));
       salSelectedDate = date;
       salYear = Number(date.slice(0, 4));
@@ -4804,6 +4924,98 @@ button, input, textarea, select {
     if (!editingShiftId) return;
     localStorage.removeItem('shift:' + editingShiftId);
     closeSheet('sheet-shift');
+    renderSalary();
+  });
+
+  const SD_HERO_COLORS = {
+    red: '#EF1E1E', blue: '#2563EB', green: '#16A34A',
+    amber: '#D97706', purple: '#7C3AED', pink: '#DB2777'
+  };
+  let detailShiftId = null;
+  let sdBdOpen = false;
+  function formatDateShortDow(iso) {
+    if (!iso) return '';
+    const d = parseDateStr(iso);
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    return `${iso.slice(5, 7)}.${iso.slice(8, 10)}(${dows[d.getDay()]})`;
+  }
+  function renderShiftDetail() {
+    if (!detailShiftId) return;
+    const s = getShifts().find(x => x.id === detailShiftId);
+    if (!s) { closeSheet('sheet-shift-detail'); return; }
+    const wp = getWorkplaces().find(w => w.id === s.wpId);
+    if (!wp) { closeSheet('sheet-shift-detail'); return; }
+    const heroBg = SD_HERO_COLORS[wp.color] || '#EF1E1E';
+    document.getElementById('sd-hero').style.background = heroBg;
+    document.getElementById('sd-sub').textContent = `💗 ${wp.name}에서 이만큼 벌었어요!`;
+    const pay = shiftPayOf(s, wp);
+    const extra = Number(s.extra || 0);
+    const base = pay - extra;
+    document.getElementById('sd-amt').textContent = fmtWon(pay);
+    document.getElementById('sd-date').textContent = formatDateShortDow(s.date);
+    document.getElementById('sd-total-val').textContent = fmtWon(pay);
+    document.getElementById('sd-total-arrow').textContent = sdBdOpen ? '▴' : '▾';
+    const bdEl = document.getElementById('sd-breakdown');
+    bdEl.style.display = sdBdOpen ? 'block' : 'none';
+    const typeLbl = (s.payType || wp.payType) === 'daily'
+      ? `일급`
+      : `${fmtWon(Number(s.hourlyWage || wp.wage || 0))} × ${fmtHm(Number(s.hours || 0) * 60 + Number(s.mins || 0))}`;
+    bdEl.innerHTML = `<div class="sd-bd-line"><span>기본 (${typeLbl})</span><span>${fmtWon(base)}</span></div>`
+      + (extra ? `<div class="sd-bd-line"><span>추가 수당</span><span>+${fmtWon(extra)}</span></div>` : '');
+    const memoEl = document.getElementById('sd-memo-input');
+    if (document.activeElement !== memoEl) memoEl.value = s.memo || '';
+    document.getElementById('sd-memo-len').textContent = String((memoEl.value || '').length);
+    const done = !!s.settled;
+    document.getElementById('sd-settle-sub').textContent = done ? '정산 완료로 표시되었어요!' : '돈을 받았다면 체크해보세요';
+    const pill = document.getElementById('sd-settle-pill');
+    pill.textContent = done ? '정산 완료 ✓' : '미정산';
+    pill.classList.toggle('done', done);
+  }
+  function openShiftDetail(shift) {
+    if (!shift) return;
+    detailShiftId = shift.id;
+    sdBdOpen = false;
+    renderShiftDetail();
+    openSheet('sheet-shift-detail');
+  }
+  document.getElementById('sd-back-btn').addEventListener('click', () => { closeSheet('sheet-shift-detail'); renderSalary(); });
+  document.getElementById('sd-edit-btn').addEventListener('click', () => {
+    const s = getShifts().find(x => x.id === detailShiftId);
+    closeSheet('sheet-shift-detail');
+    if (s) openShiftModal(s);
+  });
+  document.getElementById('sd-copy-btn').addEventListener('click', () => {
+    const s = getShifts().find(x => x.id === detailShiftId);
+    closeSheet('sheet-shift-detail');
+    if (!s) return;
+    openShiftModal(null, s.wpId, s.date);
+    document.getElementById('sh-paytype').value = s.payType || 'hourly';
+    document.getElementById('sh-daily-pay').value = Number(s.dailyPay || s.hourlyWage || 0) || '';
+    document.getElementById('sh-hours').value = Number(s.hours || 0);
+    document.getElementById('sh-mins').value = Number(s.mins || 0);
+    document.getElementById('sh-extra').value = Number(s.extra || 0) || '';
+    document.getElementById('sh-memo').value = s.memo || '';
+    updateShiftPreview();
+  });
+  document.getElementById('sd-total-toggle').addEventListener('click', () => {
+    sdBdOpen = !sdBdOpen;
+    renderShiftDetail();
+  });
+  document.getElementById('sd-memo-input').addEventListener('input', (e) => {
+    document.getElementById('sd-memo-len').textContent = String(e.target.value.length);
+    if (!detailShiftId) return;
+    const s = getShifts().find(x => x.id === detailShiftId);
+    if (!s) return;
+    s.memo = e.target.value;
+    localStorage.setItem('shift:' + s.id, JSON.stringify(s));
+  });
+  document.getElementById('sd-settle-btn').addEventListener('click', () => {
+    if (!detailShiftId) return;
+    const s = getShifts().find(x => x.id === detailShiftId);
+    if (!s) return;
+    s.settled = !s.settled;
+    localStorage.setItem('shift:' + s.id, JSON.stringify(s));
+    renderShiftDetail();
     renderSalary();
   });
 
@@ -4879,7 +5091,7 @@ button, input, textarea, select {
         return `<button type="button" class="list-row" data-edit-shift="${esc(s.id)}">
           <span class="sal-pill" style="background:${st.pillBg};color:${st.pillFg};font-size:11px;padding:4px 8px;">${esc(wp.name)}</span>
           <span class="row-main">
-            <span class="row-title">${typeLbl}${s.extra ? ` · 수당 +${fmtWon(s.extra)}` : ''}</span>
+            <span class="row-title">${typeLbl}${s.extra ? ` · 수당 +${fmtWon(s.extra)}` : ''}${s.settled ? '<span class="sal-settled-badge">정산 완료</span>' : ''}</span>
             ${s.memo ? `<span class="row-meta">${esc(s.memo)}</span>` : ''}
           </span>
           <span style="font-weight:800;font-size:14px;">${fmtWon(pay)}</span>
@@ -4887,7 +5099,7 @@ button, input, textarea, select {
       }).join('');
       dayListEl.querySelectorAll('[data-edit-shift]').forEach(b => b.addEventListener('click', () => {
         const s = getShifts().find(x => x.id === b.dataset.editShift);
-        if (s) openShiftModal(s);
+        if (s) openShiftDetail(s);
       }));
     }
 
