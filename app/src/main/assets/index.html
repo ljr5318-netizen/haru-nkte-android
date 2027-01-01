@@ -2942,13 +2942,24 @@ button, input, textarea, select {
     for (const ev of events) (byDate[ev.date] ||= []).push(ev);
     Object.values(byDate).forEach(arr => arr.sort((a, b) => (a.allDay === b.allDay ? (a.time || '').localeCompare(b.time || '') : (a.allDay ? -1 : 1))));
 
+    const ddaysAll = (typeof getDdays === 'function') ? getDdays() : [];
+    const getDdaysForDate = ds => {
+      const mmdd = ds.slice(5, 10);
+      return ddaysAll.filter(x => (x.repeat === 'once' ? x.date === ds : (x.date || '').slice(5, 10) === mmdd));
+    };
+
     const first = new Date(state.calYear, state.calMonth, 1);
     const gridStart = new Date(state.calYear, state.calMonth, 1 - first.getDay());
     const cells = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
       const ds = toDateStr(d), dow = d.getDay();
-      const dayEvs = byDate[ds] || [];
+      const dayDds = getDdaysForDate(ds).map(dd => ({
+        title: dd.icon === 'heart' ? dd.title : dd.title,
+        color: 'pink',
+        isDday: true
+      }));
+      const dayEvs = [...dayDds, ...(byDate[ds] || [])];
       let bars = dayEvs.slice(0, 4).map(ev => `<div class="day-pill c-${esc(ev.color || 'blue')}">${esc(ev.title)}</div>`).join('');
       if (dayEvs.length > 4) bars += `<div class="day-more">+${dayEvs.length - 4}</div>`;
       cells.push(`
@@ -2984,15 +2995,27 @@ button, input, textarea, select {
     const dEntry = getDiary(today);
     document.getElementById('qt-diary').textContent = dEntry ? (dEntry.mood || '작성됨') : '미작성';
 
-    // Selected date events
+    // Selected date events + anniversaries
+    const selDds = getDdaysForDate(state.selectedDate);
     const selEvs = byDate[state.selectedDate] || [];
+    const totalSel = selDds.length + selEvs.length;
     document.getElementById('selected-date-title').textContent = `${formatDateKo(state.selectedDate)} 일정`;
-    document.getElementById('selected-date-count').textContent = selEvs.length ? `${selEvs.length}개` : '';
+    document.getElementById('selected-date-count').textContent = totalSel ? `${totalSel}개` : '';
     const listEl = document.getElementById('selected-events-list');
-    if (!selEvs.length) {
+    if (!totalSel) {
       listEl.innerHTML = `<div class="empty-line">등록된 일정이 없어요. + 버튼으로 추가해 보세요.</div>`;
     } else {
-      listEl.innerHTML = selEvs.map(ev => `
+      const ddHtml = selDds.map(dd => `
+        <button type="button" class="list-row" data-dd-open="${esc(dd.id)}">
+          <span class="event-dot dot-pink"></span>
+          <span class="row-main">
+            <span class="row-title">${esc(dd.title)}</span>
+            <span class="row-meta">기념일${dd.lunar ? ' · 음력 ' + esc(dd.lunar) : ''}</span>
+          </span>
+          <svg class="glyph" style="color:var(--faint);width:16px;height:16px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      `).join('');
+      const evHtml = selEvs.map(ev => `
         <button type="button" class="list-row" data-ev-id="${esc(ev.id)}">
           <span class="event-dot dot-${esc(ev.color || 'blue')}"></span>
           <span class="row-main">
@@ -3002,6 +3025,11 @@ button, input, textarea, select {
           <svg class="glyph" style="color:var(--faint);width:16px;height:16px;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
         </button>
       `).join('');
+      listEl.innerHTML = ddHtml + evHtml;
+      listEl.querySelectorAll('[data-dd-open]').forEach(b => b.addEventListener('click', () => {
+        const dd = selDds.find(x => x.id === b.dataset.ddOpen);
+        if (dd && typeof openDdayModal === 'function') openDdayModal(dd);
+      }));
       listEl.querySelectorAll('[data-ev-id]').forEach(b => b.addEventListener('click', () => {
         const ev = selEvs.find(x => x.id === b.dataset.evId);
         if (ev) openEventModal(ev);
@@ -5777,6 +5805,7 @@ button, input, textarea, select {
     localStorage.removeItem('dday_del:' + id);
     closeSheet('sheet-dday');
     renderDdays();
+    renderCalendar();
   });
   document.getElementById('dd-del-btn').addEventListener('click', () => {
     if (!editingDdayId) return;
@@ -5784,6 +5813,7 @@ button, input, textarea, select {
     if (STARTER_DDAYS.some(x => x.id === editingDdayId)) localStorage.setItem('dday_del:' + editingDdayId, '1');
     closeSheet('sheet-dday');
     renderDdays();
+    renderCalendar();
   });
 
   function renderAll() {
