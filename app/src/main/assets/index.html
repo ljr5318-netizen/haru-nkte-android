@@ -1128,7 +1128,8 @@ button, input, textarea, select {
   font-weight: 700;
   cursor: pointer;
 }
-#view-calendar.active .cal-fab-add { display: inline-flex; }
+.view.active .cal-fab-add { display: inline-flex; }
+.view { padding-bottom: 84px; }
 .cal-fab-add:active { transform: translateX(-50%) scale(.97); }
 .cal-fab-plus { font-size: 22px; font-weight: 400; line-height: 1; opacity: .9; }
 
@@ -1714,6 +1715,7 @@ button, input, textarea, select {
 
   <!-- MONEY VIEW -->
   <section id="view-money" class="view" aria-label="가계부">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-money"><span>내역 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">가계부</h1>
@@ -1776,6 +1778,7 @@ button, input, textarea, select {
 
   <!-- TODO VIEW -->
   <section id="view-todo" class="view" aria-label="할일">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-todo"><span>할일 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">할일</h1>
@@ -1812,6 +1815,7 @@ button, input, textarea, select {
 
   <!-- ROUTINE VIEW -->
   <section id="view-routine" class="view" aria-label="루틴">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-routine"><span>루틴 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">루틴</h1>
@@ -1845,6 +1849,7 @@ button, input, textarea, select {
 
   <!-- HABIT VIEW -->
   <section id="view-habit" class="view" aria-label="습관">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-habit"><span>습관 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">습관</h1>
@@ -1894,6 +1899,7 @@ button, input, textarea, select {
 
   <!-- MEMO VIEW -->
   <section id="view-memo" class="view" aria-label="메모">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-memo"><span>메모 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">메모</h1>
@@ -1936,6 +1942,7 @@ button, input, textarea, select {
 
   <!-- CHECKLIST VIEW -->
   <section id="view-checklist" class="view" aria-label="체크리스트">
+    <button type="button" class="cal-fab-add" id="chk-fab-add"><span>폴더·항목 추가</span><span class="cal-fab-plus">+</span></button>
     <div id="chk-folders-view">
       <div class="top-bar">
         <div>
@@ -1984,6 +1991,7 @@ button, input, textarea, select {
 
   <!-- DIARY VIEW -->
   <section id="view-diary" class="view" aria-label="일기">
+    <button type="button" class="cal-fab-add" id="diary-fab-add"><span>일기 쓰기</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">일기</h1>
@@ -2056,6 +2064,7 @@ button, input, textarea, select {
   </section>
   <!-- SALARY (월급) VIEW -->
   <section id="view-salary" class="view" aria-label="월급">
+    <button type="button" class="cal-fab-add" data-fab-click="sal-add-shift-btn"><span>근무 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">월급</h1>
@@ -2118,6 +2127,7 @@ button, input, textarea, select {
 
   <!-- ANNIVERSARY / D-DAY (기념일) VIEW -->
   <section id="view-dday" class="view" aria-label="기념일">
+    <button type="button" class="cal-fab-add" data-fab-click="dday-add-btn"><span>기념일 추가</span><span class="cal-fab-plus">+</span></button>
     <div class="top-bar">
       <div>
         <h1 class="top-title">기념일</h1>
@@ -5734,6 +5744,32 @@ button, input, textarea, select {
   });
   document.getElementById('cal-fab-add').addEventListener('click', () => {
     openEventModal(null);
+  });
+  document.querySelectorAll('[data-fab-click]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.fabClick);
+      if (target) target.click();
+    });
+  });
+  const chkFab = document.getElementById('chk-fab-add');
+  if (chkFab) chkFab.addEventListener('click', () => {
+    const det = document.getElementById('chk-detail-view');
+    const inp = document.getElementById('chk-quick-input');
+    if (det && det.style.display !== 'none' && inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => inp.focus(), 180);
+    } else {
+      const m = document.getElementById('btn-manage-chklists');
+      if (m) m.click();
+    }
+  });
+  const diaryFab = document.getElementById('diary-fab-add');
+  if (diaryFab) diaryFab.addEventListener('click', () => {
+    const el = document.getElementById('diary-title') || document.getElementById('diary-body');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.focus(), 180);
+    }
   });
 
   // ANNIVERSARY / D-DAY (기념일)
