@@ -1063,6 +1063,39 @@ button, input, textarea, select {
 }
 .sd-toggle.on { background: var(--accent); }
 .sd-toggle.on::after { transform: translateX(20px); }
+/* Anniversary / D-Day View */
+.dday-list { display: flex; flex-direction: column; gap: 6px; }
+.dday-row {
+  width: 100%; display: flex; align-items: center; gap: 14px;
+  padding: 14px 12px; background: var(--card); border: 0; border-radius: 14px;
+  cursor: pointer; text-align: left; color: var(--text);
+  box-shadow: 0 1px 0 var(--fill-strong);
+  transition: background .15s ease;
+}
+.dday-row:active { background: var(--fill); }
+.dday-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--fill); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  border-top: 5px solid #96C8B8;
+}
+.dday-icon-lbl {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  color: #6EA898; line-height: 1;
+}
+.dday-icon.heart { border-top-color: #F472B6; background: var(--tint-pink); }
+.dday-icon.heart .dday-icon-lbl { font-size: 18px; }
+.dday-icon.today-ic { border-top-color: var(--accent); background: var(--tint-blue); }
+.dday-icon.today-ic .dday-icon-lbl { color: var(--accent); }
+.dday-main { flex: 1; min-width: 0; }
+.dday-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; word-break: keep-all; }
+.dday-sub { font-size: 12.5px; color: var(--quiet); margin-top: 3px; }
+.dday-count {
+  font-size: 20px; font-weight: 800; color: var(--text);
+  flex-shrink: 0; letter-spacing: -.02em; white-space: nowrap;
+}
+.dday-count.is-today { font-size: 14px; color: var(--accent); background: var(--tint-blue); padding: 4px 10px; border-radius: 999px; }
+.dday-count.is-past { color: var(--quiet); }
 .sal-settled-badge {
   display: inline-block; font-size: 10px; font-weight: 800;
   padding: 2px 6px; border-radius: 999px; margin-left: 4px;
@@ -1984,6 +2017,22 @@ button, input, textarea, select {
       <div id="sal-wp-list"></div>
     </div>
   </section>
+
+  <!-- ANNIVERSARY / D-DAY (기념일) VIEW -->
+  <section id="view-dday" class="view" aria-label="기념일">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">기념일</h1>
+        <div class="top-sub" id="dday-top-sub"></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn primary" id="dday-add-btn" type="button" aria-label="기념일 추가">
+          <svg class="glyph"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="dday-list" id="dday-list"></div>
+  </section>
 </div>
 
 <!-- Bottom Tab Bar -->
@@ -2024,6 +2073,10 @@ button, input, textarea, select {
     <button class="tab-btn" data-tab="salary" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg>
       <span>월급</span>
+    </button>
+    <button class="tab-btn" data-tab="dday" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+      <span>기념일</span>
     </button>
   </div>
 </nav>
@@ -2302,6 +2355,29 @@ button, input, textarea, select {
       </div>
       <span class="sd-toggle" id="sd-sub-toggle"></span>
     </button>
+  </div>
+</div>
+
+<!-- DDAY SHEET -->
+<div class="backdrop" id="sheet-dday" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-dday-title">기념일 추가</h2>
+      <button class="icon-btn" data-close="sheet-dday" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="dd-title">제목</label><input class="input" id="dd-title" type="text" placeholder="예: 란 생일, 강라이 생일"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="dd-date">기준 날짜 (양력)</label><input class="input" id="dd-date" type="date"></div>
+      <div><label class="field-label" for="dd-repeat">반복</label><select class="select" id="dd-repeat"><option value="yearly">매년 반복</option><option value="once">한 번만</option></select></div>
+    </div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="dd-lunar">음력 표시 (선택)</label><input class="input" id="dd-lunar" type="text" placeholder="예: 11.24"></div>
+      <div><label class="field-label" for="dd-icon">아이콘</label><select class="select" id="dd-icon"><option value="day">DAY 달력</option><option value="heart">💗 하트</option></select></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="dd-del-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="dd-save-btn" type="button" style="flex:1;">저장</button>
+    </div>
   </div>
 </div>
 
@@ -5296,6 +5372,146 @@ button, input, textarea, select {
   document.getElementById('sal-add-shift-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
   document.getElementById('sal-day-add-btn').addEventListener('click', () => openShiftModal(null, null, salSelectedDate));
 
+  // ANNIVERSARY / D-DAY (기념일)
+  const STARTER_DDAYS = [
+    { id: 'dd-1', title: '강 큰아버지 제사', date: '2027-01-01', repeat: 'yearly', lunar: '11.24', icon: 'day' },
+    { id: 'dd-2', title: '란 생일', date: '2027-01-05', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-3', title: 'P 생일', date: '2027-01-13', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-4', title: '💗', date: '2024-01-24', repeat: 'yearly', lunar: '', icon: 'heart' },
+    { id: 'dd-5', title: 'J컵 생일', date: '2027-01-27', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-6', title: 'P컵 생일', date: '2027-02-13', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-7', title: '란 동생 생일', date: '2026-02-20', repeat: 'yearly', lunar: '01.14', icon: 'day' },
+    { id: 'dd-8', title: '강 생일', date: '2027-03-19', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-9', title: '강 큰 제사 (강 친할아버지)', date: '2026-06-08', repeat: 'yearly', lunar: '05.04', icon: 'day' },
+    { id: 'dd-10', title: '강 어머님 생신', date: '2026-06-27', repeat: 'yearly', lunar: '05.23', icon: 'day' },
+    { id: 'dd-11', title: 'J생일', date: '2026-06-30', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-12', title: '란 할머니 생신', date: '2026-07-17', repeat: 'yearly', lunar: '06.14', icon: 'day' },
+    { id: 'dd-13', title: '현진오빠 생일 (강 지인)', date: '2026-08-13', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-14', title: '란 엄마 생신', date: '2026-08-29', repeat: 'yearly', lunar: '07.28', icon: 'day' },
+    { id: 'dd-15', title: '강라이 🎂', date: '2025-09-08', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-16', title: '강 아버님 제사', date: '2026-11-20', repeat: 'yearly', lunar: '10.23', icon: 'day' },
+    { id: 'dd-17', title: '강라이 분양', date: '2026-11-26', repeat: 'yearly', lunar: '', icon: 'day' },
+    { id: 'dd-18', title: '란 음력 생일', date: '2026-12-12', repeat: 'yearly', lunar: '11.15', icon: 'day' }
+  ];
+  let editingDdayId = null;
+
+  function getDdays() {
+    const map = {};
+    STARTER_DDAYS.forEach(item => {
+      if (!localStorage.getItem('dday_del:' + item.id)) map[item.id] = { ...item };
+    });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('dday:')) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id && obj.date) map[obj.id] = obj;
+      } catch (e) {}
+    }
+    return Object.values(map);
+  }
+  function calcDdayInfo(item) {
+    const base = parseDateStr(item.date);
+    const now = parseDateStr(today);
+    const repeat = item.repeat || 'yearly';
+    let target = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    let years = 0;
+    if (repeat === 'yearly') {
+      target = new Date(now.getFullYear(), base.getMonth(), base.getDate());
+      if (target < now) target = new Date(now.getFullYear() + 1, base.getMonth(), base.getDate());
+      years = Math.max(0, target.getFullYear() - base.getFullYear());
+    }
+    const diffDays = Math.round((target.getTime() - now.getTime()) / 86400000);
+    const mmdd = `${pad(base.getMonth() + 1)}.${pad(base.getDate())}`;
+    const subParts = [];
+    if (repeat === 'yearly') {
+      subParts.push(years >= 1 ? `${years}년째` : '1일째');
+    } else {
+      const passed = Math.floor((now.getTime() - base.getTime()) / 86400000) + 1;
+      if (passed >= 1) subParts.push(`${passed}일째`);
+    }
+    subParts.push(item.lunar ? `${mmdd} (음력 ${item.lunar})` : mmdd);
+    return {
+      diffDays,
+      targetIso: `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`,
+      sub: subParts.join(' / '),
+      countText: diffDays === 0 ? '오늘' : (diffDays > 0 ? `-${diffDays}` : `+${Math.abs(diffDays)}`)
+    };
+  }
+  function renderDdays() {
+    const listEl = document.getElementById('dday-list');
+    if (!listEl) return;
+    const items = getDdays().map(item => ({ item, info: calcDdayInfo(item) }));
+    items.sort((a, b) => {
+      if (a.info.diffDays >= 0 && b.info.diffDays >= 0) return a.info.diffDays - b.info.diffDays;
+      if (a.info.diffDays >= 0) return -1;
+      if (b.info.diffDays >= 0) return 1;
+      return b.info.diffDays - a.info.diffDays;
+    });
+    const todayCnt = items.filter(x => x.info.diffDays === 0).length;
+    const nextItem = items.find(x => x.info.diffDays > 0);
+    document.getElementById('dday-top-sub').textContent =
+      `총 ${items.length}개` + (todayCnt ? ` · 오늘 ${todayCnt}개!` : '') + (nextItem ? ` · 다음: ${nextItem.item.title} (${nextItem.info.countText})` : '');
+    if (!items.length) {
+      listEl.innerHTML = `<div class="card empty-line">아직 기념일이 없어요. 오른쪽 위 + 버튼으로 추가해 보세요!</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(({ item, info }) => {
+      const isHeart = item.icon === 'heart';
+      const isToday = info.diffDays === 0;
+      const icCls = isHeart ? 'dday-icon heart' : (isToday ? 'dday-icon today-ic' : 'dday-icon');
+      const icTxt = isHeart ? '💗' : 'DAY';
+      const cntCls = isToday ? 'dday-count is-today' : (info.diffDays < 0 ? 'dday-count is-past' : 'dday-count');
+      return `<button type="button" class="dday-row" data-edit-dday="${esc(item.id)}">
+        <div class="${icCls}"><span class="dday-icon-lbl">${icTxt}</span></div>
+        <div class="dday-main">
+          <div class="dday-title">${esc(item.title)}</div>
+          <div class="dday-sub">${esc(info.sub)}</div>
+        </div>
+        <div class="${cntCls}">${esc(info.countText)}</div>
+      </button>`;
+    }).join('');
+    listEl.querySelectorAll('[data-edit-dday]').forEach(b => b.addEventListener('click', () => {
+      const item = getDdays().find(x => x.id === b.dataset.editDday);
+      if (item) openDdayModal(item);
+    }));
+  }
+  function openDdayModal(item) {
+    editingDdayId = item ? item.id : null;
+    document.getElementById('sheet-dday-title').textContent = item ? '기념일 수정' : '기념일 추가';
+    document.getElementById('dd-title').value = item ? item.title : '';
+    document.getElementById('dd-date').value = item ? item.date : today;
+    document.getElementById('dd-repeat').value = (item && item.repeat) || 'yearly';
+    document.getElementById('dd-lunar').value = (item && item.lunar) || '';
+    document.getElementById('dd-icon').value = (item && item.icon) || 'day';
+    document.getElementById('dd-del-btn').style.display = item ? 'inline-flex' : 'none';
+    openSheet('sheet-dday');
+  }
+  document.getElementById('dday-add-btn').addEventListener('click', () => openDdayModal(null));
+  document.getElementById('dd-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('dd-title').value.trim();
+    const date = document.getElementById('dd-date').value;
+    if (!title || !date) return document.getElementById('dd-title').focus();
+    const id = editingDdayId || uid('dd');
+    const obj = {
+      id, title, date,
+      repeat: document.getElementById('dd-repeat').value || 'yearly',
+      lunar: document.getElementById('dd-lunar').value.trim(),
+      icon: document.getElementById('dd-icon').value || 'day'
+    };
+    localStorage.setItem('dday:' + id, JSON.stringify(obj));
+    localStorage.removeItem('dday_del:' + id);
+    closeSheet('sheet-dday');
+    renderDdays();
+  });
+  document.getElementById('dd-del-btn').addEventListener('click', () => {
+    if (!editingDdayId) return;
+    localStorage.removeItem('dday:' + editingDdayId);
+    if (STARTER_DDAYS.some(x => x.id === editingDdayId)) localStorage.setItem('dday_del:' + editingDdayId, '1');
+    closeSheet('sheet-dday');
+    renderDdays();
+  });
+
   function renderAll() {
     renderCalendar();
     renderMoney();
@@ -5306,6 +5522,7 @@ button, input, textarea, select {
     renderHabits();
     renderDiary();
     renderSalary();
+    renderDdays();
     syncAndroidWidget();
   }
 
