@@ -2767,8 +2767,8 @@ button, input, textarea, select {
   }
 
   const getEvents = () => loadCollection('ev:', 'ev_del:', STARTER_EVENTS);
-  const getTodos = () => loadCollection('todo:', 'todo_del:', STARTER_TODOS);
-  const getMemos = () => loadCollection('memo:', 'memo_del:', STARTER_MEMOS);
+  const getTodos = () => sortFolders(loadCollection('todo:', 'todo_del:', STARTER_TODOS));
+  const getMemos = () => sortFolders(loadCollection('memo:', 'memo_del:', STARTER_MEMOS));
   const getMemoFolders = () => sortFolders(loadCollection('mfolder:', 'mfolder_del:', STARTER_FOLDERS));
   const getTodoFolders = () => sortFolders(loadCollection('tfolder:', 'tfolder_del:', STARTER_TODO_FOLDERS));
   function sortFolders(arr) {
@@ -2782,10 +2782,34 @@ button, input, textarea, select {
   const getRoutineFolders = () => sortFolders(loadCollection('rfolder:', 'rfolder_del:', STARTER_ROUTINE_FOLDERS));
   const getDiaryFolders = () => sortFolders(loadCollection('dfolder:', 'dfolder_del:', STARTER_DIARY_FOLDERS));
   const getHabitFolders = () => sortFolders(loadCollection('hfolder:', 'hfolder_del:', STARTER_HABIT_FOLDERS));
-  const getRoutines = () => loadCollection('rt:', 'rt_del:', STARTER_ROUTINES);
+  const getRoutines = () => sortFolders(loadCollection('rt:', 'rt_del:', STARTER_ROUTINES));
   const getMoney = () => loadCollection('money:', 'money_del:', STARTER_MONEY);
-  const getHabits = () => loadCollection('habit:', 'habit_del:', STARTER_HABITS);
+  const getHabits = () => sortFolders(loadCollection('habit:', 'habit_del:', STARTER_HABITS));
   function fmtWon(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+
+  function ordBtnPairHtml(attr, id, idx, total, row) {
+    if (total <= 1) return '';
+    const disUp = idx === 0 ? 'disabled style="opacity:.25;"' : '';
+    const disDn = idx === total - 1 ? 'disabled style="opacity:.25;"' : '';
+    const dirStyle = row ? 'display:inline-flex;align-items:center;gap:4px;' : 'display:flex;flex-direction:column;gap:2px;margin-right:2px;';
+    const btnCss = 'border:0;background:var(--fill);color:var(--text);border-radius:6px;width:24px;height:20px;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+    return `<span style="${dirStyle}"><button type="button" ${attr}="-1" data-ord-id="${esc(id)}" ${disUp} aria-label="위로 이동" style="${btnCss}">▲</button><button type="button" ${attr}="1" data-ord-id="${esc(id)}" ${disDn} aria-label="아래로 이동" style="${btnCss}">▼</button></span>`;
+  }
+  function swapItemOrder(prefix, allItems, visItems, id, dir) {
+    const curIdx = visItems.findIndex(x => x.id === id);
+    const nextIdx = curIdx + dir;
+    if (curIdx < 0 || nextIdx < 0 || nextIdx >= visItems.length) return;
+    const idxA = allItems.findIndex(x => x.id === visItems[curIdx].id);
+    const idxB = allItems.findIndex(x => x.id === visItems[nextIdx].id);
+    if (idxA < 0 || idxB < 0) return;
+    const tmp = allItems[idxA];
+    allItems[idxA] = allItems[idxB];
+    allItems[idxB] = tmp;
+    allItems.forEach((item, i) => {
+      item.order = i;
+      localStorage.setItem(prefix + item.id, JSON.stringify(item));
+    });
+  }
 
   const isRoutineDone = (ds, id) => localStorage.getItem(`log:${ds}:${id}`) === '1';
   const setRoutineDone = (ds, id, done) => { const k = `log:${ds}:${id}`; if (done) localStorage.setItem(k, '1'); else localStorage.removeItem(k); };
@@ -3376,10 +3400,6 @@ button, input, textarea, select {
       if (state.todoFilter === '중요' && t.priority !== 'high') return false;
       if (isFolderFilter && t.folder !== state.todoFilter) return false;
       return true;
-    }).sort((a, b) => {
-      const pr = { high: 0, normal: 1, low: 2 };
-      const pDiff = (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1);
-      return pDiff !== 0 ? pDiff : (a.due || '9999').localeCompare(b.due || '9999');
     });
 
     const done = all.filter(t => t.done && (!isFolderFilter || t.folder === state.todoFilter));
@@ -3394,7 +3414,7 @@ button, input, textarea, select {
       document.getElementById('todo-active-title').textContent = state.todoFilter === '전체' ? '남은 할일' : (isFolderFilter ? `${state.todoFilter} 폴더` : `${state.todoFilter} 할일`);
       document.getElementById('todo-active-count').textContent = active.length ? `${active.length}개` : '';
       document.getElementById('todo-active-list').innerHTML = active.length
-        ? active.map(todoRowHtml).join('')
+        ? active.map((t, i) => todoRowHtml(t, i, active.length, true)).join('')
         : `<div class="empty-line">${isFolderFilter ? '이 폴더에 남은 할일이 없어요.' : '남은 할일이 없어요!'}</div>`;
       doneCard.style.display = ((state.todoFilter === '전체' || isFolderFilter) && done.length) ? 'block' : 'none';
     }
@@ -3411,18 +3431,23 @@ button, input, textarea, select {
       localStorage.setItem('todo:' + t.id, JSON.stringify(updated));
       renderAll();
     }));
+    document.querySelectorAll('[data-td-move]').forEach(b => b.addEventListener('click', () => {
+      swapItemOrder('todo:', getTodos(), active, b.dataset.ordId, Number(b.dataset.tdMove));
+      renderAll();
+    }));
     document.querySelectorAll('[data-edit-todo]').forEach(b => b.addEventListener('click', () => {
       const t = all.find(x => x.id === b.dataset.editTodo);
       if (t) openTodoModal(t);
     }));
   }
 
-  function todoRowHtml(t) {
+  function todoRowHtml(t, idx, total, allowMove) {
     const prioTag = t.priority === 'high' ? `<span class="tag c-red">중요</span>` : (t.priority === 'low' ? `<span class="tag c-none">가볍게</span>` : '');
     const folderTag = t.folder ? `<span class="tag c-blue">${esc(t.folder)}</span>` : '';
     const dueText = t.due ? `<span>${t.due === today ? '오늘' : formatDateKo(t.due)}</span>` : '';
     return `
       <div class="check-row">
+        ${allowMove ? ordBtnPairHtml('data-td-move', t.id, idx, total, false) : ''}
         <button type="button" class="check-btn" data-toggle-todo="${esc(t.id)}">
           <span class="check-box ${t.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
           <span class="row-main">
@@ -3548,7 +3573,7 @@ button, input, textarea, select {
       return `
         <div class="card">
           <div class="section-head"><h2 class="section-title">${period}</h2><span class="section-count">${pDone} / ${items.length}</span></div>
-          ${items.map(r => {
+          ${items.map((r, rIdx) => {
             const checked = isRoutineDone(state.rtDate, r.id);
             const dots = week.map(ds => {
               const sch = (r.days || []).includes(parseDateStr(ds).getDay());
@@ -3556,6 +3581,7 @@ button, input, textarea, select {
             }).join('');
             return `
               <div class="check-row">
+                ${ordBtnPairHtml('data-rt-move', r.id, rIdx, items.length, false)}
                 <button type="button" class="check-btn" data-toggle-rt="${esc(r.id)}">
                   <span class="check-box ${checked ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
                   <span class="row-main"><span class="row-title ${checked ? 'done' : ''}">${esc(r.title)}</span><span class="row-meta">${r.folder ? `<span class="tag c-blue">${esc(r.folder)}</span>` : ''}<span class="mini-dots">${dots}</span></span></span>
@@ -3567,6 +3593,15 @@ button, input, textarea, select {
         </div>
       `;
     }).join('');
+    rtGroups.querySelectorAll('[data-rt-move]').forEach(b => b.addEventListener('click', () => {
+      const targetId = b.dataset.ordId;
+      const allRt = getRoutines();
+      const targetRt = allRt.find(x => x.id === targetId);
+      if (!targetRt) return;
+      const groupItems = active.filter(r => (r.period || '언제나') === (targetRt.period || '언제나'));
+      swapItemOrder('rt:', allRt, groupItems, targetId, Number(b.dataset.rtMove));
+      renderAll();
+    }));
     rtGroups.querySelectorAll('[data-toggle-rt]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.toggleRt;
       setRoutineDone(state.rtDate, id, !isRoutineDone(state.rtDate, id));
@@ -3684,14 +3719,21 @@ button, input, textarea, select {
       document.getElementById('hb-month-card').style.display = 'none';
       return;
     }
-    hbList.innerHTML = habits.map(h => {
+    hbList.innerHTML = habits.map((h, idx) => {
       const count = getHabitCount(state.rtDate, h.id);
       const target = h.target || 1;
       const doneItem = count >= target;
       const streak = getHabitStreak(h);
       const dots = week.map(ds => `<span class="mini-dot ${getHabitCount(ds, h.id) >= target ? 'done' : ''}"></span>`).join('');
+      const moveBtns = habits.length > 1
+        ? `<div style="display:flex;flex-direction:column;gap:2px;margin-right:2px;">
+            <button type="button" data-hb-move="-1" data-hb-id="${esc(h.id)}" ${idx === 0 ? 'disabled style="opacity:.25;"' : ''} aria-label="위로 이동" style="border:0;background:var(--fill);color:var(--text);border-radius:6px;width:26px;height:20px;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">▲</button>
+            <button type="button" data-hb-move="1" data-hb-id="${esc(h.id)}" ${idx === habits.length - 1 ? 'disabled style="opacity:.25;"' : ''} aria-label="아래로 이동" style="border:0;background:var(--fill);color:var(--text);border-radius:6px;width:26px;height:20px;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">▼</button>
+          </div>`
+        : '';
       return `
         <div class="card habit-card">
+          ${moveBtns}
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="event-dot dot-${esc(h.color || 'blue')}"></span>
@@ -3711,6 +3753,25 @@ button, input, textarea, select {
         </div>
       `;
     }).join('');
+    hbList.querySelectorAll('[data-hb-move]').forEach(b => b.addEventListener('click', () => {
+      const dir = Number(b.dataset.hbMove);
+      const id = b.dataset.hbId;
+      const curIdx = habits.findIndex(x => x.id === id);
+      const nextIdx = curIdx + dir;
+      if (curIdx < 0 || nextIdx < 0 || nextIdx >= habits.length) return;
+      const all = getHabits();
+      const idxA = all.findIndex(x => x.id === habits[curIdx].id);
+      const idxB = all.findIndex(x => x.id === habits[nextIdx].id);
+      if (idxA < 0 || idxB < 0) return;
+      const tmp = all[idxA];
+      all[idxA] = all[idxB];
+      all[idxB] = tmp;
+      all.forEach((item, i) => {
+        item.order = i;
+        localStorage.setItem('habit:' + item.id, JSON.stringify(item));
+      });
+      renderAll();
+    }));
     hbList.querySelectorAll('[data-hb-inc]').forEach(b => b.addEventListener('click', () => {
       const h = habits.find(x => x.id === b.dataset.hbInc);
       if (!h) return;
@@ -3846,7 +3907,12 @@ button, input, textarea, select {
     if (!title) return document.getElementById('hb-title').focus();
     const id = editingHabitId || uid('habit');
     const target = Math.max(1, Math.min(20, Number(document.getElementById('hb-target').value) || 1));
-    localStorage.setItem('habit:' + id, JSON.stringify({ id, title, target, unit: document.getElementById('hb-unit').value.trim() || '회', folder: document.getElementById('hb-folder').value, color: habitColor }));
+    let prevOrder = getHabits().length;
+    if (editingHabitId) {
+      const existing = getHabits().find(x => x.id === editingHabitId);
+      if (existing && typeof existing.order === 'number') prevOrder = existing.order;
+    }
+    localStorage.setItem('habit:' + id, JSON.stringify({ id, title, target, unit: document.getElementById('hb-unit').value.trim() || '회', folder: document.getElementById('hb-folder').value, color: habitColor, order: prevOrder }));
     localStorage.removeItem('habit_del:' + id);
     closeSheet('sheet-habit'); renderAll();
   });
@@ -4013,7 +4079,7 @@ button, input, textarea, select {
   document.getElementById('folder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addMemoFolder(); });
 
   function renderMemos() {
-    const allMemos = getMemos().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const allMemos = getMemos();
     const folders = getMemoFolders();
     const folderNames = folders.map(f => f.name);
     if (state.memoCat !== '전체' && state.memoCat !== '고정' && !folderNames.includes(state.memoCat)) {
@@ -4057,29 +4123,38 @@ button, input, textarea, select {
     const pinSec = document.getElementById('memo-pinned-section');
     pinSec.style.display = pinned.length ? 'block' : 'none';
     document.getElementById('memo-pinned-count').textContent = `${pinned.length}개`;
-    pinGrid.innerHTML = pinned.map(memoCardHtml).join('');
+    pinGrid.innerHTML = pinned.map((m, i) => memoCardHtml(m, i, pinned.length, 'pin')).join('');
 
     document.getElementById('memo-other-title').textContent = state.memoCat === '전체' ? '나머지 메모' : `${state.memoCat} 폴더`;
     document.getElementById('memo-other-count').textContent = others.length ? `${others.length}개` : '';
     othGrid.innerHTML = others.length
-      ? others.map(memoCardHtml).join('')
+      ? others.map((m, i) => memoCardHtml(m, i, others.length, 'oth')).join('')
       : (!pinned.length ? `<div class="card empty-line" style="grid-column:1/-1;">이 폴더에 아직 메모가 없어요.</div>` : '');
 
+    document.querySelectorAll('[data-mm-move]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const grp = b.dataset.mmGrp === 'pin' ? pinned : others;
+      swapItemOrder('memo:', getMemos(), grp, b.dataset.ordId, Number(b.dataset.mmMove));
+      renderMemos();
+    }));
     document.querySelectorAll('[data-memo-id]').forEach(b => b.addEventListener('click', () => {
       const m = allMemos.find(x => x.id === b.dataset.memoId);
       if (m) openMemoModal(m);
     }));
   }
-  function memoCardHtml(m) {
+  function memoCardHtml(m, idx, total, grp) {
+    const moveBtns = total > 1
+      ? `<span style="display:inline-flex;gap:3px;" data-mm-grp-wrap="${grp}">${ordBtnPairHtml('data-mm-move', m.id, idx, total, true).replace(/data-mm-move="/g, `data-mm-grp="${grp}" data-mm-move="`)}</span>`
+      : '';
     return `
-      <button type="button" class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}">
+      <div class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}" role="button" tabindex="0">
         <div class="memo-card-head">
           <div class="memo-card-title">${esc(m.title || '제목 없음')}</div>
           ${m.pinned ? '<svg class="glyph pin-icon" aria-hidden="true"><use href="#glyph-star"></use></svg>' : ''}
         </div>
         <div class="memo-card-body">${esc(m.body)}</div>
-        <div class="memo-card-foot"><span>${esc(m.category || '메모')}</span><span>${esc((m.updatedAt || '').slice(5))}</span></div>
-      </button>
+        <div class="memo-card-foot"><span>${esc(m.category || '메모')}</span><span style="display:inline-flex;align-items:center;gap:6px;">${moveBtns}<span>${esc((m.updatedAt || '').slice(5))}</span></span></div>
+      </div>
     `;
   }
   document.getElementById('memo-search').addEventListener('input', e => { state.memoSearch = e.target.value; renderMemos(); });
@@ -4566,6 +4641,9 @@ button, input, textarea, select {
     }
     return out.sort((a, b) => {
       if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      const oa = typeof a.order === 'number' ? a.order : 99999;
+      const ob = typeof b.order === 'number' ? b.order : 99999;
+      if (oa !== ob) return oa - ob;
       return (a.createdAt || '').localeCompare(b.createdAt || '');
     });
   }
@@ -4764,8 +4842,9 @@ button, input, textarea, select {
     const undone = filtered.filter(x => !x.done);
     const done = filtered.filter(x => x.done);
 
-    const rowHtml = it => `
+    const rowHtml = (it, idx, total, allowMove) => `
       <div class="chk-item-row ${it.done ? 'is-done' : ''}">
+        ${allowMove ? ordBtnPairHtml('data-chk-move', it.id, idx, total, false) : ''}
         <button type="button" class="chk-item-toggle" data-toggle-chk="${esc(it.id)}">
           <span class="chk-sq-box ${it.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
           <span class="chk-item-text">${esc(it.title)}</span>
@@ -4777,7 +4856,7 @@ button, input, textarea, select {
     `;
 
     activeWrap.innerHTML = undone.length
-      ? undone.map(rowHtml).join('')
+      ? undone.map((it, i) => rowHtml(it, i, undone.length, true)).join('')
       : `<div class="empty-line" style="padding:14px 4px;">남은 항목이 없어요. 아래에서 추가해 보세요!</div>`;
 
     if (done.length) {
@@ -4785,13 +4864,17 @@ button, input, textarea, select {
       document.getElementById('chk-done-arrow').textContent = chkOpenDone ? '⌄' : '›';
       document.getElementById('chk-done-label').textContent = `완료된 항목 (${done.length})`;
       doneWrap.style.display = chkOpenDone ? 'block' : 'none';
-      doneWrap.innerHTML = done.map(rowHtml).join('');
+      doneWrap.innerHTML = done.map((it, i) => rowHtml(it, i, done.length, false)).join('');
     } else {
       doneSection.style.display = 'none';
       doneWrap.innerHTML = '';
     }
 
     const bindRowEvents = root => {
+      root.querySelectorAll('[data-chk-move]').forEach(b => b.addEventListener('click', () => {
+        swapItemOrder('chk:', getChkItems(), undone, b.dataset.ordId, Number(b.dataset.chkMove));
+        renderChecklist();
+      }));
       root.querySelectorAll('[data-toggle-chk]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.toggleChk;
         const raw = localStorage.getItem('chk:' + id);
