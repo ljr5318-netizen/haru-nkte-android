@@ -4585,17 +4585,18 @@ button, input, textarea, select {
 
     let pension = 0, health = 0, ltc = 0, emp = 0, incTax = 0, locTax = 0;
     if (wp.tax === '4ins') {
-      pension = Math.floor(gross * 0.0475 / 10) * 10;
+      pension = Math.floor(gross * 0.05 / 10) * 10;
       health = Math.floor(gross * 0.03595 / 10) * 10;
-      ltc = Math.floor(health * 0.1314 / 10) * 10;
-      emp = Math.floor(gross * 0.009 / 10) * 10;
+      ltc = Math.floor(health * 0.139 / 10) * 10;
+      emp = Math.floor(gross * 0.01 / 10) * 10;
       if (Number(wp.incomeTax || 0) > 0) {
         incTax = Number(wp.incomeTax);
       } else {
-        // 간이세액표(1인 기준) 구간 추정 — 세전 1,296,800원일 때 4,630원 매칭
+        // 간이세액표(1인 기준) 구간 추정 — 세전 1,285,200원일 때 4,430원 매칭
         if (gross < 1060000) incTax = 0;
         else if (gross < 1100000) incTax = 1300;
         else if (gross < 1200000) incTax = 2600;
+        else if (gross < 1290000) incTax = 4430;
         else if (gross < 1300000) incTax = 4630;
         else if (gross < 1400000) incTax = 6680;
         else if (gross < 1500000) incTax = 9100;
@@ -4955,10 +4956,10 @@ button, input, textarea, select {
             <h2 class="section-title">공제내역</h2>
             <span style="font-size:15px;font-weight:800;">${fmtWon(agg.deductTotal)}</span>
           </div>
-          <div class="sal-slip-row"><div><div class="sal-slip-lbl">국민연금</div><div class="sal-slip-note">4.75%</div></div><div class="sal-slip-val">${fmtWon(agg.pension)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">국민연금</div><div class="sal-slip-note">5%</div></div><div class="sal-slip-val">${fmtWon(agg.pension)}</div></div>
           <div class="sal-slip-row"><div><div class="sal-slip-lbl">건강보험</div><div class="sal-slip-note">3.595%</div></div><div class="sal-slip-val">${fmtWon(agg.health)}</div></div>
-          <div class="sal-slip-row"><div><div class="sal-slip-lbl">장기요양보험</div><div class="sal-slip-note">건강보험의 13.14%</div></div><div class="sal-slip-val">${fmtWon(agg.ltc)}</div></div>
-          <div class="sal-slip-row"><div><div class="sal-slip-lbl">고용보험</div><div class="sal-slip-note">0.9%</div></div><div class="sal-slip-val">${fmtWon(agg.emp)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">장기요양보험</div><div class="sal-slip-note">건강보험의 13.9%</div></div><div class="sal-slip-val">${fmtWon(agg.ltc)}</div></div>
+          <div class="sal-slip-row"><div><div class="sal-slip-lbl">고용보험</div><div class="sal-slip-note">1%</div></div><div class="sal-slip-val">${fmtWon(agg.emp)}</div></div>
           <div class="sal-slip-row"><div><div class="sal-slip-lbl">소득세</div><div class="sal-slip-note">구간별 상이</div></div><div class="sal-slip-val">${fmtWon(agg.incTax)}</div></div>
           <div class="sal-slip-row"><div><div class="sal-slip-lbl">지방소득세</div><div class="sal-slip-note">소득세의 10%</div></div><div class="sal-slip-val">${fmtWon(agg.locTax)}</div></div>
           <div class="sal-minus-box">
