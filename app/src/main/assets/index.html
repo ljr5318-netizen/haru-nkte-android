@@ -553,6 +553,118 @@ button, input, textarea, select {
 }
 .pin-icon { color: var(--amber); width: 16px; height: 16px; }
 
+/* Memo widget (large) mode & fullscreen editor */
+.memo-layout-toggle {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.memo-layout-btn {
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.memo-layout-btn.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.memo-grid.widget-view {
+  grid-template-columns: 1fr !important;
+  gap: 14px;
+}
+.memo-grid.widget-view .memo-card {
+  padding: 18px 20px;
+  min-height: 150px;
+  gap: 10px;
+}
+.memo-grid.widget-view .memo-card-title {
+  font-size: 18px;
+  line-height: 1.35;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.memo-grid.widget-view .memo-card-body {
+  font-size: 15px;
+  color: var(--text);
+  opacity: .88;
+  line-height: 1.65;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  max-height: 360px;
+  overflow-y: hidden;
+}
+.memo-grid.widget-view .memo-card-foot {
+  font-size: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(128,128,128,.16);
+}
+
+#sheet-memo {
+  padding: 0;
+  align-items: stretch;
+}
+#sheet-memo .sheet {
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+#sheet-memo .sheet-head {
+  margin-bottom: 4px;
+}
+#sheet-memo #memo-title {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(128,128,128,.2);
+  border-radius: 0;
+  padding: 8px 2px 12px;
+  font-size: 22px;
+  font-weight: 700;
+  height: auto;
+}
+#sheet-memo .memo-body-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+#sheet-memo #memo-body {
+  flex: 1;
+  min-height: 240px;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 2px;
+  font-size: 16px;
+  line-height: 1.7;
+  resize: none;
+}
+#sheet-memo .memo-meta-bar {
+  background: rgba(128,128,128,.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+#sheet-memo .memo-meta-bar .field { margin-bottom: 8px; }
+#sheet-memo .memo-meta-bar .field:last-child { margin-bottom: 0; }
+#sheet-memo .sheet-actions { margin-top: 4px; }
+
 /* Checkboxes & Routine/Todo rows */
 .week-strip {
   display: grid;
@@ -1212,10 +1324,16 @@ button, input, textarea, select {
 
     <div id="memo-other-section">
       <div class="section-head">
-        <h2 class="section-title" id="memo-other-title">전체 메모</h2>
-        <span class="section-count" id="memo-other-count"></span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h2 class="section-title" id="memo-other-title">전체 메모</h2>
+          <span class="section-count" id="memo-other-count"></span>
+        </div>
+        <div class="memo-layout-toggle" role="group" aria-label="메모 보기 방식">
+          <button type="button" class="memo-layout-btn active" id="memo-layout-widget">크게</button>
+          <button type="button" class="memo-layout-btn" id="memo-layout-grid">격자</button>
+        </div>
       </div>
-      <div class="memo-grid" id="memo-other-grid"></div>
+      <div class="memo-grid widget-view" id="memo-other-grid"></div>
     </div>
   </section>
 
@@ -1369,21 +1487,23 @@ button, input, textarea, select {
       <h2 class="sheet-title" id="sheet-memo-title">메모 추가</h2>
       <button class="icon-btn" data-close="sheet-memo" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
     </div>
-    <div class="field"><label class="field-label" for="memo-title">제목</label><input class="input" id="memo-title" type="text" placeholder="짧은 제목"></div>
-    <div class="field"><label class="field-label" for="memo-body">내용</label><textarea class="textarea" id="memo-body" placeholder="잊어버리기 전에 바로 적어두세요"></textarea></div>
-    <div class="row-2 field">
-      <div>
-        <label class="field-label" for="memo-cat">폴더</label>
-        <select class="select" id="memo-cat">
-          <option value="생활">생활</option>
-          <option value="할일">할일</option>
-          <option value="아이디어">아이디어</option>
-          <option value="메모">메모</option>
-        </select>
+    <div class="field"><input class="input" id="memo-title" type="text" placeholder="제목을 입력하세요"></div>
+    <div class="field memo-body-field"><textarea class="textarea" id="memo-body" placeholder="잊어버리기 전에 바로 적어두세요"></textarea></div>
+    <div class="memo-meta-bar">
+      <div class="row-2 field">
+        <div>
+          <label class="field-label" for="memo-cat">폴더</label>
+          <select class="select" id="memo-cat">
+            <option value="생활">생활</option>
+            <option value="할일">할일</option>
+            <option value="아이디어">아이디어</option>
+            <option value="메모">메모</option>
+          </select>
+        </div>
+        <div class="toggle-row" style="align-items:flex-end;padding-bottom:6px;"><span style="font-size:14px;font-weight:600;">상단 고정</span><button class="switch" id="memo-pin" type="button" role="switch" aria-checked="false"></button></div>
       </div>
-      <div class="toggle-row" style="align-items:flex-end;padding-bottom:6px;"><span style="font-size:14px;font-weight:600;">상단 고정</span><button class="switch" id="memo-pin" type="button" role="switch" aria-checked="false"></button></div>
+      <div class="field"><span class="field-label">카드 색상</span><div class="color-row" id="memo-colors"></div></div>
     </div>
-    <div class="field"><span class="field-label">카드 색상</span><div class="color-row" id="memo-colors"></div></div>
     <div id="memo-confirm-wrap"></div>
     <div class="sheet-actions">
       <button class="btn danger" id="memo-delete-btn" type="button" style="display:none;">삭제</button>
@@ -2807,14 +2927,26 @@ button, input, textarea, select {
     const pinned = state.memoCat === '전체' ? filtered.filter(m => m.pinned) : [];
     const others = state.memoCat === '전체' ? filtered.filter(m => !m.pinned) : filtered;
 
+    const isWidget = (localStorage.getItem('hn:memoLayout') || 'widget') !== 'grid';
+    const wBtn = document.getElementById('memo-layout-widget');
+    const gBtn = document.getElementById('memo-layout-grid');
+    if (wBtn && gBtn) {
+      wBtn.classList.toggle('active', isWidget);
+      gBtn.classList.toggle('active', !isWidget);
+    }
+    const pinGrid = document.getElementById('memo-pinned-grid');
+    const othGrid = document.getElementById('memo-other-grid');
+    pinGrid.classList.toggle('widget-view', isWidget);
+    othGrid.classList.toggle('widget-view', isWidget);
+
     const pinSec = document.getElementById('memo-pinned-section');
     pinSec.style.display = pinned.length ? 'block' : 'none';
     document.getElementById('memo-pinned-count').textContent = `${pinned.length}개`;
-    document.getElementById('memo-pinned-grid').innerHTML = pinned.map(memoCardHtml).join('');
+    pinGrid.innerHTML = pinned.map(memoCardHtml).join('');
 
     document.getElementById('memo-other-title').textContent = state.memoCat === '전체' ? '나머지 메모' : `${state.memoCat} 폴더`;
     document.getElementById('memo-other-count').textContent = others.length ? `${others.length}개` : '';
-    document.getElementById('memo-other-grid').innerHTML = others.length
+    othGrid.innerHTML = others.length
       ? others.map(memoCardHtml).join('')
       : (!pinned.length ? `<div class="card empty-line" style="grid-column:1/-1;">이 폴더에 아직 메모가 없어요.</div>` : '');
 
@@ -2836,11 +2968,20 @@ button, input, textarea, select {
     `;
   }
   document.getElementById('memo-search').addEventListener('input', e => { state.memoSearch = e.target.value; renderMemos(); });
-  function pickMemoColor(c) { memoColor = c; renderColorPicker('memo-colors', memoColor, pickMemoColor); }
+  document.getElementById('memo-layout-widget').addEventListener('click', () => { localStorage.setItem('hn:memoLayout', 'widget'); renderMemos(); });
+  document.getElementById('memo-layout-grid').addEventListener('click', () => { localStorage.setItem('hn:memoLayout', 'grid'); renderMemos(); });
+  function applyMemoSheetTint(c) {
+    const sh = document.querySelector('#sheet-memo .sheet');
+    if (!sh) return;
+    sh.classList.remove('memo-tint-blue', 'memo-tint-green', 'memo-tint-amber', 'memo-tint-pink', 'memo-tint-purple', 'memo-tint-none');
+    sh.classList.add('memo-tint-' + (c || 'none'));
+  }
+  function pickMemoColor(c) { memoColor = c; applyMemoSheetTint(c); renderColorPicker('memo-colors', memoColor, pickMemoColor); }
   function openMemoModal(m) {
     editingMemoId = m ? m.id : null;
     memoColor = m ? (m.color || 'none') : 'amber';
     memoPinned = m ? !!m.pinned : false;
+    applyMemoSheetTint(memoColor);
     document.getElementById('sheet-memo-title').textContent = m ? '메모 수정' : '메모 추가';
     document.getElementById('memo-title').value = m ? m.title : '';
     document.getElementById('memo-body').value = m ? m.body : '';
