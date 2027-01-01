@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="하루노트"
+            android:text="라라노트"
             android:textColor="#111214"
             android:textSize="14sp"
             android:textStyle="bold" />

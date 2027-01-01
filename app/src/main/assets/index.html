@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>하루노트</title>
+<title>라라노트</title>
 <style>
 :root {
   --ground: #F6F7F9;
@@ -6356,7 +6356,7 @@ button, input, textarea, select {
         <button type="button" class="btn small ${m.ok && !cl ? 'primary' : ''}" data-hm-m="${m.id}" ${!m.ok || cl ? 'disabled' : ''}>${cl ? '완료' : m.ok ? '받기' : '진행중'}</button>
       </div>`;
     }).join('');
-    hmOpenModal('🎯 하루노트 성장미션', html);
+    hmOpenModal('🎯 라라노트 성장미션', html);
     document.querySelectorAll('[data-hm-m]').forEach(b => b.addEventListener('click', () => {
       const m = list.find(x => x.id === b.dataset.hmM);
       if (!m || !m.ok || hmIsClaimed(m.id)) return;
