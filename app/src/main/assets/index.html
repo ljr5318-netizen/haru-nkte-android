@@ -1433,6 +1433,15 @@ button, input, textarea, select {
 }
 .chk-folder-empty { font-size: 13px; color: var(--quiet); opacity: .75; padding: 2px 0; }
 
+.chk-folder-parent .chk-subfolder-list { display: flex; flex-direction: column; gap: 6px; }
+.chk-subfolder-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255,255,255,.5); border-radius: 12px; padding: 7px 10px; font-size: 13.5px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .chk-subfolder-row { background: rgba(255,255,255,.07); } }
+.chk-subfolder-name { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.chk-subfolder-badge { flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--quiet); background: rgba(128,128,128,.16); border-radius: 999px; padding: 2px 8px; }
+.chk-back-btn { display: inline-flex; align-items: center; gap: 1px; border: 0; background: transparent; color: var(--accent); font-family: inherit; font-size: 14px; font-weight: 800; padding: 6px 6px 6px 0; cursor: pointer; flex-shrink: 0; white-space: nowrap; max-width: 42%; }
+.chk-back-btn .glyph { width: 18px; height: 18px; flex-shrink: 0; }
+.chk-back-btn span { overflow: hidden; text-overflow: ellipsis; }
+
 .chk-detail-bar {
   display: flex;
   align-items: center;
@@ -1940,6 +1949,33 @@ button, input, textarea, select {
 .mg-num-cell.shake { animation: mgShake .28s ease; border-color: var(--red, #e03131); color: var(--red, #e03131); }
 @keyframes mgShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-3px); } }
 
+.hm-pet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hm-pet-opt { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1.5px solid var(--fill-strong); background: var(--fill); border-radius: 16px; padding: 6px 4px 5px; cursor: pointer; font-family: inherit; color: var(--text); }
+.hm-pet-opt.selected { border-color: var(--accent); background: var(--accent-soft, rgba(47,124,246,.12)); box-shadow: 0 0 0 2px rgba(47,124,246,.22); }
+.hm-pet-opt-thumb { width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; }
+.hm-pet-opt-thumb svg { width: 54px; height: 54px; }
+.hm-pet-opt-name { font-size: 10.5px; font-weight: 700; line-height: 1.2; text-align: center; word-break: keep-all; }
+.hm-dex-progress { background: var(--fill); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+.hm-dex-progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.hm-dex-progress-top b { font-size: 15px; font-weight: 900; color: var(--accent); }
+.hm-dex-bar { height: 9px; border-radius: 999px; background: rgba(128,128,128,.18); overflow: hidden; }
+.hm-dex-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6EC6FF, #2F7CF6); transition: width .3s ease; }
+.hm-dex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.hm-dex-card { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--fill-strong); background: var(--card, var(--fill)); border-radius: 18px; padding: 10px 8px; text-align: center; min-height: 158px; }
+.hm-dex-thumb { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; }
+.hm-dex-thumb svg { width: 100%; height: 100%; }
+.hm-dex-silhouette svg { filter: brightness(0) opacity(.22); }
+.hm-dex-name { font-size: 13px; font-weight: 800; word-break: keep-all; }
+.hm-dex-card.locked .hm-dex-name { color: var(--quiet); letter-spacing: .1em; }
+.hm-dex-meta { display: flex; align-items: center; gap: 5px; font-size: 11.5px; }
+.hm-dex-lv { font-weight: 800; }
+.hm-dex-stage { font-weight: 700; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(128,128,128,.16); color: var(--quiet); }
+.hm-dex-stage.stage-baby { background: #E3F2FD; color: #1565C0; }
+.hm-dex-stage.stage-child { background: #DCFCE7; color: #15803D; }
+.hm-dex-stage.stage-adult { background: #FCE7F3; color: #BE185D; }
+.hm-dex-cur { font-size: 10px; font-weight: 800; color: var(--accent); }
+.hm-dex-hint { font-size: 10.5px; color: var(--quiet); line-height: 1.4; word-break: keep-all; margin-top: 2px; }
+.hm-dex-card .btn { margin-top: auto; }
 </style>
 </head>
 <body>
@@ -1971,7 +2007,7 @@ button, input, textarea, select {
           <button type="button" class="btn small" id="hm-open-cal">캘린더 →</button>
         </div>
       </div>
-      <div class="home-icons" style="grid-template-columns:repeat(5,1fr);">
+      <div class="home-icons" style="grid-template-columns:repeat(6,1fr);">
         <button type="button" class="home-qbtn" id="hm-btn-fortune">
           <div class="home-qico" style="width:44px;height:44px;font-size:21px;">🥠<span class="home-qdot" id="hm-dot-fortune">!</span></div>
           <span class="home-qlb">오늘운세</span>
@@ -1991,6 +2027,10 @@ button, input, textarea, select {
         <button type="button" class="home-qbtn" id="hm-btn-deco">
           <div class="home-qico" style="width:44px;height:44px;font-size:21px;">✨</div>
           <span class="home-qlb">꾸미기</span>
+        </button>
+        <button type="button" class="home-qbtn" id="hm-btn-dex">
+          <div class="home-qico" style="width:44px;height:44px;font-size:21px;">📖</div>
+          <span class="home-qlb">도감</span>
         </button>
       </div>
       <div class="home-stage" id="hm-stage">
@@ -2365,10 +2405,12 @@ button, input, textarea, select {
 
     <div id="chk-detail-view" style="display:none;">
       <div class="chk-detail-bar">
-        <button class="icon-btn" id="chk-back-btn" type="button" aria-label="목록으로">
+        <button class="chk-back-btn" id="chk-back-btn" type="button" aria-label="뒤로 가기">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+          <span id="chk-back-label">체크리스트</span>
         </button>
         <div class="chk-detail-title" id="chk-section-title">체크리스트</div>
+        <button class="btn small" type="button" id="chk-add-subfolder" style="display:none;">+ 하위 폴더</button>
         <button class="btn small" type="button" id="chk-detail-manage">관리</button>
       </div>
       <div id="chk-detail-menu" class="chk-toolbar" style="display:none;">
@@ -2376,7 +2418,11 @@ button, input, textarea, select {
         <button type="button" class="btn small danger" id="chk-clear-done">완료 정리</button>
       </div>
 
-      <div class="card" style="padding:14px 16px;">
+      <div id="chk-children-section" style="display:none;">
+        <div id="chk-child-cards"></div>
+      </div>
+
+      <div class="card" id="chk-own-card" style="padding:14px 16px;">
         <div id="chk-list-wrap"></div>
 
         <div class="chk-quick-row" style="margin-top:8px;">
@@ -3026,15 +3072,19 @@ button, input, textarea, select {
 <div class="backdrop" id="sheet-chklist" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sheet-head">
-      <h2 class="sheet-title">체크리스트 목록 관리</h2>
+      <h2 class="sheet-title">체크리스트 폴더 관리</h2>
       <button class="icon-btn" data-close="sheet-chklist" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
     </div>
     <div class="field">
-      <label class="field-label" for="chkl-new-input">새 목록 추가</label>
+      <label class="field-label" for="chkl-new-input">새 폴더 추가</label>
       <div style="display:flex;gap:8px;">
-        <input class="input" id="chkl-new-input" type="text" placeholder="예: 장보기, 여행 준비, 강아지">
+        <input class="input" id="chkl-new-input" type="text" placeholder="예: 🐶, 여행, 워터파크 (강)">
         <button class="btn primary" id="chkl-add-btn" type="button" style="white-space:nowrap;">추가</button>
       </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="chkl-new-parent">상위 폴더</label>
+      <select class="select" id="chkl-new-parent" aria-label="상위 폴더"><option value="">없음(최상위)</option></select>
     </div>
     <div id="chkl-list-wrap" style="margin-top:8px;"></div>
   </div>
@@ -5353,96 +5403,201 @@ button, input, textarea, select {
       return (a.createdAt || '').localeCompare(b.createdAt || '');
     });
   }
+
+  // --- 중첩 폴더 도우미 (parentId가 없으면 최상위 폴더 = 기존 데이터 100% 호환) ---
+  function chkListIndex(lists) {
+    const byId = {};
+    lists.forEach(l => { if (l && l.id) byId[l.id] = l; });
+    return byId;
+  }
+  function chkParentIdOf(l, byId) {
+    if (!l || !l.parentId) return null;
+    if (!byId || !byId[l.parentId] || l.parentId === l.id) return null;
+    return l.parentId;
+  }
+  function chkChildrenOf(parent, lists) {
+    const byId = chkListIndex(lists);
+    return lists.filter(l => l.id !== parent.id && l.parentId === parent.id && byId[l.parentId]);
+  }
+  function chkTopLists(lists) {
+    const byId = chkListIndex(lists);
+    return lists.filter(l => chkParentIdOf(l, byId) === null);
+  }
+  function chkDescendantLists(folder, lists) {
+    const out = [];
+    const seen = new Set([folder.id]);
+    const walk = p => {
+      lists.forEach(l => {
+        if (seen.has(l.id) || l.parentId !== p.id) return;
+        seen.add(l.id); out.push(l); walk(l);
+      });
+    };
+    walk(folder);
+    return out;
+  }
+  function chkDescendantNames(folder, lists) {
+    return [folder.name].concat(chkDescendantLists(folder, lists).map(l => l.name));
+  }
+  function chkItemsInFolder(folder, allItems) {
+    return allItems.filter(x => x.list === folder.name);
+  }
+  function chkAllItemsUnder(folder, lists, allItems) {
+    const names = chkDescendantNames(folder, lists);
+    return allItems.filter(x => names.includes(x.list));
+  }
+  function chkSiblingList(folder, lists) {
+    const byId = chkListIndex(lists);
+    const pid = chkParentIdOf(folder, byId);
+    return lists.filter(l => chkParentIdOf(l, byId) === pid);
+  }
+  function reorderChkFolder(id, dir) {
+    const lists = getChkLists();
+    const byId = chkListIndex(lists);
+    const cur = byId[id];
+    if (!cur) return;
+    const sibs = chkSiblingList(cur, lists);
+    const idx = sibs.findIndex(x => x.id === id);
+    const j = idx + dir;
+    if (idx < 0 || j < 0 || j >= sibs.length) return;
+    [sibs[idx], sibs[j]] = [sibs[j], sibs[idx]];
+    sibs.forEach((l, i) => {
+      localStorage.setItem('chkl:' + l.id, JSON.stringify({ ...l, order: i }));
+    });
+  }
+
   function addChkItem() {
     const inp = document.getElementById('chk-quick-input');
     const title = inp.value.trim();
     if (!title) return inp.focus();
     const id = uid('ck');
     const lists = getChkLists();
-    const listName = chkActiveList === '전체' ? (lists[0] ? lists[0].name : '기본') : chkActiveList;
+    const cur = lists.find(l => l.name === chkActiveList);
+    const listName = cur ? cur.name : (lists[0] ? lists[0].name : '기본');
     localStorage.setItem('chk:' + id, JSON.stringify({ id, title, list: listName, done: false, createdAt: new Date().toISOString() }));
     inp.value = '';
     renderChecklist();
   }
   function addChkList() {
     const inp = document.getElementById('chkl-new-input');
+    const sel = document.getElementById('chkl-new-parent');
     const name = inp.value.trim();
     if (!name || name === '전체') return inp.focus();
     const lists = getChkLists();
     if (lists.some(l => l.name === name)) { inp.value = ''; return; }
     const id = uid('cl');
-    const maxOrder = lists.reduce((m, l) => Math.max(m, l.order ?? 0), -1);
-    localStorage.setItem('chkl:' + id, JSON.stringify({ id, name, order: maxOrder + 1 }));
+    const parentId = (sel && sel.value) || null;
+    const sibs = lists.filter(l => (l.parentId || null) === parentId);
+    const maxOrder = sibs.reduce((m, l) => Math.max(m, l.order ?? 0), -1);
+    localStorage.setItem('chkl:' + id, JSON.stringify({ id, name, order: maxOrder + 1, parentId }));
     localStorage.removeItem('chkl_del:' + id);
     inp.value = '';
-    chkActiveList = name;
-    sessionStorage.setItem('hn:chkList', chkActiveList);
     renderChkListManager();
     renderChecklist();
   }
-  function renderChkListManager() {
+  function chkParentOptionsHtml(lists, excludeId, selectedParentId) {
+    const byId = chkListIndex(lists);
+    const excluded = new Set();
+    if (excludeId) {
+      excluded.add(excludeId);
+      const ex = byId[excludeId];
+      if (ex) chkDescendantLists(ex, lists).forEach(d => excluded.add(d.id));
+    }
+    const tops = chkTopLists(lists).filter(l => !excluded.has(l.id));
+    return `<option value="">없음(최상위)</option>` + tops.map(l => `<option value="${esc(l.id)}" ${selectedParentId === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  }
+  function renderChkListManager(presetParentId) {
     const wrap = document.getElementById('chkl-list-wrap');
     if (!wrap) return;
     const lists = getChkLists();
+    const byId = chkListIndex(lists);
     const allItems = getChkItems();
-    wrap.innerHTML = lists.map((l, idx) => {
-      const cnt = allItems.filter(x => x.list === l.name).length;
-      return `
-        <div class="list-row" style="justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-            <span class="row-title" style="font-weight:600;">${esc(l.name)}</span>
-            <span class="section-count">${cnt}개</span>
+
+    const newParentSel = document.getElementById('chkl-new-parent');
+    if (newParentSel) {
+      const prev = presetParentId !== undefined ? presetParentId : newParentSel.value;
+      newParentSel.innerHTML = chkParentOptionsHtml(lists, null, prev || '');
+      newParentSel.value = (prev && Array.from(newParentSel.options).some(o => o.value === prev)) ? prev : '';
+    }
+
+    if (!lists.length) {
+      wrap.innerHTML = `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+
+    const rowsHtml = (parentId, depth) => {
+      if (depth > 6) return '';
+      const sibs = lists.filter(l => chkParentIdOf(l, byId) === parentId);
+      return sibs.map((l, idx) => {
+        const cnt = allItems.filter(x => x.list === l.name).length;
+        const kids = chkChildrenOf(l, lists);
+        return `
+          <div class="list-row" data-cl-row="${esc(l.id)}" style="justify-content:space-between;gap:8px;flex-wrap:wrap;${depth ? `padding-left:${Math.min(depth, 3) * 14}px;` : ''}">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+              ${depth ? `<span style="color:var(--quiet);opacity:.7;">↳</span>` : ''}
+              <span class="row-title" style="font-weight:600;">${esc(l.name)}</span>
+              ${kids.length ? `<span class="section-count">하위 ${kids.length}</span>` : ''}
+              <span class="section-count">${cnt}개</span>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button type="button" class="btn small" data-cl-up="${esc(l.id)}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+              <button type="button" class="btn small" data-cl-dn="${esc(l.id)}" ${idx === sibs.length - 1 ? 'disabled' : ''}>▼</button>
+              <button type="button" class="btn small" data-cl-edit="${esc(l.id)}">수정</button>
+              <button type="button" class="btn small danger" data-cl-del="${esc(l.id)}">삭제</button>
+            </div>
           </div>
-          <div style="display:flex;gap:4px;align-items:center;">
-            <button type="button" class="btn small" data-cl-up="${esc(l.id)}" ${idx === 0 ? 'disabled' : ''}>▲</button>
-            <button type="button" class="btn small" data-cl-dn="${esc(l.id)}" ${idx === lists.length - 1 ? 'disabled' : ''}>▼</button>
-            <button type="button" class="btn small" data-cl-edit="${esc(l.id)}">수정</button>
-            <button type="button" class="btn small danger" data-cl-del="${esc(l.id)}">삭제</button>
+          ${rowsHtml(l.id, depth + 1)}
+        `;
+      }).join('');
+    };
+    wrap.innerHTML = rowsHtml(null, 0) || `<div class="empty-line">등록된 목록이 없어요.</div>`;
+
+    wrap.querySelectorAll('[data-cl-up]').forEach(b => b.addEventListener('click', () => {
+      reorderChkFolder(b.dataset.clUp, -1);
+      renderChkListManager();
+      renderChecklist();
+    }));
+    wrap.querySelectorAll('[data-cl-dn]').forEach(b => b.addEventListener('click', () => {
+      reorderChkFolder(b.dataset.clDn, 1);
+      renderChkListManager();
+      renderChecklist();
+    }));
+    wrap.querySelectorAll('[data-cl-edit]').forEach(b => b.addEventListener('click', () => {
+      const item = byId[b.dataset.clEdit];
+      if (!item) return;
+      const row = b.closest('[data-cl-row]');
+      if (!row) return;
+      const curPid = chkParentIdOf(item, byId) || '';
+      row.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
+          <input class="input" id="cl-edit-inp" type="text" value="${esc(item.name)}" style="width:100%;height:36px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select class="select" id="cl-edit-parent" aria-label="상위 폴더" style="flex:1;min-width:110px;height:36px;">${chkParentOptionsHtml(lists, item.id, curPid)}</select>
+            <button type="button" class="btn small primary" id="cl-edit-ok">저장</button>
+            <button type="button" class="btn small" id="cl-edit-no">취소</button>
           </div>
         </div>
       `;
-    }).join('') || `<div class="empty-line">등록된 목록이 없어요.</div>`;
-
-    const persistOrders = arr => arr.forEach((item, i) => {
-      item.order = i;
-      localStorage.setItem('chkl:' + item.id, JSON.stringify(item));
-    });
-    wrap.querySelectorAll('[data-cl-up]').forEach(b => b.addEventListener('click', () => {
-      const arr = getChkLists();
-      const idx = arr.findIndex(x => x.id === b.dataset.clUp);
-      if (idx > 0) { [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]]; persistOrders(arr); renderChkListManager(); renderChecklist(); }
-    }));
-    wrap.querySelectorAll('[data-cl-dn]').forEach(b => b.addEventListener('click', () => {
-      const arr = getChkLists();
-      const idx = arr.findIndex(x => x.id === b.dataset.clDn);
-      if (idx >= 0 && idx < arr.length - 1) { [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]]; persistOrders(arr); renderChkListManager(); renderChecklist(); }
-    }));
-    wrap.querySelectorAll('[data-cl-edit]').forEach(b => b.addEventListener('click', () => {
-      const arr = getChkLists();
-      const item = arr.find(x => x.id === b.dataset.clEdit);
-      if (!item) return;
-      const row = b.closest('.list-row');
-      row.innerHTML = `
-        <input class="input" id="cl-edit-inp" type="text" value="${esc(item.name)}" style="flex:1;height:36px;">
-        <button type="button" class="btn small primary" id="cl-edit-ok">저장</button>
-        <button type="button" class="btn small" id="cl-edit-no">취소</button>
-      `;
       const inp = row.querySelector('#cl-edit-inp');
       inp.focus();
-      row.querySelector('#cl-edit-no').addEventListener('click', renderChkListManager);
+      row.querySelector('#cl-edit-no').addEventListener('click', () => renderChkListManager());
       row.querySelector('#cl-edit-ok').addEventListener('click', () => {
         const nextName = inp.value.trim();
-        if (!nextName || nextName === item.name || nextName === '전체') return renderChkListManager();
-        if (arr.some(x => x.id !== item.id && x.name === nextName)) return inp.focus();
+        const nextParent = row.querySelector('#cl-edit-parent').value || null;
+        if (!nextName || nextName === '전체') return inp.focus();
+        if (lists.some(x => x.id !== item.id && x.name === nextName)) return inp.focus();
         const oldName = item.name;
-        item.name = nextName;
-        localStorage.setItem('chkl:' + item.id, JSON.stringify(item));
-        getChkItems().forEach(it => {
-          if (it.list === oldName) {
-            it.list = nextName;
-            localStorage.setItem('chk:' + it.id, JSON.stringify(it));
-          }
-        });
+        const oldParent = chkParentIdOf(item, byId) || null;
+        const updated = { ...item, name: nextName, parentId: nextParent === item.id ? null : nextParent };
+        if (oldParent !== (updated.parentId || null)) {
+          const newSibs = lists.filter(x => x.id !== item.id && (chkParentIdOf(x, byId) || null) === (updated.parentId || null));
+          updated.order = newSibs.reduce((m, x) => Math.max(m, typeof x.order === 'number' ? x.order : -1), -1) + 1;
+        }
+        localStorage.setItem('chkl:' + item.id, JSON.stringify(updated));
+        if (oldName !== nextName) {
+          allItems.forEach(it => {
+            if (it.list === oldName) localStorage.setItem('chk:' + it.id, JSON.stringify({ ...it, list: nextName }));
+          });
+        }
         if (chkActiveList === oldName) { chkActiveList = nextName; sessionStorage.setItem('hn:chkList', chkActiveList); }
         renderChkListManager();
         renderChecklist();
@@ -5450,14 +5605,87 @@ button, input, textarea, select {
     }));
     wrap.querySelectorAll('[data-cl-del]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.clDel;
-      const arr = getChkLists();
-      const target = arr.find(x => x.id === id);
-      localStorage.removeItem('chkl:' + id);
-      if (STARTER_CHKLISTS.some(x => x.id === id)) localStorage.setItem('chkl_del:' + id, '1');
-      if (target && chkActiveList === target.name) { chkActiveList = '전체'; sessionStorage.setItem('hn:chkList', chkActiveList); }
-      renderChkListManager();
-      renderChecklist();
+      const target = byId[id];
+      if (!target) return;
+      const row = b.closest('[data-cl-row]');
+      if (!row) return;
+      const desc = chkDescendantLists(target, lists);
+      const delNames = chkDescendantNames(target, lists);
+      const itemCount = allItems.filter(x => delNames.includes(x.list)).length;
+      row.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+          <span class="row-title" style="font-weight:700;">‘${esc(target.name)}’ 폴더를 삭제할까요?</span>
+          <span class="row-meta" style="color:var(--red);font-weight:600;">${desc.length ? `하위 폴더 ${desc.length}개와 항목 ${itemCount}개도 함께 삭제돼요.` : `이 폴더의 항목 ${itemCount}개도 함께 삭제돼요.`}</span>
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            <button type="button" class="btn small" data-cl-del-cancel="${esc(id)}">취소</button>
+            <button type="button" class="btn small danger" data-cl-del-ok="${esc(id)}">삭제</button>
+          </div>
+        </div>
+      `;
+      row.querySelector('[data-cl-del-cancel]').addEventListener('click', () => renderChkListManager());
+      row.querySelector('[data-cl-del-ok]').addEventListener('click', () => {
+        const freshLists = getChkLists();
+        const freshById = chkListIndex(freshLists);
+        const t = freshById[id];
+        if (!t) return renderChkListManager();
+        const names = chkDescendantNames(t, freshLists);
+        const ids = [t.id].concat(chkDescendantLists(t, freshLists).map(x => x.id));
+        ids.forEach(fid => {
+          localStorage.removeItem('chkl:' + fid);
+          if (STARTER_CHKLISTS.some(x => x.id === fid)) localStorage.setItem('chkl_del:' + fid, '1');
+        });
+        getChkItems().forEach(it => { if (names.includes(it.list)) localStorage.removeItem('chk:' + it.id); });
+        if (names.includes(chkActiveList)) {
+          const pid = chkParentIdOf(t, freshById);
+          const parent = pid ? freshById[pid] : null;
+          if (parent) {
+            chkActiveList = parent.name;
+            sessionStorage.setItem('hn:chkList', chkActiveList);
+          } else {
+            chkActiveList = '전체';
+            chkInDetail = false;
+            sessionStorage.setItem('hn:chkList', chkActiveList);
+            sessionStorage.setItem('hn:chkInDetail', '0');
+          }
+        }
+        renderChkListManager();
+        renderChecklist();
+      });
     }));
+  }
+  function openChkFolderSheet(parentId) {
+    renderChkListManager(parentId || '');
+    const inp = document.getElementById('chkl-new-input');
+    if (inp) inp.value = '';
+    openSheet('sheet-chklist');
+  }
+  function chkOpenFolder(name) {
+    chkActiveList = name;
+    chkInDetail = true;
+    sessionStorage.setItem('hn:chkList', chkActiveList);
+    sessionStorage.setItem('hn:chkInDetail', '1');
+    const menu = document.getElementById('chk-detail-menu');
+    if (menu) menu.style.display = 'none';
+    renderChecklist();
+  }
+  function chkGoBack() {
+    const lists = getChkLists();
+    const byId = chkListIndex(lists);
+    const cur = lists.find(l => l.name === chkActiveList);
+    const menu = document.getElementById('chk-detail-menu');
+    if (menu) menu.style.display = 'none';
+    if (cur) {
+      const pid = chkParentIdOf(cur, byId);
+      if (pid) {
+        chkActiveList = byId[pid].name;
+        sessionStorage.setItem('hn:chkList', chkActiveList);
+        renderChecklist();
+        return;
+      }
+    }
+    chkInDetail = false;
+    sessionStorage.setItem('hn:chkInDetail', '0');
+    renderChecklist();
   }
   let chkOpenDone = sessionStorage.getItem('hn:chkOpenDone') !== '0';
   let chkInDetail = sessionStorage.getItem('hn:chkInDetail') === '1';
@@ -5467,16 +5695,22 @@ button, input, textarea, select {
     const detailView = document.getElementById('chk-detail-view');
     const subEl = document.getElementById('chk-sub');
     const folderCardsEl = document.getElementById('chk-folder-cards');
+    const childSection = document.getElementById('chk-children-section');
+    const childCardsEl = document.getElementById('chk-child-cards');
     const activeWrap = document.getElementById('chk-list-wrap');
     const doneSection = document.getElementById('chk-done-section');
     const doneWrap = document.getElementById('chk-done-wrap');
+    const backLabel = document.getElementById('chk-back-label');
+    const addSubBtn = document.getElementById('chk-add-subfolder');
+    const manageBtn = document.getElementById('chk-detail-manage');
     if (!foldersView || !detailView || !activeWrap) return;
 
     const lists = getChkLists();
-    const listNames = lists.map(l => l.name);
+    const byId = chkListIndex(lists);
     const allItems = getChkItems();
+    const cur = lists.find(l => l.name === chkActiveList) || null;
 
-    if (chkInDetail && !listNames.includes(chkActiveList)) {
+    if (chkInDetail && !cur) {
       chkInDetail = false;
       sessionStorage.setItem('hn:chkInDetail', '0');
     }
@@ -5484,22 +5718,39 @@ button, input, textarea, select {
     foldersView.style.display = chkInDetail ? 'none' : 'block';
     detailView.style.display = chkInDetail ? 'block' : 'none';
 
-    if (!chkInDetail) {
-      const totalDone = allItems.filter(x => x.done).length;
-      if (subEl) subEl.textContent = `폴더 ${lists.length}개 · 완료 ${totalDone} / ${allItems.length}개`;
-      if (!lists.length) {
-        folderCardsEl.innerHTML = `<div class="card empty-line">아직 폴더가 없어요. 오른쪽 위 + 폴더로 만들어 보세요!</div>`;
-        return;
-      }
-      const CHK_TINTS = ['none', 'amber', 'blue', 'green', 'purple', 'pink'];
-      folderCardsEl.innerHTML = lists.map((l, idx) => {
-        const items = allItems.filter(x => x.list === l.name);
-        const undone = items.filter(x => !x.done);
-        const done = items.filter(x => x.done);
-        const tint = l.color || CHK_TINTS[idx % CHK_TINTS.length];
-        const latest = items.reduce((mx, it) => (it.createdAt && it.createdAt > mx ? it.createdAt : mx), '');
-        const dateStr = latest ? `${latest.slice(5, 7)}.${latest.slice(8, 10)}` : '';
-        const previewHtml = undone.length
+    const CHK_TINTS = ['none', 'amber', 'blue', 'green', 'purple', 'pink'];
+    const tintOf = l => l.color || CHK_TINTS[Math.max(0, lists.findIndex(x => x.id === l.id)) % CHK_TINTS.length];
+
+    const cardHtml = (l, sibs, idx) => {
+      const kids = chkChildrenOf(l, lists);
+      const own = chkItemsInFolder(l, allItems);
+      const all = chkAllItemsUnder(l, lists, allItems);
+      const undone = own.filter(x => !x.done);
+      const done = own.filter(x => x.done);
+      const totalDone = all.filter(x => x.done).length;
+      const tint = tintOf(l);
+      const latest = all.reduce((mx, it) => (it.createdAt && it.createdAt > mx ? it.createdAt : mx), '');
+      const dateStr = latest ? `${latest.slice(5, 7)}.${latest.slice(8, 10)}` : '';
+      let bodyHtml = '';
+      if (kids.length) {
+        bodyHtml = `<div class="chk-subfolder-list">${kids.map(k => {
+          const kItems = chkAllItemsUnder(k, lists, allItems);
+          const kDone = kItems.filter(x => x.done).length;
+          return `<div class="chk-subfolder-row" data-sub-row="${esc(k.id)}">
+            <span class="chk-subfolder-name">📁 ${esc(k.name)}</span>
+            <span class="chk-subfolder-badge">${kDone}/${kItems.length}</span>
+          </div>`;
+        }).join('')}</div>`;
+        if (undone.length) {
+          bodyHtml += `<div class="chk-preview-list">${undone.slice(0, 3).map(it => `
+              <button type="button" class="chk-preview-item" data-card-toggle="${esc(it.id)}">
+                <span class="chk-preview-box"></span>
+                <span class="chk-preview-text">${esc(it.title)}</span>
+              </button>
+            `).join('')}</div>`;
+        }
+      } else {
+        bodyHtml = undone.length
           ? `<div class="chk-preview-list">${undone.slice(0, 3).map(it => `
               <button type="button" class="chk-preview-item" data-card-toggle="${esc(it.id)}">
                 <span class="chk-preview-box"></span>
@@ -5507,27 +5758,30 @@ button, input, textarea, select {
               </button>
             `).join('')}</div>`
           : `<div class="chk-folder-empty">${done.length ? '모두 완료했어요! 🎉' : '아직 항목이 없어요. 눌러서 추가해 보세요'}</div>`;
-        return `
-          <div class="chk-folder-card memo-tint-${esc(tint)}" data-open-cl="${esc(l.name)}" role="button" tabindex="0">
-            <div class="chk-folder-top">
-              <div class="chk-folder-name">${esc(l.name)}</div>
-              ${ordBtnPairHtml('data-chkl-move', l.id, idx, lists.length, true)}
-              <svg class="glyph" style="color:var(--quiet);opacity:.55;width:16px;height:16px;flex-shrink:0;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
-            </div>
-            ${previewHtml}
-            <div class="chk-folder-foot">
-              <span class="chk-folder-date">${esc(dateStr)}</span>
-              <span class="chk-folder-badge">${done.length}/${items.length}</span>
-            </div>
+      }
+      return `
+        <div class="chk-folder-card memo-tint-${esc(tint)}${kids.length ? ' chk-folder-parent' : ''}" data-open-cl="${esc(l.name)}" data-folder-id="${esc(l.id)}" role="button" tabindex="0">
+          <div class="chk-folder-top">
+            <div class="chk-folder-name">${esc(l.name)}</div>
+            ${ordBtnPairHtml('data-chkl-move', l.id, idx, sibs.length, true)}
+            <svg class="glyph" style="color:var(--quiet);opacity:.55;width:16px;height:16px;flex-shrink:0;" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
           </div>
-        `;
-      }).join('');
-      folderCardsEl.querySelectorAll('[data-chkl-move]').forEach(btn => btn.addEventListener('click', e => {
+          ${bodyHtml}
+          <div class="chk-folder-foot">
+            <span class="chk-folder-date">${esc(dateStr)}${kids.length ? ` · 하위 폴더 ${kids.length}개` : ''}</span>
+            <span class="chk-folder-badge">${totalDone}/${all.length}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    const bindCards = root => {
+      root.querySelectorAll('[data-chkl-move]').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
-        swapItemOrder('chkl:', getChkLists(), lists, btn.dataset.ordId, Number(btn.dataset.chklMove));
+        reorderChkFolder(btn.dataset.ordId, Number(btn.dataset.chklMove));
         renderChecklist();
       }));
-      folderCardsEl.querySelectorAll('[data-card-toggle]').forEach(btn => btn.addEventListener('click', e => {
+      root.querySelectorAll('[data-card-toggle]').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const id = btn.dataset.cardToggle;
         const raw = localStorage.getItem('chk:' + id);
@@ -5539,18 +5793,46 @@ button, input, textarea, select {
           renderChecklist();
         } catch (err) {}
       }));
-      folderCardsEl.querySelectorAll('[data-open-cl]').forEach(card => card.addEventListener('click', () => {
-        chkActiveList = card.dataset.openCl;
-        chkInDetail = true;
-        sessionStorage.setItem('hn:chkList', chkActiveList);
-        sessionStorage.setItem('hn:chkInDetail', '1');
-        renderChecklist();
-      }));
+      root.querySelectorAll('[data-open-cl]').forEach(card => card.addEventListener('click', () => chkOpenFolder(card.dataset.openCl)));
+    };
+
+    if (!chkInDetail) {
+      const topLists = chkTopLists(lists);
+      const totalDone = allItems.filter(x => x.done).length;
+      if (subEl) subEl.textContent = `폴더 ${lists.length}개 · 완료 ${totalDone} / ${allItems.length}개`;
+      if (!topLists.length) {
+        folderCardsEl.innerHTML = `<div class="card empty-line">아직 폴더가 없어요. 오른쪽 위 + 폴더로 만들어 보세요!</div>`;
+        return;
+      }
+      folderCardsEl.innerHTML = topLists.map((l, idx, arr) => cardHtml(l, arr, idx)).join('');
+      bindCards(folderCardsEl);
       return;
     }
 
-    document.getElementById('chk-section-title').textContent = chkActiveList;
-    const filtered = allItems.filter(x => x.list === chkActiveList);
+    const kids = chkChildrenOf(cur, lists);
+    const isFolderView = kids.length > 0;
+    const pid = chkParentIdOf(cur, byId);
+    const parent = pid ? byId[pid] : null;
+    document.getElementById('chk-section-title').textContent = cur.name;
+    if (backLabel) backLabel.textContent = parent ? parent.name : '체크리스트';
+    if (addSubBtn) addSubBtn.style.display = isFolderView ? 'inline-flex' : 'none';
+    if (manageBtn) manageBtn.style.display = isFolderView ? 'none' : 'inline-flex';
+    if (isFolderView) {
+      const menu = document.getElementById('chk-detail-menu');
+      if (menu) menu.style.display = 'none';
+    }
+
+    if (childSection && childCardsEl) {
+      childSection.style.display = isFolderView ? 'block' : 'none';
+      if (isFolderView) {
+        childCardsEl.innerHTML = kids.map((k, i) => cardHtml(k, kids, i)).join('');
+        bindCards(childCardsEl);
+      } else {
+        childCardsEl.innerHTML = '';
+      }
+    }
+
+    const filtered = chkItemsInFolder(cur, allItems);
     const undone = filtered.filter(x => !x.done);
     const done = filtered.filter(x => x.done);
 
@@ -5569,7 +5851,7 @@ button, input, textarea, select {
 
     activeWrap.innerHTML = undone.length
       ? undone.map((it, i) => rowHtml(it, i, undone.length, true)).join('')
-      : `<div class="empty-line" style="padding:14px 4px;">남은 항목이 없어요. 아래에서 추가해 보세요!</div>`;
+      : `<div class="empty-line" style="padding:14px 4px;">${isFolderView ? '이 폴더에 직접 넣을 항목을 아래에서 추가할 수 있어요.' : '남은 항목이 없어요. 아래에서 추가해 보세요!'}</div>`;
 
     if (done.length) {
       doneSection.style.display = 'block';
@@ -5606,15 +5888,14 @@ button, input, textarea, select {
     bindRowEvents(activeWrap);
     bindRowEvents(doneWrap);
   }
-  document.getElementById('chk-back-btn').addEventListener('click', () => {
-    chkInDetail = false;
-    sessionStorage.setItem('hn:chkInDetail', '0');
-    document.getElementById('chk-detail-menu').style.display = 'none';
-    renderChecklist();
-  });
+  document.getElementById('chk-back-btn').addEventListener('click', chkGoBack);
   document.getElementById('chk-detail-manage').addEventListener('click', () => {
     const m = document.getElementById('chk-detail-menu');
     m.style.display = m.style.display === 'none' ? 'grid' : 'none';
+  });
+  document.getElementById('chk-add-subfolder').addEventListener('click', () => {
+    const cur = getChkLists().find(l => l.name === chkActiveList);
+    openChkFolderSheet(cur ? cur.id : '');
   });
   document.getElementById('chk-done-toggle').addEventListener('click', () => {
     chkOpenDone = !chkOpenDone;
@@ -5623,7 +5904,7 @@ button, input, textarea, select {
   });
   document.getElementById('chk-quick-add').addEventListener('click', addChkItem);
   document.getElementById('chk-quick-input').addEventListener('keydown', e => { if (e.key === 'Enter') addChkItem(); });
-  document.getElementById('btn-manage-chklists').addEventListener('click', () => { renderChkListManager(); openSheet('sheet-chklist'); });
+  document.getElementById('btn-manage-chklists').addEventListener('click', () => openChkFolderSheet(''));
   document.getElementById('chkl-add-btn').addEventListener('click', addChkList);
   document.getElementById('chkl-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addChkList(); });
   document.getElementById('chk-uncheck-all').addEventListener('click', () => {
@@ -5636,6 +5917,102 @@ button, input, textarea, select {
     items.forEach(it => localStorage.removeItem('chk:' + it.id));
     renderChecklist();
   });
+
+  // ===== 한 번만 추가되는 초기 데이터 (고정 id + 시드 완료 플래그 hn:seed:nested_v1) =====
+  // 기존 사용자의 chkl:/chk:/todo: 값은 절대 덮어쓰지 않고, 없는 고정 id만 새로 넣습니다.
+  const NESTED_SEED_FLAG = 'hn:seed:nested_v1';
+  function seedNestedV1() {
+    if (localStorage.getItem(NESTED_SEED_FLAG) === '1') return;
+    const nowIso = new Date().toISOString();
+
+    // 1) 체크리스트 중첩 폴더 (🐶 · 여행) + 항목 61개
+    const existingChk = {};
+    const existingChkByName = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('chkl:')) continue;
+      try {
+        const o = JSON.parse(localStorage.getItem(k));
+        if (o && o.id && o.name) { existingChk[o.id] = o; existingChkByName[o.name] = o.id; }
+      } catch (e) {}
+    }
+    const seedFolders = [
+      { id: 'chkl-grp-dog', name: '🐶', order: 3, parentId: null },
+      { id: 'chkl-dog-shop', name: '🐶🛍', order: 0, parentId: 'chkl-grp-dog' },
+      { id: 'chkl-dog-vac', name: '🐶 예방접종', order: 1, parentId: 'chkl-grp-dog' },
+      { id: 'chkl-grp-trip', name: '여행', order: 4, parentId: null },
+      { id: 'chkl-trip-gang', name: '워터파크 (강)', order: 0, parentId: 'chkl-grp-trip' },
+      { id: 'chkl-trip-ran', name: '워터파크 (란)', order: 1, parentId: 'chkl-grp-trip' },
+      { id: 'chkl-trip-rai', name: '라이 여행 물품', order: 2, parentId: 'chkl-grp-trip' },
+      { id: 'chkl-trip-items', name: '여행 물품', order: 3, parentId: 'chkl-grp-trip' }
+    ];
+    const idMap = {};
+    seedFolders.forEach(f => {
+      if (existingChk[f.id]) { idMap[f.id] = f.id; return; }
+      if (existingChkByName[f.name]) { idMap[f.id] = existingChkByName[f.name]; return; }
+      const actualParent = f.parentId ? (idMap[f.parentId] || f.parentId) : null;
+      const rec = { id: f.id, name: f.name, order: f.order, parentId: actualParent };
+      localStorage.setItem('chkl:' + f.id, JSON.stringify(rec));
+      existingChk[f.id] = rec;
+      existingChkByName[f.name] = f.id;
+      idMap[f.id] = f.id;
+    });
+
+    const seedItems = [
+      ['🐶🛍', 'dogshop', false, ['하네스', '리드줄', '신발']],
+      ['🐶🛍', 'dogshop', true, ['장난감', '옷', '장 영양제', '눈 영양제', '간식', '물티슈', '기저귀', '배변패드', '사료', '미용']],
+      ['🐶 예방접종', 'dogvac', false, ['261215 코로나장염백신', '270109 광견병백신', '270109 기관지염백신', '270305 종합백신']],
+      ['🐶 예방접종', 'dogvac', true, ['심장사상충']],
+      ['워터파크 (강)', 'tripgang', false, ['수영복', '아쿠아슈즈', '구명조끼', '모자', '샤워도구', '일회용 수건', '선글라스', '알로에']],
+      ['워터파크 (란)', 'tripran', false, ['수영복', '아쿠아슈즈', '구명조끼', '모자', '샤워도구', '일회용 수건', '선글라스', '우양산', '알로에']],
+      ['라이 여행 물품', 'tripri', false, ['배변판', '배변패드', '기저귀', '하네스', '리드줄', '밥그릇', '사료', '간식', '샤워도구 . 라이 탈취제. 라이 티슈', '옷', '장난감', '구명조끼', '드라이기']],
+      ['여행 물품', 'tripitems', false, ['샤워도구', '구급함', '충전기', '보조배터리', '잠옷', '속옷', '여유복', '화장품', '선글라스', '우양산', '알로에', '일회용 수건', '일회용 배게커버']]
+    ];
+    seedItems.forEach(([listName, slug, done, titles]) => {
+      titles.forEach((title, i) => {
+        const id = `chk-nested-${slug}-${done ? 'd' : 'u'}-${i + 1}`;
+        if (localStorage.getItem('chk:' + id) === null) {
+          localStorage.setItem('chk:' + id, JSON.stringify({ id, title, list: listName, done, order: i, createdAt: nowIso }));
+        }
+      });
+    });
+
+    // 2) 할일 → '라이' 폴더 + 예방접종 4개 (기존 라이 폴더가 있으면 그대로 연결, 중복 방지)
+    const todoFolders = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('tfolder:')) {
+        try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.id) todoFolders.push(o); } catch (e) {}
+      }
+    }
+    const raiName = '라이';
+    const existingRai = todoFolders.find(f => f.name === raiName);
+    if (!existingRai) {
+      localStorage.removeItem('tfolder_del:tfolder-rai');
+      localStorage.setItem('tfolder:tfolder-rai', JSON.stringify({ id: 'tfolder-rai', name: raiName }));
+    }
+    const existingTodos = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('todo:')) {
+        try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.id) existingTodos.push(o); } catch (e) {}
+      }
+    }
+    const vacSeed = [
+      { id: 'todo-rai-vac-1', title: '코로나장염백신', due: '2026-12-15' },
+      { id: 'todo-rai-vac-2', title: '광견병백신', due: '2027-01-09' },
+      { id: 'todo-rai-vac-3', title: '기관지염백신', due: '2027-01-09' },
+      { id: 'todo-rai-vac-4', title: '종합백신', due: '2027-03-05' }
+    ];
+    vacSeed.forEach(v => {
+      if (existingTodos.some(t => t.folder === raiName && String(t.title || '').trim() === v.title)) return;
+      if (localStorage.getItem('todo:' + v.id) !== null) return;
+      localStorage.setItem('todo:' + v.id, JSON.stringify({ id: v.id, title: v.title, due: v.due, priority: 'normal', folder: raiName, done: false }));
+      existingTodos.push({ id: v.id, title: v.title, folder: raiName });
+    });
+
+    localStorage.setItem(NESTED_SEED_FLAG, '1');
+  }
 
   // SALARY (월급 계산기 / 근무 관리)
   const WP_PALETTE = [
@@ -7050,6 +7427,7 @@ button, input, textarea, select {
     }
   })();
 
+  seedNestedV1();
   renderTabBar();
     window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone };
   switchTab(state.tab);
@@ -7057,12 +7435,266 @@ button, input, textarea, select {
 
   // HOME PET TAB (홈 - upgraded)
   const { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone } = window.HN;
-  const HM_SPECIES = [
-    { id: 'hamster', name: '햄스터', body: '#e69b72', belly: '#fde8db', ear: '#f4c2c2' },
-    { id: 'dog', name: '강아지', body: '#f0c08a', belly: '#fff1dc', ear: '#c8844c' },
-    { id: 'cat', name: '고양이', body: '#ffd394', belly: '#fff5e6', ear: '#e09a52' },
-    { id: 'rabbit', name: '토끼', body: '#f7ece6', belly: '#ffffff', ear: '#f7bac8' }
+  const HM_EYE_SVG = (cx, cy) => `<g>
+    <circle cx="${cx}" cy="${cy}" r="6.4" fill="#ffffff"/>
+    <circle cx="${cx}" cy="${cy}" r="4.4" fill="#33231e"/>
+    <circle cx="${cx - 1.5}" cy="${cy - 1.7}" r="1.7" fill="#ffffff"/>
+    <circle cx="${cx + 1.6}" cy="${cy + 1.7}" r="0.9" fill="#ffffff" opacity=".85"/>
+  </g>`;
+  const HM_BLUSH_SVG = (x, y, op) => `<ellipse cx="${x}" cy="${y}" rx="7.2" ry="4.2" fill="#ff8fa8" opacity="${op || .45}"/>`;
+
+  // ===== 8종 동물 캐릭터 (기존 저장 id 호환: dog→puppy, rabbit→bunny, 그 외 알 수 없는 값→puppy) =====
+  const HM_PETS = [
+    {
+      id: 'puppy', name: '말티즈 강아지', hatY: 27,
+      art: `<ellipse cx="64" cy="119" rx="28" ry="4.5" fill="#000000" opacity=".08"/>
+      <ellipse cx="27" cy="63" rx="11" ry="21" transform="rotate(18 27 63)" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.5"/>
+      <ellipse cx="27" cy="66" rx="5.5" ry="12" transform="rotate(18 27 66)" fill="#ffdce4"/>
+      <ellipse cx="101" cy="63" rx="11" ry="21" transform="rotate(-18 101 63)" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.5"/>
+      <ellipse cx="101" cy="66" rx="5.5" ry="12" transform="rotate(-18 101 66)" fill="#ffdce4"/>
+      <ellipse cx="64" cy="101" rx="27" ry="19" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.5"/>
+      <ellipse cx="54" cy="115" rx="8" ry="5" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.2"/>
+      <ellipse cx="74" cy="115" rx="8" ry="5" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.2"/>
+      <ellipse cx="64" cy="63" rx="35" ry="30" fill="#ffffff" stroke="#e9e2dc" stroke-width="1.5"/>
+      <circle cx="55" cy="36" r="6.5" fill="#ffffff"/><circle cx="64" cy="33" r="7" fill="#ffffff"/><circle cx="73" cy="36" r="6.5" fill="#ffffff"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(43, 72, .55)}${HM_BLUSH_SVG(85, 72, .55)}
+      <ellipse cx="64" cy="70" rx="4.2" ry="3.2" fill="#4a3a36"/>
+      <path d="M64 73.5 q-4.5 5 -9 1.5 M64 73.5 q4.5 5 9 1.5" fill="none" stroke="#4a3a36" stroke-width="2" stroke-linecap="round"/>
+      <path d="M61.5 79 q2.5 3 5 0" fill="none" stroke="#ff8fa8" stroke-width="2" stroke-linecap="round"/>
+      <g transform="translate(45 41) rotate(-22)"><rect x="-6.5" y="-2.6" width="13" height="5.2" rx="2.6" fill="#ff8fb3"/><circle cx="-2.5" cy="0" r="1.2" fill="#ffffff"/></g>
+      <g transform="translate(53 35) rotate(-38)"><rect x="-6" y="-2.4" width="12" height="4.8" rx="2.4" fill="#ffa6c4"/><circle cx="-2" cy="0" r="1.1" fill="#ffffff"/></g>`
+    },
+    {
+      id: 'cat', name: '치즈 고양이', hatY: 26,
+      art: `<ellipse cx="64" cy="119" rx="27" ry="4.5" fill="#000000" opacity=".08"/>
+      <polygon points="31,52 35,17 59,40" fill="#f5a855" stroke="#e08f3c" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="37,46 40,25 53,40" fill="#ffdce4"/>
+      <polygon points="97,52 93,17 69,40" fill="#f5a855" stroke="#e08f3c" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="91,46 88,25 75,40" fill="#ffdce4"/>
+      <ellipse cx="64" cy="101" rx="26" ry="18.5" fill="#ffe9c7" stroke="#efcb94" stroke-width="1.4"/>
+      <ellipse cx="64" cy="104" rx="15" ry="12" fill="#fff7e8"/>
+      <ellipse cx="50" cy="115" rx="7.5" ry="4.6" fill="#ffe9c7" stroke="#efcb94" stroke-width="1.1"/>
+      <ellipse cx="78" cy="115" rx="7.5" ry="4.6" fill="#ffe9c7" stroke="#efcb94" stroke-width="1.1"/>
+      <ellipse cx="64" cy="63" rx="35" ry="29.5" fill="#ffe9c7" stroke="#efcb94" stroke-width="1.4"/>
+      <path d="M40 52 Q48 32 64 32 Q80 32 88 52 Q76 45 64 45 Q52 45 40 52 Z" fill="#f9be79" opacity=".92"/>
+      <path d="M57 35 l1.5 8 M64 33 l0 9 M71 35 l-1.5 8" stroke="#d98a3c" stroke-width="3" stroke-linecap="round" fill="none"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(43, 72, .5)}${HM_BLUSH_SVG(85, 72, .5)}
+      <path d="M60.5 69 L67.5 69 L64 72.6 Z" fill="#ff8fa8" stroke="#f07c98" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M64 72.6 q-4 4.5 -8 1.2 M64 72.6 q4 4.5 8 1.2" fill="none" stroke="#8a5a3c" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M28 66 L11 62 M28 71 L12 73 M100 66 L117 62 M100 71 L116 73" stroke="#c98a4f" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".8"/>`
+    },
+    {
+      id: 'bunny', name: '딸기 토끼', hatY: 31,
+      art: `<ellipse cx="64" cy="119" rx="25" ry="4.2" fill="#000000" opacity=".08"/>
+      <g transform="rotate(-7 50 30)"><ellipse cx="50" cy="28" rx="8.5" ry="23" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.4"/><ellipse cx="50" cy="29" rx="4.4" ry="16.5" fill="#ffd0dc"/></g>
+      <g transform="rotate(7 78 30)"><ellipse cx="78" cy="28" rx="8.5" ry="23" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.4"/><ellipse cx="78" cy="29" rx="4.4" ry="16.5" fill="#ffd0dc"/></g>
+      <circle cx="36" cy="72" r="10" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.3"/>
+      <circle cx="92" cy="72" r="10" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.3"/>
+      <ellipse cx="64" cy="102" rx="24" ry="17.5" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.4"/>
+      <ellipse cx="64" cy="105" rx="14" ry="11" fill="#ffffff"/>
+      <ellipse cx="52" cy="116" rx="7" ry="4.4" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.1"/>
+      <ellipse cx="76" cy="116" rx="7" ry="4.4" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.1"/>
+      <ellipse cx="64" cy="64" rx="32" ry="28" fill="#fff9f6" stroke="#f0dad4" stroke-width="1.4"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(43, 72, .55)}${HM_BLUSH_SVG(85, 72, .55)}
+      <path d="M61.5 69.5 Q64 67.6 66.5 69.5 Q64 73 61.5 69.5 Z" fill="#ff8fa8"/>
+      <path d="M64 72.4 L64 76.2 M59 76 Q64 80.4 69 76" fill="none" stroke="#b0748a" stroke-width="1.9" stroke-linecap="round"/>
+      <g transform="translate(82 45) rotate(14)"><path d="M0 -5 C6 -7 7 1 0 6 C-7 1 -6 -7 0 -5 Z" fill="#ff6b7f"/><path d="M-3.2 -5 h6.4 l-1.6 3 h-3.2 z" fill="#5fbf6a"/></g>`
+    },
+    {
+      id: 'hamster', name: '볼빵빵 햄찌', hatY: 28,
+      art: `<ellipse cx="64" cy="119" rx="27" ry="4.4" fill="#000000" opacity=".08"/>
+      <circle cx="40" cy="37" r="11.5" fill="#f3ac6c" stroke="#e0914f" stroke-width="1.4"/>
+      <circle cx="40" cy="38" r="6" fill="#ffdde0"/>
+      <circle cx="88" cy="37" r="11.5" fill="#f3ac6c" stroke="#e0914f" stroke-width="1.4"/>
+      <circle cx="88" cy="38" r="6" fill="#ffdde0"/>
+      <ellipse cx="64" cy="102" rx="28" ry="19" fill="#ffd9a6" stroke="#edb57a" stroke-width="1.4"/>
+      <ellipse cx="64" cy="104" rx="16" ry="12.5" fill="#fff3e0"/>
+      <circle cx="51" cy="108" r="5" fill="#ffd9a6" stroke="#edb57a" stroke-width="1.1"/>
+      <circle cx="77" cy="108" r="5" fill="#ffd9a6" stroke="#edb57a" stroke-width="1.1"/>
+      <ellipse cx="64" cy="63" rx="36" ry="29.5" fill="#ffd9a6" stroke="#edb57a" stroke-width="1.4"/>
+      <circle cx="34" cy="74" r="11.5" fill="#ffc085" opacity=".95"/>
+      <circle cx="94" cy="74" r="11.5" fill="#ffc085" opacity=".95"/>
+      <ellipse cx="64" cy="73" rx="20" ry="14" fill="#fff3e0" opacity=".9"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(35, 73, .35)}${HM_BLUSH_SVG(93, 73, .35)}
+      <ellipse cx="64" cy="69.5" rx="3.2" ry="2.4" fill="#ff8fa8"/>
+      <path d="M60 74 q4 4.2 8 0" fill="none" stroke="#8a5a3c" stroke-width="1.9" stroke-linecap="round"/>`
+    },
+    {
+      id: 'fox', name: '아기 여우', hatY: 26,
+      art: `<ellipse cx="64" cy="119" rx="27" ry="4.4" fill="#000000" opacity=".08"/>
+      <path d="M90 108 Q118 104 118 78 Q132 92 120 112 Q108 124 88 118 Z" fill="#ee9455" stroke="#dd7f3e" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M120 92 Q130 104 118 116 Q112 118 108 114 Q118 106 120 92 Z" fill="#fff3e3"/>
+      <polygon points="27,50 31,10 59,36" fill="#ee9455" stroke="#dd7f3e" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="34,42 37,19 52,35" fill="#ffe9d8"/>
+      <polygon points="101,50 97,10 69,36" fill="#ee9455" stroke="#dd7f3e" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="94,42 91,19 76,35" fill="#ffe9d8"/>
+      <ellipse cx="64" cy="102" rx="26" ry="18.5" fill="#ee9455" stroke="#dd7f3e" stroke-width="1.3"/>
+      <ellipse cx="64" cy="106" rx="16" ry="12" fill="#fff3e3"/>
+      <ellipse cx="64" cy="63" rx="35" ry="29.5" fill="#f2a060" stroke="#dd7f3e" stroke-width="1.4"/>
+      <ellipse cx="64" cy="78" rx="23" ry="12.5" fill="#fff3e3"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(40, 68, .42)}${HM_BLUSH_SVG(88, 68, .42)}
+      <ellipse cx="64" cy="73" rx="4" ry="3" fill="#4a322a"/>
+      <path d="M64 76 q-4.5 4.6 -8.5 1.4 M64 76 q4.5 4.6 8.5 1.4" fill="none" stroke="#4a322a" stroke-width="1.9" stroke-linecap="round"/>`
+    },
+    {
+      id: 'panda', name: '아기 판다', hatY: 27,
+      art: `<ellipse cx="64" cy="119" rx="28" ry="4.5" fill="#000000" opacity=".08"/>
+      <circle cx="37" cy="35" r="12.5" fill="#3b3b42"/>
+      <circle cx="91" cy="35" r="12.5" fill="#3b3b42"/>
+      <ellipse cx="64" cy="102" rx="28" ry="19" fill="#ffffff" stroke="#e6e2e0" stroke-width="1.4"/>
+      <ellipse cx="41" cy="99" rx="9" ry="14" transform="rotate(22 41 99)" fill="#3b3b42"/>
+      <ellipse cx="87" cy="99" rx="9" ry="14" transform="rotate(-22 87 99)" fill="#3b3b42"/>
+      <ellipse cx="52" cy="117" rx="9" ry="5.5" fill="#3b3b42"/>
+      <ellipse cx="76" cy="117" rx="9" ry="5.5" fill="#3b3b42"/>
+      <ellipse cx="64" cy="104" rx="15" ry="11" fill="#ffffff"/>
+      <ellipse cx="64" cy="63" rx="36" ry="29.5" fill="#ffffff" stroke="#e6e2e0" stroke-width="1.4"/>
+      <ellipse cx="54" cy="62" rx="11" ry="13" transform="rotate(-14 54 62)" fill="#3b3b42"/>
+      <ellipse cx="74" cy="62" rx="11" ry="13" transform="rotate(14 74 62)" fill="#3b3b42"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(40, 74, .5)}${HM_BLUSH_SVG(88, 74, .5)}
+      <ellipse cx="64" cy="71" rx="4.2" ry="3" fill="#2f2f35"/>
+      <path d="M64 74 q-4.5 4.6 -8.5 1.4 M64 74 q4.5 4.6 8.5 1.4" fill="none" stroke="#2f2f35" stroke-width="1.9" stroke-linecap="round"/>`
+    },
+    {
+      id: 'chick', name: '뽀송 병아리', hatY: 29,
+      art: `<ellipse cx="64" cy="119" rx="24" ry="4.2" fill="#000000" opacity=".08"/>
+      <path d="M58 34 q-3 -12 6 -14 q-1 8 3 12" fill="#ffd93b" stroke="#f2c21f" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M65 34 q3 -11 11 -9 q-5 4 -5 10" fill="#ffd93b" stroke="#f2c21f" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="64" cy="101" rx="27" ry="18.5" fill="#ffe95c" stroke="#f0ce33" stroke-width="1.4"/>
+      <ellipse cx="64" cy="104" rx="16" ry="11.5" fill="#fff8c8"/>
+      <ellipse cx="38" cy="99" rx="7.5" ry="12" transform="rotate(-18 38 99)" fill="#ffd93b" stroke="#f0ce33" stroke-width="1.2"/>
+      <ellipse cx="90" cy="99" rx="7.5" ry="12" transform="rotate(18 90 99)" fill="#ffd93b" stroke="#f0ce33" stroke-width="1.2"/>
+      <ellipse cx="52" cy="116" rx="6.5" ry="4.2" fill="#f9a825"/>
+      <ellipse cx="76" cy="116" rx="6.5" ry="4.2" fill="#f9a825"/>
+      <circle cx="64" cy="62" r="32" fill="#ffe95c" stroke="#f0ce33" stroke-width="1.4"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(41, 71, .55)}${HM_BLUSH_SVG(87, 71, .55)}
+      <path d="M59 68.5 L69 68.5 L64 75 Z" fill="#ff9f1c" stroke="#e8860b" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M61 75 L67 75 L64 78.5 Z" fill="#ffb84d"/>`
+    },
+    {
+      id: 'bear', name: '밀크티 곰돌이', hatY: 26,
+      art: `<ellipse cx="64" cy="119" rx="28" ry="4.4" fill="#000000" opacity=".08"/>
+      <circle cx="38" cy="36" r="12.5" fill="#c99b72" stroke="#b4865e" stroke-width="1.4"/>
+      <circle cx="38" cy="37" r="6.5" fill="#f3d9bf"/>
+      <circle cx="90" cy="36" r="12.5" fill="#c99b72" stroke="#b4865e" stroke-width="1.4"/>
+      <circle cx="90" cy="37" r="6.5" fill="#f3d9bf"/>
+      <ellipse cx="64" cy="102" rx="28" ry="19" fill="#cfa27a" stroke="#b4865e" stroke-width="1.4"/>
+      <ellipse cx="64" cy="104" rx="16" ry="12.5" fill="#f8e8d6"/>
+      <ellipse cx="50" cy="116" rx="8" ry="5" fill="#cfa27a" stroke="#b4865e" stroke-width="1.1"/>
+      <ellipse cx="78" cy="116" rx="8" ry="5" fill="#cfa27a" stroke="#b4865e" stroke-width="1.1"/>
+      <ellipse cx="64" cy="63" rx="35" ry="29.5" fill="#d3a77e" stroke="#b4865e" stroke-width="1.4"/>
+      <ellipse cx="64" cy="74" rx="17" ry="12" fill="#f8e8d6"/>
+      ${HM_EYE_SVG(54, 62)}${HM_EYE_SVG(74, 62)}
+      ${HM_BLUSH_SVG(42, 73, .4)}${HM_BLUSH_SVG(86, 73, .4)}
+      <ellipse cx="64" cy="71" rx="4.5" ry="3.4" fill="#5a4030"/>
+      <path d="M64 74.4 q-4.5 4.6 -8.5 1.4 M64 74.4 q4.5 4.6 8.5 1.4" fill="none" stroke="#5a4030" stroke-width="1.9" stroke-linecap="round"/>`
+    }
   ];
+  const HM_SPECIES = HM_PETS;
+  const HM_PET_LEGACY = { dog: 'puppy', rabbit: 'bunny' };
+  function hmNormPet(id) {
+    if (typeof id !== 'string') return 'puppy';
+    const mapped = HM_PET_LEGACY[id] || id;
+    return HM_PETS.some(p => p.id === mapped) ? mapped : 'puppy';
+  }
+  function hmHatSvg(hatId, y) {
+    const yy = Number(y) || 27;
+    if (hatId === 'chef') return `<g transform="translate(64 ${yy})"><circle cx="-13" cy="-4" r="11" fill="#ffffff" stroke="#e7e3df" stroke-width="1"/><circle cx="0" cy="-9" r="13" fill="#ffffff" stroke="#e7e3df" stroke-width="1"/><circle cx="13" cy="-4" r="11" fill="#ffffff" stroke="#e7e3df" stroke-width="1"/><rect x="-18" y="3" width="36" height="9" rx="3" fill="#f1f3f5"/></g>`;
+    if (hatId === 'camp') return `<g transform="translate(64 ${yy + 5})"><ellipse cx="0" cy="6" rx="28" ry="6" fill="#bfa07a"/><path d="M-19 5 Q-18 -14 0 -14 Q18 -14 19 5 Z" fill="#d3b48c"/><rect x="-19" y="1" width="38" height="4" fill="#8b6b4a"/></g>`;
+    if (hatId === 'crown') return `<g transform="translate(64 ${yy + 2})"><polygon points="-16,8 -18,-10 -7,-2 0,-15 7,-2 18,-10 16,8" fill="#ffd54f" stroke="#d4930f" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-15" r="3" fill="#ff6b9d"/><circle cx="-18" cy="-10" r="2.2" fill="#ff6b9d"/><circle cx="18" cy="-10" r="2.2" fill="#ff6b9d"/><rect x="-16" y="5" width="32" height="5" rx="2" fill="#f5b93c"/></g>`;
+    if (hatId === 'ribbon') return `<g transform="translate(64 ${yy + 3})"><path d="M0 0 L-14 -8 Q-18 0 -13 7 Z" fill="#ff6b9d"/><path d="M0 0 L14 -8 Q18 0 13 7 Z" fill="#ff6b9d"/><circle r="4.5" fill="#ffd1e0"/></g>`;
+    if (hatId === 'glasses') return `<g fill="none" stroke="#4a382e" stroke-width="2.6"><circle cx="54" cy="62" r="8.2"/><circle cx="74" cy="62" r="8.2"/><path d="M62.2 62 Q64 60.2 65.8 62"/><path d="M45.8 61 L35 58"/><path d="M82.2 61 L93 58"/></g>`;
+    return '';
+  }
+  function petSvg(petId, hatId) {
+    const id = hmNormPet(petId);
+    const p = HM_PETS.find(x => x.id === id) || HM_PETS[0];
+    return `<svg viewBox="0 0 128 128" aria-hidden="true" data-pet="${id}">
+      ${p.art}
+      ${hmHatSvg(hatId, p.hatY)}
+    </svg>`;
+  }
+  const hmPetSvg = petSvg;
+
+  // ===== 도감 (동물 도감, hn:pet:dex) =====
+  function hmStageOf(lv) {
+    const n = Number(lv) || 1;
+    return n >= 5 ? '어른' : (n >= 3 ? '어린이' : '아기');
+  }
+  function hmStageClass(stage) {
+    return stage === '어른' ? 'stage-adult' : (stage === '어린이' ? 'stage-child' : 'stage-baby');
+  }
+  function hmGetDex() {
+    const raw = hmGet('dex', {});
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }
+  function hmDexRegister(petId, lv) {
+    const id = hmNormPet(petId);
+    const dex = hmGetDex();
+    const cur = dex[id] && typeof dex[id] === 'object' ? dex[id] : null;
+    const maxLv = Math.max(cur && cur.maxLv ? Number(cur.maxLv) || 1 : 1, Number(lv) || 1);
+    const rec = {
+      discovered: true,
+      maxLv,
+      firstAt: (cur && cur.firstAt) || today,
+      stage: hmStageOf(maxLv)
+    };
+    if (!cur || cur.discovered !== true || cur.maxLv !== rec.maxLv || cur.firstAt !== rec.firstAt || cur.stage !== rec.stage) {
+      dex[id] = rec;
+      hmSet('dex', dex);
+    }
+    return dex;
+  }
+  function hmDexPick(petId) {
+    const id = hmNormPet(petId);
+    const p = HM_PETS.find(x => x.id === id) || HM_PETS[0];
+    hmState.species = id;
+    hmSave();
+    hmDexRegister(id, hmState.lv);
+    closeSheet('sheet-home-modal');
+    renderHome();
+    hmBounce();
+    hmSpeak(`${p.name} 데려왔어요! 잘 키워 볼게요 💗`);
+  }
+  function hmOpenDex() {
+    hmDexRegister(hmState.species, hmState.lv);
+    const dex = hmGetDex();
+    const curId = hmNormPet(hmState.species);
+    const found = HM_PETS.filter(p => dex[p.id] && dex[p.id].discovered).length;
+    const pct = Math.round((found / HM_PETS.length) * 100);
+    const cards = HM_PETS.map(p => {
+      const rec = dex[p.id];
+      if (rec && rec.discovered) {
+        const stage = rec.stage || hmStageOf(rec.maxLv);
+        return `<div class="hm-dex-card found" data-hm-dex-card="${p.id}">
+          <div class="hm-dex-thumb">${petSvg(p.id, 'none')}</div>
+          <div class="hm-dex-name">${esc(p.name)}</div>
+          <div class="hm-dex-meta"><span class="hm-dex-lv">Lv.${Number(rec.maxLv) || 1}</span><span class="hm-dex-stage ${hmStageClass(stage)}">${esc(stage)}</span></div>
+          ${p.id === curId ? `<span class="hm-dex-cur">키우는 중</span>` : ''}
+          <button type="button" class="btn small ${p.id === curId ? 'primary' : ''}" data-hm-dex-pick="${p.id}">키우기</button>
+        </div>`;
+      }
+      return `<div class="hm-dex-card locked" data-hm-dex-card="${p.id}">
+        <div class="hm-dex-thumb hm-dex-silhouette">${petSvg(p.id, 'none')}</div>
+        <div class="hm-dex-name">???</div>
+        <div class="hm-dex-hint">꾸미기에서 데려와 키워 보세요!</div>
+      </div>`;
+    }).join('');
+    hmOpenModal('📖 동물 도감', `
+      <div class="hm-dex-progress">
+        <div class="hm-dex-progress-top"><span>수집한 동물</span> <b>${found} / ${HM_PETS.length}</b></div>
+        <div class="hm-dex-bar"><div class="hm-dex-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="hm-dex-grid">${cards}</div>
+    `);
+    document.querySelectorAll('[data-hm-dex-pick]').forEach(b => b.addEventListener('click', () => hmDexPick(b.dataset.hmDexPick)));
+  }
   const HM_HATS = [
     { id: 'none', name: '선택 안함', em: '—', cost: 0 },
     { id: 'chef', name: '요리사 모자', em: '👨‍🍳', cost: 0 },
@@ -7098,7 +7730,7 @@ button, input, textarea, select {
   const hmGet = (k, d) => { try { const v = localStorage.getItem('hn:pet:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const hmSet = (k, v) => { try { localStorage.setItem('hn:pet:' + k, JSON.stringify(v)); } catch {} };
 
-  let hmState = hmGet('state', { cookies: 120, lv: 1, exp: 0, species: 'hamster', name: '강라이', bg: 'sky', hat: 'none', ownedHats: ['none','chef','camp'], streak: 0 });
+  let hmState = hmGet('state', { cookies: 120, lv: 1, exp: 0, species: 'puppy', name: '강라이', bg: 'sky', hat: 'none', ownedHats: ['none','chef','camp'], streak: 0 });
   if (!hmState.ownedHats) hmState.ownedHats = ['none','chef','camp'];
   if (!hmState.hat) hmState.hat = 'none';
   let hmFortuneDay = hmGet('fortuneDay', '');
@@ -7106,35 +7738,6 @@ button, input, textarea, select {
   let hmMissionClaimed = hmGet('missionDay', {});
 
   function hmNeedExp(lv) { return 100 + (lv - 1) * 40; }
-  function hmPetSvg(spId, hatId) {
-    const sp = HM_SPECIES.find(x => x.id === spId) || HM_SPECIES[0];
-    let ears = `<circle cx="38" cy="36" r="14" fill="${sp.body}"/><circle cx="38" cy="36" r="8" fill="${sp.ear}"/><circle cx="90" cy="36" r="14" fill="${sp.body}"/><circle cx="90" cy="36" r="8" fill="${sp.ear}"/>`;
-    if (spId === 'dog') ears = `<ellipse cx="30" cy="56" rx="13" ry="22" transform="rotate(18 30 56)" fill="${sp.ear}"/><ellipse cx="98" cy="56" rx="13" ry="22" transform="rotate(-18 98 56)" fill="${sp.ear}"/>`;
-    if (spId === 'cat') ears = `<polygon points="32,52 40,20 58,42" fill="${sp.ear}"/><polygon points="96,52 88,20 70,42" fill="${sp.ear}"/>`;
-    if (spId === 'rabbit') ears = `<ellipse cx="47" cy="28" rx="9" ry="24" fill="${sp.body}" stroke="${sp.ear}" stroke-width="4"/><ellipse cx="81" cy="28" rx="9" ry="24" fill="${sp.body}" stroke="${sp.ear}" stroke-width="4"/>`;
-    let hat = '';
-    if (hatId === 'chef') hat = `<g transform="translate(64 26)"><circle cx="-13" cy="-4" r="11" fill="#fff"/><circle cx="0" cy="-9" r="13" fill="#fff"/><circle cx="13" cy="-4" r="11" fill="#fff"/><rect x="-18" y="3" width="36" height="9" rx="3" fill="#f1f3f5"/></g>`;
-    else if (hatId === 'camp') hat = `<g transform="translate(64 31)"><ellipse cx="0" cy="6" rx="28" ry="6" fill="#bfa07a"/><path d="M-19 5 Q-18 -14 0 -14 Q18 -14 19 5 Z" fill="#d3b48c"/><rect x="-19" y="1" width="38" height="4" fill="#8b6b4a"/></g>`;
-    else if (hatId === 'crown') hat = `<g transform="translate(64 28)"><polygon points="-16,8 -18,-10 -7,-2 0,-15 7,-2 18,-10 16,8" fill="#ffd54f" stroke="#d4930f" stroke-width="2"/><circle cx="0" cy="-15" r="3" fill="#ff6b9d"/></g>`;
-    else if (hatId === 'ribbon') hat = `<g transform="translate(64 30)"><path d="M0 0 L-14 -8 Q-18 0 -13 7 Z" fill="#ff6b9d"/><path d="M0 0 L14 -8 Q18 0 13 7 Z" fill="#ff6b9d"/><circle r="4.5" fill="#ffd1e0"/></g>`;
-    else if (hatId === 'glasses') hat = `<g fill="none" stroke="#4a382e" stroke-width="2.6"><circle cx="57" cy="60" r="8"/><circle cx="71" cy="60" r="8"/></g>`;
-    return `<svg viewBox="0 0 128 128" aria-hidden="true">
-      ${ears}
-      <ellipse cx="64" cy="95" rx="34" ry="24" fill="${sp.body}"/>
-      <ellipse cx="64" cy="98" rx="20" ry="16" fill="${sp.belly}"/>
-      <ellipse cx="64" cy="64" rx="38" ry="30" fill="${sp.body}"/>
-      <ellipse cx="46" cy="72" rx="17" ry="13" fill="${sp.belly}" opacity=".9"/>
-      <ellipse cx="82" cy="72" rx="17" ry="13" fill="${sp.belly}" opacity=".9"/>
-      <circle cx="57" cy="60" r="6" fill="#fff"/><circle cx="71" cy="60" r="6" fill="#fff"/>
-      <circle cx="58" cy="60" r="3.2" fill="#222"/><circle cx="72" cy="60" r="3.2" fill="#222"/>
-      <ellipse cx="64" cy="68" rx="3.5" ry="2.6" fill="#c95b6c"/>
-      <path d="M59 73 Q64 78 69 73" fill="none" stroke="#3b2820" stroke-width="2.4" stroke-linecap="round"/>
-      <ellipse cx="64" cy="96" rx="5" ry="9" fill="#555"/>
-      <ellipse cx="64" cy="96" rx="2" ry="7" fill="#ddd"/>
-      ${hat}
-    </svg>`;
-  }
-
   function hmSave() { hmSet('state', hmState); }
   function hmFloat(txt) {
     const st = document.getElementById('hm-stage');
@@ -7175,7 +7778,8 @@ button, input, textarea, select {
     document.getElementById('hm-name').textContent = hmState.name;
     document.getElementById('hm-exp-txt').textContent = `EXP ${hmState.exp} / ${need}`;
     document.getElementById('hm-exp-fill').style.width = `${Math.min(100, Math.round((hmState.exp / need) * 100))}%`;
-    document.getElementById('hm-pet-svg').innerHTML = hmPetSvg(hmState.species, hmState.hat);
+    document.getElementById('hm-pet-svg').innerHTML = petSvg(hmState.species, hmState.hat);
+    hmDexRegister(hmState.species, hmState.lv);
     const stage = document.getElementById('hm-stage');
     const bgId = hmNormBg(hmState.bg);
     stage.className = 'home-stage hm-bg-' + bgId + (bgId === 'night' ? ' bg-night' : '');
@@ -7821,10 +8425,12 @@ button, input, textarea, select {
 
   document.getElementById('hm-btn-game').addEventListener('click', () => hmOpenGameList());
 
+  document.getElementById('hm-btn-dex').addEventListener('click', () => hmOpenDex());
+
   document.getElementById('hm-btn-deco').addEventListener('click', () => {
-    let pickSp = hmState.species, pickBg = hmNormBg(hmState.bg), pickHat = hmState.hat;
+    let pickSp = hmNormPet(hmState.species), pickBg = hmNormBg(hmState.bg), pickHat = hmState.hat;
     function drawDeco() {
-      const spHtml = HM_SPECIES.map(s => `<button type="button" class="btn small ${pickSp === s.id ? 'primary' : ''}" data-hm-sp="${s.id}">${s.name}</button>`).join('');
+      const spHtml = HM_PETS.map(s => `<button type="button" class="hm-pet-opt ${pickSp === s.id ? 'selected' : ''}" data-hm-sp="${s.id}" aria-label="${esc(s.name)}" aria-pressed="${pickSp === s.id ? 'true' : 'false'}"><span class="hm-pet-opt-thumb">${petSvg(s.id, 'none')}</span><span class="hm-pet-opt-name">${esc(s.name)}</span></button>`).join('');
       const bgHtml = HM_BGS.map(b => `<button type="button" class="hm-bg-opt ${pickBg === b.id ? 'selected' : ''}" data-hm-bg="${b.id}" aria-label="${b.name}" aria-pressed="${pickBg === b.id ? 'true' : 'false'}"><span class="hm-bg-thumb">${hmBgSvg(b.id, 'thumb-' + b.id)}</span><span class="hm-bg-name">${b.name}</span></button>`).join('');
       const hatHtml = HM_HATS.map(h => {
         const owned = hmState.ownedHats.includes(h.id);
@@ -7837,10 +8443,10 @@ button, input, textarea, select {
       const decoScrollEl = document.querySelector('#sheet-home-modal .sheet');
       const decoScrollTop = decoScrollEl ? decoScrollEl.scrollTop : 0;
       hmOpenModal('✨ 꾸미기', `
-        <div style="display:flex;justify-content:center;margin-bottom:8px;"><div class="hm-deco-preview" data-bg="${pickBg}"><span class="hm-deco-pet">${hmPetSvg(pickSp, pickHat)}</span><span class="hm-deco-bg">${hmBgSvg(pickBg, 'deco')}</span></div></div>
+        <div style="display:flex;justify-content:center;margin-bottom:8px;"><div class="hm-deco-preview" data-bg="${pickBg}"><span class="hm-deco-pet">${petSvg(pickSp, pickHat)}</span><span class="hm-deco-bg">${hmBgSvg(pickBg, 'deco')}</span></div></div>
         <div class="field"><span class="field-label">이름</span><input class="input" id="hm-name-inp" value="${esc(hmState.name)}" maxlength="10"></div>
         <div class="field"><span class="field-label">모자 · 안경</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${hatHtml}</div></div>
-        <div class="field"><span class="field-label">캐릭터</span><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">${spHtml}</div></div>
+        <div class="field"><span class="field-label">캐릭터</span><div class="hm-pet-grid">${spHtml}</div></div>
         <div class="field"><span class="field-label">배경 테마</span><div class="hm-bg-grid">${bgHtml}</div></div>
         <button type="button" class="btn primary" id="hm-deco-save" style="width:100%;">저장</button>
       `);
