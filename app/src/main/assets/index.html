@@ -1690,6 +1690,10 @@ button, input, textarea, select {
   const getRoutineFolders = () => sortFolders(loadCollection('rfolder:', 'rfolder_del:', STARTER_ROUTINE_FOLDERS));
   const getDiaryFolders = () => sortFolders(loadCollection('dfolder:', 'dfolder_del:', STARTER_DIARY_FOLDERS));
   const getHabitFolders = () => sortFolders(loadCollection('hfolder:', 'hfolder_del:', STARTER_HABIT_FOLDERS));
+  const getRoutines = () => loadCollection('rt:', 'rt_del:', STARTER_ROUTINES);
+  const getMoney = () => loadCollection('money:', 'money_del:', STARTER_MONEY);
+  const getHabits = () => loadCollection('habit:', 'habit_del:', STARTER_HABITS);
+  function fmtWon(n) { return Number(n || 0).toLocaleString('ko-KR'); }
 
   const isRoutineDone = (ds, id) => localStorage.getItem(`log:${ds}:${id}`) === '1';
   const setRoutineDone = (ds, id, done) => { const k = `log:${ds}:${id}`; if (done) localStorage.setItem(k, '1'); else localStorage.removeItem(k); };
