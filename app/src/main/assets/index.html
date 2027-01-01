@@ -4962,10 +4962,8 @@ button, input, textarea, select {
     document.getElementById('sd-total-arrow').textContent = sdBdOpen ? '▴' : '▾';
     const bdEl = document.getElementById('sd-breakdown');
     bdEl.style.display = sdBdOpen ? 'block' : 'none';
-    const typeLbl = (s.payType || wp.payType) === 'daily'
-      ? `일급`
-      : `${fmtWon(Number(s.hourlyWage || wp.wage || 0))} × ${fmtHm(Number(s.hours || 0) * 60 + Number(s.mins || 0))}`;
-    bdEl.innerHTML = `<div class="sd-bd-line"><span>기본 (${typeLbl})</span><span>${fmtWon(base)}</span></div>`
+    const isDaily = (s.payType || wp.payType) === 'daily';
+    bdEl.innerHTML = `<div class="sd-bd-line"><span>${isDaily ? '일급' : '시급'}</span><span>${fmtWon(base)}</span></div>`
       + (extra ? `<div class="sd-bd-line"><span>추가 수당</span><span>+${fmtWon(extra)}</span></div>` : '');
     const memoEl = document.getElementById('sd-memo-input');
     if (document.activeElement !== memoEl) memoEl.value = s.memo || '';
