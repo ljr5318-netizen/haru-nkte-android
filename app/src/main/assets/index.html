@@ -870,7 +870,63 @@ button, input, textarea, select {
   grid-template-columns: repeat(8, 1fr);
   gap: 0;
 }
-.tab-bar-inner .tab-btn span { font-size: 10px; letter-spacing: -0.02em; }
+.tab-bar-inner .tab-btn span { font-size: 9.5px; letter-spacing: -0.03em; white-space: nowrap; }
+#view-checklist .chk-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#view-checklist .chk-toolbar .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0 10px;
+  height: 36px;
+}
+#view-checklist .chk-quick-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#view-checklist #chk-quick-input {
+  flex: 1;
+  min-width: 0;
+}
+#view-checklist #chk-quick-add {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 18px;
+}
+#view-checklist #chk-section-title {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+#view-checklist #chk-list-wrap .check-row {
+  padding: 10px 0;
+  align-items: flex-start;
+}
+#view-checklist #chk-list-wrap .check-btn {
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+#view-checklist #chk-list-wrap .check-box {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+#view-checklist #chk-list-wrap .row-title {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  text-overflow: clip;
+  overflow: visible;
+}
+#view-checklist #chk-list-wrap .row-edit-btn {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
 
 .tab-btn {
   height: 52px;
@@ -1384,22 +1440,20 @@ button, input, textarea, select {
     <div class="chip-row" id="chk-chips"></div>
 
     <div class="card" style="padding:12px;">
-      <div style="display:flex;gap:8px;">
-        <input class="input" id="chk-quick-input" type="text" placeholder="체크할 항목을 바로 추가하세요" style="flex:1;">
-        <button class="btn primary" id="chk-quick-add" type="button" style="white-space:nowrap;">추가</button>
+      <div class="chk-quick-row">
+        <input class="input" id="chk-quick-input" type="text" placeholder="체크할 항목 입력">
+        <button class="btn primary" id="chk-quick-add" type="button">추가</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-head">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <h2 class="section-title" id="chk-section-title">전체 항목</h2>
-          <span class="section-count" id="chk-section-count"></span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn small" id="chk-uncheck-all">모두 해제</button>
-          <button type="button" class="btn small danger" id="chk-clear-done">완료 정리</button>
-        </div>
+      <div class="section-head" style="margin-bottom:8px;">
+        <h2 class="section-title" id="chk-section-title">전체 항목</h2>
+        <span class="section-count" id="chk-section-count"></span>
+      </div>
+      <div class="chk-toolbar">
+        <button type="button" class="btn small" id="chk-uncheck-all">모두 해제</button>
+        <button type="button" class="btn small danger" id="chk-clear-done">완료 정리</button>
       </div>
       <div id="chk-list-wrap"></div>
     </div>
