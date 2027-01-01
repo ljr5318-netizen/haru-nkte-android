@@ -663,6 +663,36 @@ button, input, textarea, select {
 }
 #sheet-memo .memo-meta-bar .field { margin-bottom: 8px; }
 #sheet-memo .memo-meta-bar .field:last-child { margin-bottom: 0; }
+.diary-cal-card { padding: 14px; }
+.diary-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.diary-cal-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.diary-cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; color: var(--quiet); font-weight: 600; margin-bottom: 6px; }
+.diary-cal-weekdays .sun { color: #e11d48; }
+.diary-cal-weekdays .sat { color: #2563eb; }
+.diary-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.diary-cal-cell {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  min-height: 46px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--text);
+}
+.diary-cal-cell.empty { cursor: default; pointer-events: none; }
+.diary-cal-cell.has-entry { background: var(--fill); }
+.diary-cal-cell.today .diary-cal-num { color: var(--accent); font-weight: 800; }
+.diary-cal-cell.selected { background: var(--accent); color: #fff; }
+.diary-cal-cell.selected .diary-cal-num { color: #fff !important; }
+.diary-cal-num { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.diary-cal-mood { font-size: 15px; line-height: 1; }
+.diary-cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: .75; }
+
 #sheet-memo .sheet-actions { margin-top: 4px; }
 
 /* Checkboxes & Routine/Todo rows */
@@ -1345,6 +1375,25 @@ button, input, textarea, select {
         <div class="top-sub" id="diary-sub"></div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="diary">+ 폴더</button><button class="btn small" id="diary-go-today" type="button">오늘</button></div>
+    </div>
+
+    <div class="card diary-cal-card" id="diary-cal-card">
+      <div class="diary-cal-head">
+        <button class="icon-btn" id="diary-cal-prev" type="button" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="diary-cal-title">
+          <span id="diary-cal-label"></span>
+          <span class="section-count" id="diary-cal-count"></span>
+        </div>
+        <button class="icon-btn" id="diary-cal-next" type="button" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="diary-cal-weekdays">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div class="diary-cal-grid" id="diary-cal-grid"></div>
     </div>
 
     <div class="card">
@@ -3069,6 +3118,67 @@ button, input, textarea, select {
   document.getElementById('dfolder-add-btn').addEventListener('click', addDiaryFolder);
   document.getElementById('dfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addDiaryFolder(); });
 
+  const MOOD_EMOJI = { '신남': '🤩', '좋음': '😊', '평온': '🙂', '피곤': '😴', '우울': '😢' };
+  let diaryCalYear = Number(today.slice(0, 4));
+  let diaryCalMonth = Number(today.slice(5, 7)) - 1; // 0-indexed
+
+  function renderDiaryCalendar(allEntries) {
+    const labelEl = document.getElementById('diary-cal-label');
+    const countEl = document.getElementById('diary-cal-count');
+    const gridEl = document.getElementById('diary-cal-grid');
+    if (!labelEl || !gridEl) return;
+
+    const y = diaryCalYear;
+    const m = diaryCalMonth;
+    const ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+    labelEl.textContent = `${y}년 ${m + 1}월`;
+
+    const entryMap = {};
+    let monthCount = 0;
+    allEntries.forEach(d => {
+      if (state.diaryFolder !== '전체' && d.folder !== state.diaryFolder) return;
+      entryMap[d.date] = d;
+      if (d.date && d.date.startsWith(ym + '-')) monthCount++;
+    });
+    countEl.textContent = monthCount ? `${monthCount}편` : '';
+
+    const firstDow = new Date(y, m, 1).getDay();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    let html = '';
+    for (let i = 0; i < firstDow; i++) {
+      html += `<div class="diary-cal-cell empty"></div>`;
+    }
+    for (let day = 1; day <= lastDay; day++) {
+      const iso = `${ym}-${String(day).padStart(2, '0')}`;
+      const e = entryMap[iso];
+      const cls = [
+        'diary-cal-cell',
+        e ? 'has-entry' : '',
+        iso === today ? 'today' : '',
+        iso === state.diaryDate ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+      const badge = e ? `<span class="diary-cal-mood">${MOOD_EMOJI[e.mood] || '📝'}</span>` : '';
+      html += `<button type="button" class="${cls}" data-dcal="${iso}"><span class="diary-cal-num">${day}</span>${badge}</button>`;
+    }
+    gridEl.innerHTML = html;
+    gridEl.querySelectorAll('[data-dcal]').forEach(btn => btn.addEventListener('click', () => {
+      state.diaryDate = btn.dataset.dcal;
+      saveSession();
+      renderDiary();
+    }));
+  }
+
+  document.getElementById('diary-cal-prev').addEventListener('click', () => {
+    diaryCalMonth -= 1;
+    if (diaryCalMonth < 0) { diaryCalMonth = 11; diaryCalYear -= 1; }
+    renderDiaryCalendar(getAllDiaries());
+  });
+  document.getElementById('diary-cal-next').addEventListener('click', () => {
+    diaryCalMonth += 1;
+    if (diaryCalMonth > 11) { diaryCalMonth = 0; diaryCalYear += 1; }
+    renderDiaryCalendar(getAllDiaries());
+  });
+
   function renderDiary() {
     const all = getAllDiaries();
     const folders = getDiaryFolders();
@@ -3076,6 +3186,11 @@ button, input, textarea, select {
     if (state.diaryFolder !== '전체' && !folderNames.includes(state.diaryFolder)) {
       state.diaryFolder = '전체';
     }
+    if (state.diaryDate && /^\d{4}-\d{2}-\d{2}$/.test(state.diaryDate)) {
+      diaryCalYear = Number(state.diaryDate.slice(0, 4));
+      diaryCalMonth = Number(state.diaryDate.slice(5, 7)) - 1;
+    }
+    renderDiaryCalendar(all);
     document.getElementById('diary-sub').textContent = `폴더 ${folders.length}개 · 지금까지 ${all.length}편 기록했어요`;
     document.getElementById('diary-date-label').textContent = formatDateKo(state.diaryDate);
 
