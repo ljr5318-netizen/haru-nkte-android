@@ -2720,6 +2720,8 @@ html, body { font-family: var(--app-font); }
   --ml-amber-bg: #FBE4C9; --ml-amber-bd: #F2CDA3; --ml-amber-ink: #78481C;
   --ml-lav-bg: #E3DDF8; --ml-lav-bd: #CAC1EF; --ml-lav-ink: #483D76;
   --ml-mint-bg: #D7EFE3; --ml-mint-bd: #B4DFC9; --ml-mint-ink: #2A5E46;
+  --ml-sky-bg: #D9EAFB; --ml-sky-bd: #B8D6F4; --ml-sky-ink: #234B73;
+  --ml-peach-bg: #FBE0D3; --ml-peach-bd: #F2C6B2; --ml-peach-ink: #7A3F2A;
   --ml-shadow: 0 4px 14px rgb(0 0 0 / .10);
 }
 @media (prefers-color-scheme: dark) {
@@ -2729,6 +2731,8 @@ html, body { font-family: var(--app-font); }
     --ml-amber-bg: #EEC28F; --ml-amber-bd: #DFAF7A; --ml-amber-ink: #2C1F10;
     --ml-lav-bg: #BBAEE4; --ml-lav-bd: #A897D8; --ml-lav-ink: #1D1932;
     --ml-mint-bg: #A2D5BE; --ml-mint-bd: #8CC6AC; --ml-mint-ink: #10251B;
+    --ml-sky-bg: #9CC9EF; --ml-sky-bd: #86B7E2; --ml-sky-ink: #102A42;
+    --ml-peach-bg: #EDBBA5; --ml-peach-bd: #DEA890; --ml-peach-ink: #3A1D12;
     --ml-shadow: 0 8px 22px rgb(0 0 0 / .35);
   }
 }
@@ -2737,6 +2741,8 @@ html, body { font-family: var(--app-font); }
 .meal-tone-amber { --tile-bg: var(--ml-amber-bg); --tile-bd: var(--ml-amber-bd); --tile-ink: var(--ml-amber-ink); }
 .meal-tone-lav { --tile-bg: var(--ml-lav-bg); --tile-bd: var(--ml-lav-bd); --tile-ink: var(--ml-lav-ink); }
 .meal-tone-mint { --tile-bg: var(--ml-mint-bg); --tile-bd: var(--ml-mint-bd); --tile-ink: var(--ml-mint-ink); }
+.meal-tone-sky { --tile-bg: var(--ml-sky-bg); --tile-bd: var(--ml-sky-bd); --tile-ink: var(--ml-sky-ink); }
+.meal-tone-peach { --tile-bg: var(--ml-peach-bg); --tile-bd: var(--ml-peach-bd); --tile-ink: var(--ml-peach-ink); }
 .meal-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 2px 10px; }
 .meal-section-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
 .meal-section-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
@@ -2805,6 +2811,22 @@ html, body { font-family: var(--app-font); }
 .tab-bar-inner.bnav-scroll .bnav-pinned::-webkit-scrollbar { display: none; }
 .tab-bar-inner.bnav-scroll .bnav-pinned .bnav-btn { flex: 0 0 auto; min-width: 68px; }
 .tab-bar-inner.bnav-scroll #tab-menu-btn { flex: 0 0 auto; min-width: 56px; }
+/* 식단 '누구랑?' — 💗 같이 / R / K 배지 + 시트 알약 */
+.meal-who-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.meal-who-pill { height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--fill-strong); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.meal-who-pill.active { border-color: #FF6FA3; background: #FFE4EF; color: #C2255C; }
+@media (prefers-color-scheme: dark) { .meal-who-pill.active { background: rgb(255 111 163 / .24); color: #FFB0CC; } }
+.meal-card-rows { gap: 3px; }
+.meal-rec { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.meal-who-badge { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; height: 17px; padding: 0 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.01em; }
+.meal-who-together { background: rgb(255 255 255 / .52); color: var(--tile-ink); }
+.meal-who-r { background: #FFE1EC; color: #C2255C; }
+.meal-who-k { background: #DCE9FF; color: #1E4C9A; }
+.meal-who-friend { background: #DDF3E4; color: #1D6B45; }
+@media (prefers-color-scheme: dark) { .meal-who-r { background: #FFD3E4; color: #A3184B; } .meal-who-k { background: #CFE0FF; color: #173F86; } .meal-who-friend { background: #CDEEDB; color: #145234; } }
+.meal-rec-time { font-size: 11px; font-weight: 800; color: var(--tile-ink); opacity: .85; flex-shrink: 0; white-space: nowrap; }
+.meal-rec-title { font-size: 12.5px; font-weight: 700; color: var(--tile-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.meal-more { font-size: 11px; font-weight: 800; color: var(--tile-ink); opacity: .7; }
 </style>
 </head>
 <body>
@@ -4307,6 +4329,10 @@ html, body { font-family: var(--app-font); }
       <span class="field-label">어느 때인가요?</span>
       <div class="meal-slot-pills" id="meal-slot-pills" role="group" aria-label="식사 때 선택"></div>
       <div class="meal-slot-records" id="meal-slot-records" style="display:none;"></div>
+    </div>
+    <div class="field">
+      <span class="field-label">누구랑?</span>
+      <div class="meal-who-pills" id="meal-who-pills" role="group" aria-label="함께 먹은 사람"></div>
     </div>
     <div class="row-2 field">
       <div><label class="field-label" for="meal-date">날짜</label><input class="input" id="meal-date" type="date"></div>
@@ -9250,10 +9276,10 @@ html, body { font-family: var(--app-font); }
     // 식단 (슬롯·메뉴·메모·날짜)
     getMeals().forEach(mm => {
       const mSlot = getMealSlot(mm.slot);
-      const meta = [mm.date, `${mSlot.icon} ${mSlot.label}`, mm.time || '', mm.memo ? String(mm.memo).split('\n')[0] : ''].filter(Boolean).join(' · ');
+      const meta = [mm.date, `${mSlot.icon} ${mSlot.label}`, mealWhoLabel(mm), mm.time || '', mm.memo ? String(mm.memo).split('\n')[0] : ''].filter(Boolean).join(' · ');
       out.push({
         cat: 'meal', id: mm.id, title: mm.title || `${mSlot.label} 기록`, meta,
-        hay: [mm.title, mm.memo, mm.date, mSlot.label],
+        hay: [mm.title, mm.memo, mm.date, mSlot.label, mealWhoLabel(mm)],
         open: () => {
           const cur = getMeals().find(x => x.id === mm.id) || mm;
           state.mealDate = cur.date; sessionStorage.setItem('hn:mealDate', state.mealDate);
@@ -9324,17 +9350,43 @@ html, body { font-family: var(--app-font); }
 
   // ===== MEAL TAB (식단 · 약 먹기) 2027-01-02 =====
   const MEAL_SLOTS = [
-    { key: 'med', label: '약 먹기', icon: '💊', tone: 'med' },
+    { key: 'meds', label: '약 먹기', icon: '💊', tone: 'med' },
     { key: 'breakfast', label: '아침', icon: '🌅', tone: 'rose' },
     { key: 'lunch', label: '점심', icon: '🍚', tone: 'amber' },
     { key: 'dinner', label: '저녁', icon: '🌙', tone: 'lav' },
-    { key: 'snack', label: '간식', icon: '🍪', tone: 'mint' }
+    { key: 'snack', label: '간식', icon: '🍪', tone: 'mint' },
+    { key: 'gathering', label: '모임', icon: '🥂', tone: 'sky' },
+    { key: 'event', label: '경조사', icon: '💐', tone: 'peach' }
   ];
+  // 예전 저장의 slot:'med' 는 'meds' 로 안전하게 읽어 준다
+  function mealSlotKey(key) { return key === 'med' ? 'meds' : key; }
   const MEAL_CONDS = ['😊', '😋', '😐', '🫠', '🥰'];
+  const MEAL_WHO_LIST = [
+    { key: 'together', label: '💗 같이' },
+    { key: 'r', label: 'R' },
+    { key: 'k', label: 'K' },
+    { key: 'friend', label: '👯 친구F' }
+  ];
   var editingMealId = null;
   var mealEditSlot = 'breakfast';
+  var mealEditWho = 'together';
   var mealEditPhoto = '';
-  function getMealSlot(key) { return MEAL_SLOTS.find(s => s.key === key) || MEAL_SLOTS[1]; }
+  function mealWhoOf(m) { return m && (m.who === 'r' || m.who === 'k' || m.who === 'friend') ? m.who : 'together'; }
+  function mealWhoLabel(m) {
+    const key = mealWhoOf(m);
+    const def = MEAL_WHO_LIST.find(w => w.key === key);
+    return def ? def.label : '💗 같이';
+  }
+  function renderMealWhoPills() {
+    const el = document.getElementById('meal-who-pills');
+    if (!el) return;
+    el.innerHTML = MEAL_WHO_LIST.map(w => `<button type="button" class="meal-who-pill meal-who-pill-${w.key}${mealEditWho === w.key ? ' active' : ''}" data-meal-who="${w.key}" aria-pressed="${mealEditWho === w.key ? 'true' : 'false'}">${w.label}</button>`).join('');
+    el.querySelectorAll('[data-meal-who]').forEach(b => b.addEventListener('click', () => {
+      mealEditWho = b.dataset.mealWho;
+      renderMealWhoPills();
+    }));
+  }
+  function getMealSlot(key) { const k = mealSlotKey(key); return MEAL_SLOTS.find(s => s.key === k) || MEAL_SLOTS[1]; }
   function getMeals() {
     const arr = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -9359,8 +9411,8 @@ html, body { font-family: var(--app-font); }
   }
   function mealDefaultSlot(ds) {
     const list = getMealsByDate(ds);
-    const empty = MEAL_SLOTS.find(s => !list.some(m => m.slot === s.key));
-    return empty ? empty.key : 'med';
+    const empty = MEAL_SLOTS.find(s => !list.some(m => mealSlotKey(m.slot) === s.key));
+    return empty ? empty.key : 'meds';
   }
   function renderMealSlotPills() {
     const el = document.getElementById('meal-slot-pills');
@@ -9377,10 +9429,10 @@ html, body { font-family: var(--app-font); }
     if (!wrap) return;
     const dateEl = document.getElementById('meal-date');
     const d = (dateEl && dateEl.value) || state.mealDate;
-    const list = getMealsByDate(d).filter(m => m.slot === mealEditSlot).sort(mealTimeCompare);
+    const list = getMealsByDate(d).filter(m => mealSlotKey(m.slot) === mealEditSlot).sort(mealTimeCompare);
     if (!list.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
     wrap.style.display = '';
-    wrap.innerHTML = `<div class="meal-slot-records-title">이 날 ${getMealSlot(mealEditSlot).label} 기록 ${list.length}건 · 눌러서 수정</div>` + list.map(m => `<button type="button" class="meal-slot-record${m.id === editingMealId ? ' active' : ''}" data-meal-rec="${esc(m.id)}"><span class="meal-slot-record-time">${esc(m.time || '--:--')}</span><span class="meal-slot-record-title">${esc(m.title || m.memo || (m.slot === 'med' ? '먹었어요' : '기록'))}</span></button>`).join('');
+    wrap.innerHTML = `<div class="meal-slot-records-title">이 날 ${getMealSlot(mealEditSlot).label} 기록 ${list.length}건 · 눌러서 수정</div>` + list.map(m => `<button type="button" class="meal-slot-record${m.id === editingMealId ? ' active' : ''}" data-meal-rec="${esc(m.id)}"><span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span><span class="meal-slot-record-time">${esc(m.time || '--:--')}</span><span class="meal-slot-record-title">${esc(m.title || m.memo || (mealSlotKey(m.slot) === 'meds' ? '먹었어요' : '기록'))}</span></button>`).join('');
     wrap.querySelectorAll('[data-meal-rec]').forEach(b => b.addEventListener('click', () => {
       const rec = getMeals().find(x => x.id === b.dataset.mealRec);
       if (rec) openMealModal(rec);
@@ -9415,8 +9467,10 @@ html, body { font-family: var(--app-font); }
   }
   function openMealModal(rec, presetSlot) {
     editingMealId = rec ? rec.id : null;
-    mealEditSlot = rec ? (MEAL_SLOTS.some(s => s.key === rec.slot) ? rec.slot : 'breakfast') : (presetSlot || mealDefaultSlot(state.mealDate));
+    mealEditSlot = rec ? getMealSlot(rec.slot).key : (presetSlot || mealDefaultSlot(state.mealDate));
     mealEditPhoto = rec && rec.photo ? rec.photo : '';
+    mealEditWho = rec ? mealWhoOf(rec) : 'together';
+    renderMealWhoPills();
     document.getElementById('sheet-meal-title').textContent = rec ? '식단 기록 수정' : '식단 기록 추가';
     document.getElementById('meal-date').value = rec ? rec.date : state.mealDate;
     const now = new Date();
@@ -9502,17 +9556,19 @@ html, body { font-family: var(--app-font); }
     }
 
     gridEl.innerHTML = MEAL_SLOTS.map(slot => {
-      const items = dayMeals.filter(m => m.slot === slot.key);
+      const items = dayMeals.filter(m => mealSlotKey(m.slot) === slot.key);
       const latest = items.length ? items[items.length - 1] : null;
       const thumb = items.map(m => m.photo).filter(Boolean).pop() || '';
       const badge = items.length > 1 ? `<span class="meal-count-badge">${items.length}건</span>` : '';
+      const rowsHtml = items.slice(0, 3).map(m => `<span class="meal-rec" data-meal-open="${esc(m.id)}">
+             <span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span>
+             <span class="meal-rec-time">${esc(m.time || '--:--')}</span>
+             <span class="meal-rec-title">${esc(m.title || m.memo || (slot.key === 'meds' ? '먹었어요' : '기록'))}</span>
+           </span>`).join('') + (items.length > 3 ? `<span class="meal-more">+${items.length - 3}건 더</span>` : '');
       const body = items.length
-        ? `<span class="meal-card-info">
-             <span class="meal-card-time">${esc(latest.time || '--:--')}${items.length > 1 ? ` · 외 ${items.length - 1}건` : ''}</span>
-             <span class="meal-card-title">${esc(latest.title || latest.memo || (slot.key === 'med' ? '먹었어요' : '기록'))}</span>
-           </span>`
+        ? `<span class="meal-card-info meal-card-rows">${rowsHtml}</span>`
         : `<span class="meal-card-info"><span class="meal-card-hint">눌러서 기록</span></span>`;
-      return `<button type="button" class="meal-card meal-tone-${slot.tone}${slot.key === 'med' ? ' meal-card-med' : ''}${items.length ? ' has-record' : ' is-empty'}" data-meal-slot="${slot.key}" aria-label="${slot.label}${items.length ? ` ${items.length}건 기록` : ' 기록 추가'}">
+      return `<button type="button" class="meal-card meal-tone-${slot.tone}${slot.key === 'meds' ? ' meal-card-med' : ''}${items.length ? ' has-record' : ' is-empty'}" data-meal-slot="${slot.key}" aria-label="${slot.label}${items.length ? ` ${items.length}건 기록` : ' 기록 추가'}">
           <span class="meal-card-head">
             <span class="meal-card-ic" aria-hidden="true">${slot.icon}</span>
             <span class="meal-card-name">${slot.label}</span>
@@ -9524,9 +9580,14 @@ html, body { font-family: var(--app-font); }
           </span>
         </button>`;
     }).join('');
-    gridEl.querySelectorAll('[data-meal-slot]').forEach(b => b.addEventListener('click', () => {
+    gridEl.querySelectorAll('[data-meal-slot]').forEach(b => b.addEventListener('click', (e) => {
       const slotKey = b.dataset.mealSlot;
-      const list = getMealsByDate(state.mealDate).filter(m => m.slot === slotKey).sort(mealTimeCompare);
+      const rowEl = e.target && e.target.closest ? e.target.closest('[data-meal-open]') : null;
+      if (rowEl) {
+        const picked = getMeals().find(x => x.id === rowEl.dataset.mealOpen);
+        if (picked) { openMealModal(picked); return; }
+      }
+      const list = getMealsByDate(state.mealDate).filter(m => mealSlotKey(m.slot) === slotKey).sort(mealTimeCompare);
       if (list.length) openMealModal(list[list.length - 1]);
       else openMealModal(null, slotKey);
     }));
@@ -9559,10 +9620,10 @@ html, body { font-family: var(--app-font); }
     const time = document.getElementById('meal-time').value || '';
     const title = document.getElementById('meal-title').value.trim();
     const memo = document.getElementById('meal-memo').value.trim();
-    if (!title && !memo && !mealEditPhoto && mealEditSlot !== 'med') { document.getElementById('meal-title').focus(); return; }
+    if (!title && !memo && !mealEditPhoto && mealEditSlot !== 'meds') { document.getElementById('meal-title').focus(); return; }
     const id = editingMealId || uid('meal');
     const prev = editingMealId ? getMeals().find(m => m.id === editingMealId) : null;
-    const rec = { id, date, slot: mealEditSlot, time, title, memo, photo: mealEditPhoto || '', updatedAt: today };
+    const rec = { id, date, slot: mealEditSlot, who: mealEditWho, time, title, memo, photo: mealEditPhoto || '', updatedAt: today };
     if (prev && prev.createdAt) rec.createdAt = prev.createdAt;
     try {
       localStorage.setItem('meal:' + id, JSON.stringify(rec));
