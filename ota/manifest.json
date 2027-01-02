@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.6",
-  "note": "식단 결제자·금액 · 기념일 폴더 수정 · 목표·교훈 · 부산 날씨 💳🎯🌤️",
+  "version": "2027.01.02.7",
+  "note": "유튜브 3열 격자·2단 탭 · 기념일 종료일 설정 📺📅",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "b47f15ada0f6c6fa72c22bd9abd307f0d9184e6927f8adf6353d576a3599836f"
+      "sha256": "dee9da687a901564f1499dfc2dd93a3d0834283f9ae2a3a623f7dbf970ef626d"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
