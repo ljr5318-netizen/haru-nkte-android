@@ -1121,7 +1121,7 @@ button, input, textarea, select {
 /* D-Day folder chips & badges (2027-01-02) */
 .dday-folder-bar { display: flex; align-items: flex-start; gap: 8px; }
 .dday-folder-bar .chip-row { flex: 1; min-width: 0; margin-bottom: 12px; }
-.dd-folder-manage { background: var(--fill-strong); color: var(--text); white-space: nowrap; }
+.dd-folder-manage { background: var(--fill-strong); color: var(--text); white-space: nowrap; flex-shrink: 0; }
 .dd-chip-cnt { font-size: 11px; opacity: .72; font-weight: 700; margin-left: 2px; }
 .dd-folder-badge { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--fill-strong); color: var(--text); margin-right: 6px; vertical-align: 1px; }
 .dday-row { padding: 8px 8px 8px 10px; gap: 6px; }
@@ -1294,8 +1294,11 @@ button, input, textarea, select {
   box-shadow: 0 10px 24px rgb(255 111 163 / .38) !important;
   position: relative; z-index: 30; opacity: .96;
 }
-.order-edit-btn, .dd-order-btn { background: var(--fill-strong); color: var(--text); white-space: nowrap; }
+.order-edit-btn, .dd-order-btn { background: var(--fill-strong); color: var(--text); white-space: nowrap; flex-shrink: 0; }
 .order-edit-btn.active, .dd-order-btn.active { background: #FF6FA3; color: #FFFFFF; }
+/* 폴더 칩 바 안의 ↕ 순서 편집 버튼 (칩과 같은 둥근 알약, 절대 줄바꿈 없음) */
+.chip-row .order-edit-btn, .chip-row .hb-order-btn { flex-shrink: 0; white-space: nowrap; height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--fill-strong); color: var(--text); }
+.chip-row .order-edit-btn.active, .chip-row .hb-order-btn.active { background: #FF6FA3; color: #FFFFFF; }
 .dd-reorder-mode .dday-open-btn { pointer-events: none; }
 .dd-reorder-mode .dday-row { cursor: grab; }
 .dd-reorder-mode .ord-pair-wrap { display: none; }
@@ -1328,6 +1331,8 @@ button, input, textarea, select {
 @media (prefers-color-scheme: dark) { .hn-search-fab { background: rgba(34, 38, 46, .72); } }
 .hn-search-fab:active { transform: scale(.94); }
 .top-bar { padding-right: 50px !important; }
+.top-bar > div:first-child { min-width: 0; flex: 1 1 auto; }
+.top-bar .btn, .top-bar .icon-btn, .top-bar .top-actions { flex-shrink: 0; white-space: nowrap; }
 .home-top { padding-right: 58px !important; }
 .ctab-card { padding: 14px 16px; margin-bottom: 10px; }
 .ctab-card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
@@ -1629,6 +1634,7 @@ button, input, textarea, select {
   gap: 8px;
   margin-bottom: 12px;
 }
+.chk-detail-bar > .btn { flex-shrink: 0; white-space: nowrap; }
 .chk-detail-title {
   font-size: 20px;
   font-weight: 800;
@@ -2397,7 +2403,7 @@ html, body { font-family: var(--app-font); }
 /* 습관: 목록 바 + 순서 편집 토글 */
 .hb-list-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
 .hb-list-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
-.hb-order-btn { background: var(--fill); color: var(--quiet); height: 32px; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.hb-order-btn { background: var(--fill-strong); color: var(--text); height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .hb-order-btn.active { background: #FF6FA3; color: #FFFFFF; }
 
 /* 습관: 2열 파스텔 둥근 정사각 타일 그리드 */
@@ -2939,7 +2945,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">할일</h1>
         <div class="top-sub" id="todo-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="todo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="todo">+ 폴더</button><button class="icon-btn primary" id="btn-add-todo" type="button" aria-label="할일 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="icon-btn primary" id="btn-add-todo" type="button" aria-label="할일 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -2949,7 +2955,7 @@ html, body { font-family: var(--app-font); }
       <button class="btn primary" id="todo-quick-btn" type="button">추가</button>
     </div>
 
-    <div class="chip-row" id="todo-chips"></div>
+    <div class="chip-row" id="todo-chips"><button class="btn small order-edit-btn" type="button" id="todo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button></div>
 
     <div class="card" id="todo-active-card">
       <div class="section-head">
@@ -2976,7 +2982,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">루틴</h1>
         <div class="top-sub" id="rt-top-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="routine-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="routine">+ 폴더</button><button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -3015,7 +3021,7 @@ html, body { font-family: var(--app-font); }
       <div class="hr-cal-summary" id="rt-cal-summary"></div>
     </div>
     <div class="week-strip" id="rt-week-strip"></div>
-    <div class="chip-row" id="rt-chips"></div>
+    <div class="chip-row" id="rt-chips"><button class="btn small order-edit-btn" type="button" id="routine-order-edit-btn" aria-pressed="false">↕ 순서 편집</button></div>
     <div id="rt-groups"></div>
   </section>
 
@@ -3027,7 +3033,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">습관</h1>
         <div class="top-sub" id="hb-top-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="habit">+ 폴더</button><button class="icon-btn primary" id="btn-add-habit" type="button" aria-label="습관 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="icon-btn primary" id="btn-add-habit" type="button" aria-label="습관 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -3069,10 +3075,9 @@ html, body { font-family: var(--app-font); }
       <div class="hr-cal-summary" id="hb-cal-summary"></div>
     </div>
     <div class="week-strip" id="hb-week-strip"></div>
-    <div class="chip-row" id="hb-chips"></div>
+    <div class="chip-row" id="hb-chips"><button type="button" class="btn small hb-order-btn" id="hb-order-edit-btn" aria-pressed="false">↕ 순서 편집</button></div>
     <div class="hb-list-bar">
       <span class="hb-list-count" id="hb-list-count"></span>
-      <button type="button" class="btn small hb-order-btn" id="hb-order-edit-btn" aria-pressed="false">↕ 순서 편집</button>
     </div>
     <div id="habit-list"></div>
 
@@ -3101,7 +3106,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">메모</h1>
         <div class="top-sub" id="memo-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="memo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="memo">+ 폴더</button><button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -3111,7 +3116,7 @@ html, body { font-family: var(--app-font); }
       <input class="search-input" id="memo-search" type="search" placeholder="메모 검색">
     </div>
 
-    <div class="chip-row" id="memo-chips"></div>
+    <div class="chip-row" id="memo-chips"><button class="btn small order-edit-btn" type="button" id="memo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button></div>
 
     <div id="memo-pinned-section" style="display:none;">
       <div class="section-head">
@@ -3201,7 +3206,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">일기</h1>
         <div class="top-sub" id="diary-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="diary">+ 폴더</button><button class="btn small" id="diary-go-today" type="button">오늘</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" id="diary-go-today" type="button">오늘</button></div>
     </div>
 
     <div class="card diary-cal-card diary-pastel-cal" id="diary-cal-card">
@@ -5165,8 +5170,8 @@ html, body { font-family: var(--app-font); }
       ...TODO_FILTERS.map(f => ({ key: f, label: f })),
       ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(t => !t.done && t.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.todoFilter === c.key ? 'active' : ''}" data-tf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
-      `<button type="button" class="chip" id="btn-manage-tfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    setChipRowHtml(chipsEl, chipItems.map(c => `<button type="button" class="chip ${state.todoFilter === c.key ? 'active' : ''}" data-tf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-tfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`, 'todo-order-edit-btn');
     chipsEl.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { state.todoFilter = b.dataset.tf; saveSession(); renderTodos(); }));
     document.getElementById('btn-manage-tfolders').addEventListener('click', () => { renderTodoFolderList(); openSheet('sheet-tfolder'); });
     bindFolderChipDrag(chipsEl, getTodoFolders, 'tfolder:', () => renderTodos());
@@ -5419,8 +5424,8 @@ html, body { font-family: var(--app-font); }
         { key: '전체', label: `전체 ${allRoutines.length}` },
         ...rFolders.map(f => ({ key: f.name, label: `${f.name} ${allRoutines.filter(r => r.folder === f.name).length}`, folderId: f.id }))
       ];
-      rtChips.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.rtFolder === c.key ? 'active' : ''}" data-rf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
-        `<button type="button" class="chip" id="btn-manage-rfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+      setChipRowHtml(rtChips, chipItems.map(c => `<button type="button" class="chip ${state.rtFolder === c.key ? 'active' : ''}" data-rf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
+        `<button type="button" class="chip" id="btn-manage-rfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`, 'routine-order-edit-btn');
       rtChips.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', () => {
         state.rtFolder = b.dataset.rf;
         sessionStorage.setItem('hn:rtFolder', state.rtFolder);
@@ -5585,8 +5590,8 @@ html, body { font-family: var(--app-font); }
       { key: '전체', label: `전체 ${allHabits.length}` },
       ...folders.map(f => ({ key: f.name, label: `${f.name} ${allHabits.filter(h => h.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.hbFolder === c.key ? 'active' : ''}" data-hf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
-      `<button type="button" class="chip" id="btn-manage-hfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    setChipRowHtml(chipsEl, chipItems.map(c => `<button type="button" class="chip ${state.hbFolder === c.key ? 'active' : ''}" data-hf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-hfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`, 'hb-order-edit-btn');
     chipsEl.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => {
       state.hbFolder = b.dataset.hf;
       sessionStorage.setItem('hn:hbFolder', state.hbFolder);
@@ -6110,8 +6115,8 @@ html, body { font-family: var(--app-font); }
       { key: '고정', label: `고정 ${allMemos.filter(m => m.pinned).length}` },
       ...folders.map(f => ({ key: f.name, label: `${f.name} ${allMemos.filter(m => m.category === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = allCats.map(c => `<button type="button" class="chip ${state.memoCat === c.key ? 'active' : ''}" data-cat="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
-      `<button type="button" class="chip" id="btn-manage-folders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    setChipRowHtml(chipsEl, allCats.map(c => `<button type="button" class="chip ${state.memoCat === c.key ? 'active' : ''}" data-cat="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-folders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`, 'memo-order-edit-btn');
     chipsEl.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { state.memoCat = b.dataset.cat; saveSession(); renderMemos(); }));
     document.getElementById('btn-manage-folders').addEventListener('click', () => { renderFolderList(); openSheet('sheet-folder'); });
     bindFolderChipDrag(chipsEl, getMemoFolders, 'mfolder:', () => renderMemos());
@@ -9480,6 +9485,14 @@ html, body { font-family: var(--app-font); }
       localStorage.setItem(prefix + it.id, JSON.stringify({ ...it, order: i }));
     });
     return true;
+  }
+  // 칩 바를 다시 그릴 때 안에 둔 ↕ 순서 편집 버튼(keepId)은 지우지 않고 칩 뒤에 이어 붙인다.
+  function setChipRowHtml(chipsEl, html, keepId) {
+    if (!chipsEl) return;
+    const keep = keepId ? document.getElementById(keepId) : null;
+    [...chipsEl.children].forEach(c => { if (c !== keep) c.remove(); });
+    if (keep && keep.parentElement === chipsEl) keep.insertAdjacentHTML('beforebegin', html);
+    else chipsEl.insertAdjacentHTML('beforeend', html);
   }
   function syncOrderEditBtn(ids, on) {
     (Array.isArray(ids) ? ids : [ids]).forEach(id => {
