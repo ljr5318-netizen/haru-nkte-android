@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.4",
-  "note": "유튜브 자동 이어보기 지원 📺",
+  "version": "2027.01.02.5",
+  "note": "캘린더 .ics · 유튜브 19채널 · 식단 F/모임/경조사 📺💳",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "e91b31a050847c048e05bec49f9ec42abc17983f16da0f55aa04cd60881ddd81"
+      "sha256": "1f119bfa4bd2644c5d557f8d0cd9204a71bb90c63fab71c2d9e1e02c7038cf7f"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
