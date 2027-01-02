@@ -1,0 +1,34 @@
+{
+  "version": "2027.01.02.1",
+  "note": "앱 내 자동 업데이트 첫 버전 (살림노트 메모 · 유튜브 회전 · 5종 게임)",
+  "files": {
+    "index.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
+      "sha256": "8697ea59117cf4d776b43d91eb5101326028b4f78705ace73ac1c83c1f79f1b5"
+    },
+    "apps/home-life.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
+      "sha256": "12c6f6f3b41d2d9c2968977a97e64bc3f44e270ce2054716ff61a59594713d5a"
+    },
+    "games/cozy-farm.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/games/cozy-farm.html",
+      "sha256": "5d58146413b44eacfdc84b587a25c27c36b8a279bf418aa971a053e8395cffc1"
+    },
+    "games/lumina-school.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/games/lumina-school.html",
+      "sha256": "f4affbd2038d6c3a4c6df4f5b005f6181101216812f577bb81de5bdb9944d273"
+    },
+    "games/bubble-arcade.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/games/bubble-arcade.html",
+      "sha256": "7f58e93853a27d9ab2d988524c17854f3a59d17da0896fbd794ce29500bd4842"
+    },
+    "games/fairy-run-park.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/games/fairy-run-park.html",
+      "sha256": "45ac8da7c582c53d6a7816a8fe2b68cf5a6200fec7440fadecb5ff845acfe9e9"
+    },
+    "games/cozy-cafe.html": {
+      "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/games/cozy-cafe.html",
+      "sha256": "e2ae740962572e3664867d6508096ae50e089c5b521022de0a3f449127a9e137"
+    }
+  }
+}

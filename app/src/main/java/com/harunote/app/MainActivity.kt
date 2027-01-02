@@ -27,6 +27,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -34,6 +35,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,13 +45,54 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
 
 class MainActivity : AppCompatActivity() {
+
+    companion object {
+        // 앱에 내장된(assets) 화면 번들의 기본 버전. ota/manifest.json 의 version 과 비교한다.
+        private const val OTA_BUILTIN_VERSION = "2027.01.02.1"
+        private const val OTA_MANIFEST_URL = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/ota/manifest.json"
+        private const val OTA_URL_PREFIX = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/"
+        private const val OTA_PREFS = "harunote_ota"
+        private const val OTA_KEY_VERSION = "ota_version"
+        private const val OTA_KEY_MIGRATED = "legacy_migrated"
+        private const val OTA_KEY_PENDING = "legacy_pending"
+        private const val OTA_TIMEOUT_MS = 10_000
+        private const val OTA_MAX_FILE_BYTES = 8L * 1024L * 1024L
+        // 메인 WebView 는 이 가상 https origin 으로 로드한다.
+        // (file:///android_asset/ URL 은 shouldInterceptRequest 가 호출되지 않아 OTA 파일로 바꿔치기할 수 없다)
+        private const val APP_HOST = "appassets.androidplatform.net"
+        private const val APP_BASE_URL = "https://appassets.androidplatform.net/"
+        private const val APP_INDEX_URL = "https://appassets.androidplatform.net/index.html"
+        private const val ASSET_BASE_URL = "file:///android_asset/"
+        private val OTA_PATH_PATTERN = Regex("^(index\\.html|apps/home-life\\.html|games/[a-z0-9_-]+\\.html)$")
+        private val ASSET_REL_PATTERN = Regex("^[A-Za-z0-9_./-]+$")
+        private val SHA256_PATTERN = Regex("^[0-9a-f]{64}$")
+        private const val BACK_EXIT_WINDOW_MS = 2000L
+    }
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraImageUri: Uri? = null
+
+    // 인앱 OTA 상태
+    private val otaLock = Any()
+    @Volatile
+    private var otaRunning = false
+    @Volatile
+    private var legacyDelivered = false
+    @Volatile
+    private var legacyDumpPhase = false
+    private var lastBackPressTime = 0L
 
     // 유튜브 플레이어 Dialog 상태 (회전·전체화면 복구용)
     private var ytDialog: Dialog? = null
@@ -151,6 +194,8 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
                 if (!request.isForMainFrame) return false
+                // 앱 내부(가상 https origin) 이동은 WebView 안에서 처리한다
+                if (url.startsWith(APP_BASE_URL)) return false
                 if (!url.startsWith("http://") && !url.startsWith("https://")) return false
                 return try {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
@@ -161,6 +206,12 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                     false
                 }
+            }
+
+            // 인앱 OTA: 가상 https origin 요청을 여기서 파일로 돌려준다.
+            // 1) filesDir/ota/<경로> 파일이 있으면 그 파일, 2) 없으면 APK 내장 assets/<경로>.
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                return interceptAppRequest(request?.url)
             }
         }
         // 식단 사진 · 기념일 스토리 사진의 <input type="file" accept="image/*"> 가
@@ -202,17 +253,325 @@ class MainActivity : AppCompatActivity() {
             }
         }
         webView.addJavascriptInterface(WidgetBridge(this), "AndroidBridge")
-        webView.loadUrl("file:///android_asset/index.html")
+        startAppLoad()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    finish()
+                // JS가 먼저 처리한다: 게임 닫기 → 열린 시트 닫기 → 체크 하위 폴더 → 이전 탭 → 홈.
+                // "true" 면 앱을 유지, "false"(홈 최상위)면 2초 안에 한 번 더 눌러야 종료한다.
+                webView.evaluateJavascript("window.hnHandleBack ? window.hnHandleBack() : false") { result ->
+                    if (result == "true") {
+                        lastBackPressTime = 0L
+                        return@evaluateJavascript
+                    }
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackPressTime <= BACK_EXIT_WINDOW_MS) {
+                        lastBackPressTime = 0L
+                        finish()
+                    } else {
+                        lastBackPressTime = now
+                        Toast.makeText(this@MainActivity, "한 번 더 누르면 종료돼요", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         })
+    }
+
+    // ===== 2027-01-02: 인앱 OTA — 가상 https origin 제공 + 레거시 저장소 1회 이전 =====
+
+    private fun otaPrefs() = getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE)
+
+    private fun otaDir(): File = File(filesDir, "ota")
+
+    private fun isAllowedOtaPath(relPath: String): Boolean {
+        if (relPath.isEmpty() || relPath.length > 120) return false
+        if (relPath.contains("..") || relPath.startsWith("/") || relPath.contains('\\')) return false
+        return OTA_PATH_PATTERN.matches(relPath)
+    }
+
+    private fun hasOtaBundle(): Boolean = File(otaDir(), "index.html").isFile
+
+    private fun currentOtaVersion(): String {
+        if (!hasOtaBundle()) return OTA_BUILTIN_VERSION
+        val saved = otaPrefs().getString(OTA_KEY_VERSION, OTA_BUILTIN_VERSION) ?: OTA_BUILTIN_VERSION
+        return if (saved.isBlank()) OTA_BUILTIN_VERSION else saved
+    }
+
+    private fun startAppLoad() {
+        if (otaPrefs().getBoolean(OTA_KEY_MIGRATED, false)) {
+            webView.loadUrl(APP_INDEX_URL)
+            return
+        }
+        // 설치 후 첫 실행: 예전 file:///android_asset 저장소(localStorage 전체)를 한 번 덤프해
+        // 새 https origin 으로 옮긴다. (기록 100% 보존)
+        legacyDelivered = false
+        legacyDumpPhase = true
+        webView.loadUrl(ASSET_BASE_URL + "index.html")
+        webView.postDelayed({
+            if (!legacyDelivered && !isFinishing && !isDestroyed) {
+                // 덤프 응답이 없어도 앱은 열어 준다. (이전은 다음 실행에 다시 시도)
+                legacyDumpPhase = false
+                webView.loadUrl(APP_INDEX_URL)
+            }
+        }, 6000)
+    }
+
+    private fun loadAppAfterLegacyDump() {
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) webView.loadUrl(APP_INDEX_URL)
+        }
+    }
+
+    private fun mimeFor(rel: String): String = when {
+        rel.endsWith(".html", true) || rel.endsWith(".htm", true) -> "text/html"
+        rel.endsWith(".woff2", true) -> "font/woff2"
+        rel.endsWith(".woff", true) -> "font/woff"
+        rel.endsWith(".png", true) -> "image/png"
+        rel.endsWith(".svg", true) -> "image/svg+xml"
+        rel.endsWith(".css", true) -> "text/css"
+        rel.endsWith(".js", true) -> "application/javascript"
+        else -> "application/octet-stream"
+    }
+
+    private fun notFoundResponse(): WebResourceResponse {
+        return WebResourceResponse(
+            "text/plain", "UTF-8", 404, "Not Found",
+            mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(ByteArray(0))
+        )
+    }
+
+    private fun interceptAppRequest(uri: Uri?): WebResourceResponse? {
+        val u = uri ?: return null
+        if (u.scheme != "https" || u.host != APP_HOST) return null
+        var rel = u.path ?: "/"
+        while (rel.startsWith("/")) rel = rel.substring(1)
+        if (rel.isEmpty()) rel = "index.html"
+        if (rel.contains("..") || rel.contains('\\') || rel.length > 160 || !ASSET_REL_PATTERN.matches(rel)) {
+            return notFoundResponse()
+        }
+        return try {
+            // 1) OTA 로 받아 둔 HTML 이 있으면 같은 경로에 그 파일을 돌려준다
+            if (isAllowedOtaPath(rel)) {
+                val otaFile = File(otaDir(), rel)
+                val base = otaDir().canonicalPath + File.separator
+                if (otaFile.isFile && otaFile.length() > 0L && otaFile.canonicalPath.startsWith(base)) {
+                    val headers = HashMap<String, String>()
+                    headers["Cache-Control"] = "no-store, no-cache"
+                    return WebResourceResponse("text/html", "UTF-8", 200, "OK", headers, FileInputStream(otaFile))
+                }
+            }
+            // 2) 없으면 APK 내장 assets 로 fallback
+            val stream = try {
+                assets.open(rel)
+            } catch (_: Exception) {
+                return notFoundResponse()
+            }
+            val mime = mimeFor(rel)
+            val enc: String? = if (mime.startsWith("text/")) "UTF-8" else null
+            val headers = HashMap<String, String>()
+            headers["Cache-Control"] = "no-store, no-cache"
+            WebResourceResponse(mime, enc, 200, "OK", headers, stream)
+        } catch (_: Exception) {
+            notFoundResponse()
+        }
+    }
+
+    private fun deleteRecursively(target: File) {
+        try {
+            if (target.isDirectory) target.listFiles()?.forEach { deleteRecursively(it) }
+            target.delete()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun emitOtaEvent(event: JSONObject) {
+        val payload = event.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        runOnUiThread {
+            try {
+                webView.evaluateJavascript("window.onOtaEvent && window.onOtaEvent($payload);", null)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun emitOtaError(message: String) {
+        try {
+            emitOtaEvent(JSONObject().put("status", "error").put("message", message))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun openHttp(urlStr: String, accept: String?): HttpURLConnection {
+        val conn = URL(urlStr).openConnection() as HttpURLConnection
+        conn.connectTimeout = OTA_TIMEOUT_MS
+        conn.readTimeout = OTA_TIMEOUT_MS
+        conn.instanceFollowRedirects = true
+        conn.useCaches = false
+        conn.setRequestProperty("Cache-Control", "no-cache")
+        if (accept != null) conn.setRequestProperty("Accept", accept)
+        return conn
+    }
+
+    private fun httpGetText(urlStr: String): String {
+        var conn: HttpURLConnection? = null
+        var input: InputStream? = null
+        try {
+            conn = openHttp(urlStr, "application/json, text/plain, */*")
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
+            input = conn.inputStream
+            val bytes = input.readBytes()
+            if (bytes.size > 512 * 1024) throw IOException("업데이트 정보가 너무 큼")
+            return String(bytes, Charsets.UTF_8)
+        } finally {
+            try { input?.close() } catch (_: Exception) {}
+            try { conn?.disconnect() } catch (_: Exception) {}
+        }
+    }
+
+    private fun downloadToFile(urlStr: String, outFile: File, expectedSha256: String) {
+        var conn: HttpURLConnection? = null
+        var input: InputStream? = null
+        var output: FileOutputStream? = null
+        try {
+            conn = openHttp(urlStr, "*/*")
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) throw IOException("HTTP $code")
+            outFile.parentFile?.mkdirs()
+            input = conn.inputStream
+            output = FileOutputStream(outFile)
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buf = ByteArray(16 * 1024)
+            var total = 0L
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                total += n
+                if (total > OTA_MAX_FILE_BYTES) throw IOException("파일이 너무 큼")
+                digest.update(buf, 0, n)
+                output.write(buf, 0, n)
+            }
+            output.flush()
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!hex.equals(expectedSha256, ignoreCase = true)) throw IOException("체크섬 불일치")
+        } finally {
+            try { output?.close() } catch (_: Exception) {}
+            try { input?.close() } catch (_: Exception) {}
+            try { conn?.disconnect() } catch (_: Exception) {}
+        }
+    }
+
+    private fun performOtaUpdate() {
+        emitOtaEvent(JSONObject().put("status", "checking"))
+        val rawManifest = try {
+            httpGetText(OTA_MANIFEST_URL + "?t=" + System.currentTimeMillis())
+        } catch (e: Exception) {
+            emitOtaError("인터넷 연결을 확인해 주세요 (" + (e.message ?: "네트워크 오류") + ")")
+            return
+        }
+        val manifest = try {
+            JSONObject(rawManifest)
+        } catch (_: Exception) {
+            emitOtaError("업데이트 정보를 읽지 못했어요.")
+            return
+        }
+        val version = manifest.optString("version").trim()
+        val note = manifest.optString("note").trim()
+        val files = manifest.optJSONObject("files")
+        if (version.isEmpty() || version.length > 40 || files == null || files.length() == 0) {
+            emitOtaError("업데이트 정보가 올바르지 않아요.")
+            return
+        }
+        // 1) 경로·URL·해시를 전부 먼저 검증한다 (하나라도 이상하면 아무것도 받지 않는다)
+        val entries = ArrayList<Triple<String, String, String>>()
+        val keys = files.keys()
+        while (keys.hasNext()) {
+            val rel = keys.next()
+            if (!isAllowedOtaPath(rel)) {
+                emitOtaError("허용되지 않은 파일 경로: " + rel)
+                return
+            }
+            val item = files.optJSONObject(rel)
+            if (item == null) {
+                emitOtaError("업데이트 정보 형식이 올바르지 않아요: " + rel)
+                return
+            }
+            val url = item.optString("url").trim()
+            val sha = item.optString("sha256").trim().lowercase()
+            if (!url.startsWith(OTA_URL_PREFIX) || url.contains("..") || !url.startsWith("https://")) {
+                emitOtaError("허용되지 않은 주소: " + rel)
+                return
+            }
+            if (!SHA256_PATTERN.matches(sha)) {
+                emitOtaError("해시 값이 올바르지 않아요: " + rel)
+                return
+            }
+            entries.add(Triple(rel, url, sha))
+        }
+        if (entries.none { it.first == "index.html" }) {
+            emitOtaError("업데이트 정보에 index.html 이 없어요.")
+            return
+        }
+
+        // 2) 이미 같은 버전이면 건너뛴다 (설치된 파일이 온전할 때만)
+        val dir = otaDir()
+        val installed = currentOtaVersion()
+        if (version == installed) {
+            val complete = !hasOtaBundle() || entries.all {
+                val f = File(dir, it.first)
+                f.isFile && f.length() > 0L
+            }
+            if (complete) {
+                emitOtaEvent(JSONObject().put("status", "latest").put("version", version))
+                return
+            }
+        }
+
+        // 3) 임시 폴더에 전부 내려받고 SHA-256 전수 검증 (하나라도 실패하면 기존 앱은 손대지 않는다)
+        val tmpDir = File(filesDir, "ota_tmp")
+        deleteRecursively(tmpDir)
+        if (!tmpDir.mkdirs()) {
+            emitOtaError("저장 공간을 만들지 못했어요.")
+            return
+        }
+        val baseTmp = tmpDir.canonicalPath + File.separator
+        val total = entries.size
+        entries.forEachIndexed { idx, (rel, url, sha) ->
+            emitOtaEvent(
+                JSONObject().put("status", "progress").put("done", idx).put("total", total).put("name", rel)
+            )
+            val target = File(tmpDir, rel)
+            if (!target.canonicalPath.startsWith(baseTmp)) {
+                deleteRecursively(tmpDir)
+                emitOtaError("허용되지 않은 경로: " + rel)
+                return
+            }
+            try {
+                downloadToFile(url, target, sha)
+            } catch (e: Exception) {
+                deleteRecursively(tmpDir)
+                emitOtaError("내려받기 실패 (" + rel + "): " + (e.message ?: "오류"))
+                return
+            }
+        }
+
+        // 4) 원자적 교체: 기존 ota → ota_old 백업, ota_tmp → ota, 성공하면 백업 삭제
+        val oldDir = File(filesDir, "ota_old")
+        deleteRecursively(oldDir)
+        try {
+            if (dir.exists() && !dir.renameTo(oldDir)) throw IOException("기존 폴더를 옮기지 못했어요")
+            if (!tmpDir.renameTo(dir)) {
+                if (oldDir.exists()) oldDir.renameTo(dir)
+                throw IOException("새 폴더를 적용하지 못했어요")
+            }
+            deleteRecursively(oldDir)
+        } catch (e: Exception) {
+            deleteRecursively(tmpDir)
+            emitOtaError("업데이트 적용 실패: " + (e.message ?: "오류"))
+            return
+        }
+        otaPrefs().edit().putString(OTA_KEY_VERSION, version).apply()
+        emitOtaEvent(JSONObject().put("status", "updated").put("version", version).put("note", note))
     }
 
     private fun openYoutubeApp(videoId: String) {
@@ -488,7 +847,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private class WidgetBridge(private val context: Context) {
+    private inner class WidgetBridge(private val context: Context) {
         @JavascriptInterface
         fun updateWidget(payload: String) {
             try {
@@ -525,6 +884,103 @@ class MainActivity : AppCompatActivity() {
             val act = context as? MainActivity ?: return
             val safeTitle = title.take(120)
             act.runOnUiThread { act.showYoutubePlayerDialog(vid, safeTitle) }
+        }
+
+        // ===== 2027-01-02: 인앱 OTA =====
+
+        /** 현재 화면 번들 버전 정보: { version, builtIn, hasOta } */
+        @JavascriptInterface
+        fun getOtaInfo(): String {
+            return try {
+                JSONObject()
+                    .put("version", currentOtaVersion())
+                    .put("builtIn", OTA_BUILTIN_VERSION)
+                    .put("hasOta", hasOtaBundle())
+                    .toString()
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
+
+        /** 업데이트 확인 → 모두 내려받아 SHA-256 검증 → 원자적 교체. 결과는 window.onOtaEvent(...) 로 전달 */
+        @JavascriptInterface
+        fun checkAndUpdateOta() {
+            synchronized(otaLock) {
+                if (otaRunning) return
+                otaRunning = true
+            }
+            Thread {
+                try {
+                    performOtaUpdate()
+                } catch (e: Exception) {
+                    emitOtaError("업데이트 중 오류: " + (e.message ?: "알 수 없음"))
+                } finally {
+                    synchronized(otaLock) { otaRunning = false }
+                }
+            }.start()
+        }
+
+        /** 내장 버전으로 복구: ota 폴더 삭제 + 버전 초기화 (기록은 그대로) */
+        @JavascriptInterface
+        fun resetOta(): Boolean {
+            return try {
+                synchronized(otaLock) {
+                    deleteRecursively(otaDir())
+                    deleteRecursively(File(filesDir, "ota_tmp"))
+                    deleteRecursively(File(filesDir, "ota_old"))
+                    otaPrefs().edit().remove(OTA_KEY_VERSION).apply()
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        // ===== 2027-01-02: 예전 file:// 저장소를 새 https origin 으로 1회 이전 =====
+
+        @JavascriptInterface
+        fun isLegacyDumpMode(): Boolean = legacyDumpPhase
+
+        @JavascriptInterface
+        fun deliverLegacyStorage(json: String) {
+            legacyDumpPhase = false
+            try {
+                File(filesDir, "legacy_storage.json").writeText(json, Charsets.UTF_8)
+                otaPrefs().edit().putBoolean(OTA_KEY_PENDING, true).apply()
+            } catch (_: Exception) {
+                try {
+                    // 덤프 저장 실패 시엔 이전을 포기하고 바로 새 페이지를 연다 (기존 원본은 그대로 남음)
+                    otaPrefs().edit().putBoolean(OTA_KEY_MIGRATED, true).apply()
+                } catch (_: Exception) {
+                }
+            }
+            legacyDelivered = true
+            loadAppAfterLegacyDump()
+        }
+
+        @JavascriptInterface
+        fun takeLegacyStorage(): String {
+            return try {
+                if (!otaPrefs().getBoolean(OTA_KEY_PENDING, false)) return ""
+                val file = File(filesDir, "legacy_storage.json")
+                if (!file.isFile) return "{}"
+                file.readText(Charsets.UTF_8)
+            } catch (_: Exception) {
+                ""
+            }
+        }
+
+        @JavascriptInterface
+        @Suppress("UNUSED_PARAMETER")
+        fun confirmLegacyApplied(count: Int) {
+            try {
+                otaPrefs().edit()
+                    .putBoolean(OTA_KEY_MIGRATED, true)
+                    .putBoolean(OTA_KEY_PENDING, false)
+                    .apply()
+                File(filesDir, "legacy_storage.json").delete()
+            } catch (_: Exception) {
+            }
         }
     }
 }
