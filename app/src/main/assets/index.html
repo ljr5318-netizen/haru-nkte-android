@@ -1259,6 +1259,76 @@ button, input, textarea, select {
 .tabmgr-emoji-chip { width: 38px; height: 36px; border: 1px solid var(--fill-strong); border-radius: 10px; background: var(--card); font-size: 18px; cursor: pointer; padding: 0; }
 .tabmgr-emoji-chip.active { box-shadow: 0 0 0 2px var(--key); }
 .tabmgr-reset-btn { width: 100%; margin-top: 12px; }
+
+/* ===== 2027-01-02: 하단 고정 탭 선택 + 공통 드래그 순서 편집 ===== */
+.view:not(.active) { display: none !important; }
+.tabmgr-pin-card { background: var(--fill); border-radius: var(--radius-part); padding: 12px; margin-bottom: 12px; }
+.tabmgr-pin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tabmgr-pin-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.tabmgr-pin-reset { border: 1px solid var(--fill-strong); background: var(--card); color: var(--text); border-radius: 9px; height: 28px; padding: 0 10px; font-size: 11.5px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.tabmgr-pin-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; align-items: center; }
+.tabmgr-pin-chip { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 999px; background: #FFE4EF; color: #C2255C; border: 1.5px solid #FF6FA3; font-size: 12px; font-weight: 800; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .tabmgr-pin-chip { background: rgb(255 111 163 / .20); color: #FFB0CC; } }
+.tabmgr-pin-chip.is-hidden { opacity: .45; border-style: dashed; }
+.tabmgr-pin-num { font-size: 10px; font-weight: 700; opacity: .7; }
+.tabmgr-pin-empty { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.tabmgr-pin-msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: #C2255C; line-height: 1.4; word-break: keep-all; }
+@media (prefers-color-scheme: dark) { .tabmgr-pin-msg { color: #FFB0CC; } }
+.tabmgr-pin-msg:empty { display: none; }
+.tabmgr-pin-btn { min-width: 30px; padding: 0 5px; opacity: .5; }
+.tabmgr-pin-btn.pinned { opacity: 1; background: #FFE4EF; border-color: #FF6FA3; color: #C2255C; }
+@media (prefers-color-scheme: dark) { .tabmgr-pin-btn.pinned { background: rgb(255 111 163 / .24); color: #FFB0CC; } }
+
+/* 공통 드래그 핸들 + 순서 편집 모드 */
+.drag-handle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 40px; flex-shrink: 0; border-radius: 10px;
+  background: var(--fill-strong); color: var(--quiet);
+  font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -2px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.drag-handle:active { cursor: grabbing; background: #FFE4EF; color: #C2255C; }
+@media (prefers-color-scheme: dark) { .drag-handle:active { background: rgb(255 111 163 / .24); color: #FFB0CC; } }
+.is-dragging {
+  transform: scale(1.03); border: 1.5px solid #FF6FA3 !important;
+  box-shadow: 0 10px 24px rgb(255 111 163 / .38) !important;
+  position: relative; z-index: 30; opacity: .96;
+}
+.order-edit-btn, .dd-order-btn { background: var(--fill-strong); color: var(--text); white-space: nowrap; }
+.order-edit-btn.active, .dd-order-btn.active { background: #FF6FA3; color: #FFFFFF; }
+.dd-reorder-mode .dday-open-btn { pointer-events: none; }
+.dd-reorder-mode .dday-row { cursor: grab; }
+.dd-reorder-mode .ord-pair-wrap { display: none; }
+.dd-drag-handle { width: 30px; height: 40px; }
+.hb-drag-handle { display: none; width: 28px; height: 28px; font-size: 17px; border-radius: 8px; letter-spacing: -1px; }
+#habit-list.order-edit .hb-drag-handle { display: inline-flex; }
+.memo-drag-handle { width: 28px; height: 26px; font-size: 16px; border-radius: 8px; letter-spacing: -1px; }
+.todo-drag-handle, .routine-drag-handle { width: 26px; height: 34px; font-size: 16px; border-radius: 8px; letter-spacing: -1px; }
+#view-checklist .chk-drag-handle { display: inline-flex; width: 26px; height: 26px; font-size: 15px; border-radius: 7px; letter-spacing: -1px; align-self: center; }
+.chk-folder-top .chk-drag-handle { width: 26px; height: 30px; }
+.chk-item-row .chk-drag-handle { height: 32px; }
+/* 폴더 필터 칩 롱프레스 가로 드래그 */
+.chip[data-chip-folder] { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chip.chip-dragging { background: #FFE4EF !important; color: #C2255C !important; border-color: #FF6FA3 !important; transform: scale(1.08); box-shadow: 0 6px 16px rgb(255 111 163 / .42); z-index: 5; position: relative; }
+@media (prefers-color-scheme: dark) { .chip.chip-dragging { background: rgb(255 111 163 / .28) !important; color: #FFB0CC !important; } }
+
+/* 항상 보이는 우상단 고정 🔍 통합 검색 버튼 (모든 탭) */
+.hn-search-fab {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--fill-strong);
+  background: rgba(255, 255, 255, .78);
+  color: var(--text); font-size: 19px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  z-index: 45; cursor: pointer; padding: 0;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .16);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) { .hn-search-fab { background: rgba(34, 38, 46, .72); } }
+.hn-search-fab:active { transform: scale(.94); }
+.top-bar { padding-right: 50px !important; }
+.home-top { padding-right: 58px !important; }
 .ctab-card { padding: 14px 16px; margin-bottom: 10px; }
 .ctab-card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
 .ctab-card-body { font-size: 13.5px; color: var(--quiet); white-space: pre-wrap; line-height: 1.5; }
@@ -2544,7 +2614,7 @@ html, body { font-family: var(--app-font); }
 #view-checklist .chk-preview-box { width: 13px; height: 13px; border-width: 1.5px; border-color: var(--tile-bd); border-radius: 4px; margin-top: 2px; flex-shrink: 0; }
 @media (prefers-color-scheme: light) { #view-checklist .chk-preview-box { border-color: rgba(0, 0, 0, .30); } }
 #view-checklist .chk-preview-text { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#view-checklist .chk-folder-empty { font-size: 11.5px; line-height: 1.4; color: var(--text); opacity: .7; padding: 0; }
+#view-checklist .chk-folder-empty { font-size: 11.5px; line-height: 1.4; color: var(--text); opacity: .7; padding: 0 34px 0 0; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
 #view-checklist .chk-folder-foot { margin-top: auto; padding-top: 4px; gap: 6px; }
 #view-checklist .chk-folder-date { font-size: 9.5px; color: var(--text); opacity: .62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #view-checklist .chk-folder-badge {
@@ -2869,7 +2939,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">할일</h1>
         <div class="top-sub" id="todo-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="todo">+ 폴더</button><button class="icon-btn primary" id="btn-add-todo" type="button" aria-label="할일 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="todo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="todo">+ 폴더</button><button class="icon-btn primary" id="btn-add-todo" type="button" aria-label="할일 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -2906,7 +2976,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">루틴</h1>
         <div class="top-sub" id="rt-top-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="routine">+ 폴더</button><button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="routine-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="routine">+ 폴더</button><button class="icon-btn primary" id="btn-add-routine" type="button" aria-label="루틴 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -3031,7 +3101,7 @@ html, body { font-family: var(--app-font); }
         <h1 class="top-title">메모</h1>
         <div class="top-sub" id="memo-sub"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small" type="button" data-open-fm="memo">+ 폴더</button><button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
+      <div style="display:flex;gap:8px;align-items:center;"><button class="btn small order-edit-btn" type="button" id="memo-order-edit-btn" aria-pressed="false">↕ 순서 편집</button><button class="btn small" type="button" data-open-fm="memo">+ 폴더</button><button class="icon-btn primary" id="btn-add-memo" type="button" aria-label="메모 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
       </button></div>
     </div>
@@ -3076,6 +3146,7 @@ html, body { font-family: var(--app-font); }
           <div class="top-sub" id="chk-sub"></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn small order-edit-btn" type="button" id="chk-order-edit-btn" aria-pressed="false">↕ 순서 편집</button>
           <button class="btn small" type="button" id="btn-manage-chklists">+ 폴더</button>
         </div>
       </div>
@@ -3090,6 +3161,7 @@ html, body { font-family: var(--app-font); }
         </button>
         <div class="chk-detail-title" id="chk-section-title">체크리스트</div>
         <button class="btn small" type="button" id="chk-add-subfolder" style="display:none;">+ 하위 폴더</button>
+        <button class="btn small order-edit-btn" type="button" id="chk-order-edit-btn-detail" aria-pressed="false">↕ 순서 편집</button>
         <button class="btn small" type="button" id="chk-detail-manage">관리</button>
       </div>
       <div id="chk-detail-menu" class="chk-toolbar" style="display:none;">
@@ -3278,6 +3350,7 @@ html, body { font-family: var(--app-font); }
     <div class="dday-folder-bar">
       <div class="chip-row" id="dday-chips"></div>
       <button type="button" class="chip dd-folder-manage" id="dday-folder-manage-btn">📁 관리</button>
+      <button type="button" class="chip dd-order-btn" id="dday-order-btn" aria-pressed="false">↕ 순서 편집</button>
     </div>
     <div class="dday-list" id="dday-list"></div>
   </section>
@@ -3329,6 +3402,9 @@ html, body { font-family: var(--app-font); }
     <div id="ctab-body"></div>
   </section>
 </div>
+
+<!-- FLOATING GLOBAL SEARCH (모든 탭 우상단 고정) -->
+<button type="button" class="hn-search-fab" id="hn-search-fab" aria-label="통합 검색" title="통합 검색"><span aria-hidden="true">🔍</span></button>
 
 <!-- Bottom Tab Bar (5 fixed slots) -->
 <nav class="tab-bar" aria-label="탭 메뉴">
@@ -3396,6 +3472,14 @@ html, body { font-family: var(--app-font); }
     <div class="sheet-head">
       <h2 class="sheet-title">탭(폴더) 관리</h2>
       <button class="icon-btn" data-close="sheet-tabs-mgr" type="button" aria-label="닫기"><svg class="glyph"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="tabmgr-pin-card" id="tabmgr-pin-card">
+      <div class="tabmgr-pin-head">
+        <div class="tabmgr-pin-title" id="tabmgr-pin-title">📌 하단 고정 (0/4)</div>
+        <button type="button" class="tabmgr-pin-reset" id="tabmgr-pin-reset">기본값으로</button>
+      </div>
+      <div class="tabmgr-pin-chips" id="tabmgr-pin-chips"></div>
+      <div class="tabmgr-pin-msg" id="tabmgr-pin-msg" role="status" aria-live="polite"></div>
     </div>
     <div class="tabmgr-sec-title" style="margin-top:0;">표시 중인 탭</div>
     <div id="tabmgr-list"></div>
@@ -4259,7 +4343,7 @@ html, body { font-family: var(--app-font); }
     const baseCss = 'border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.24);color:var(--text);border-radius:7px;width:28px;height:23px;font-size:11px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;';
     const upAttr = idx === 0 ? `disabled style="${baseCss}opacity:.28;"` : `style="${baseCss}"`;
     const dnAttr = idx === total - 1 ? `disabled style="${baseCss}opacity:.28;"` : `style="${baseCss}"`;
-    return `<span style="${dirStyle}"><button type="button" ${attr}="-1" data-ord-id="${esc(id)}" ${upAttr} aria-label="위로 이동">▲</button><button type="button" ${attr}="1" data-ord-id="${esc(id)}" ${dnAttr} aria-label="아래로 이동">▼</button></span>`;
+    return `<span class="ord-pair-wrap" style="${dirStyle}"><button type="button" ${attr}="-1" data-ord-id="${esc(id)}" ${upAttr} aria-label="위로 이동">▲</button><button type="button" ${attr}="1" data-ord-id="${esc(id)}" ${dnAttr} aria-label="아래로 이동">▼</button></span>`;
   }
   function swapItemOrder(prefix, allItems, visItems, id, dir) {
     const curIdx = visItems.findIndex(x => x.id === id);
@@ -5065,6 +5149,7 @@ html, body { font-family: var(--app-font); }
   document.getElementById('tfolder-new-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTodoFolder(); });
 
   function renderTodos() {
+    syncOrderEditBtn('todo-order-edit-btn', todoOrderEdit);
     const all = getTodos();
     const folders = getTodoFolders();
     const folderNames = folders.map(f => f.name);
@@ -5078,12 +5163,13 @@ html, body { font-family: var(--app-font); }
     const chipsEl = document.getElementById('todo-chips');
     const chipItems = [
       ...TODO_FILTERS.map(f => ({ key: f, label: f })),
-      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(t => !t.done && t.folder === f.name).length}` }))
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(t => !t.done && t.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.todoFilter === c.key ? 'active' : ''}" data-tf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.todoFilter === c.key ? 'active' : ''}" data-tf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
       `<button type="button" class="chip" id="btn-manage-tfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
     chipsEl.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { state.todoFilter = b.dataset.tf; saveSession(); renderTodos(); }));
     document.getElementById('btn-manage-tfolders').addEventListener('click', () => { renderTodoFolderList(); openSheet('sheet-tfolder'); });
+    bindFolderChipDrag(chipsEl, getTodoFolders, 'tfolder:', () => renderTodos());
 
     const active = all.filter(t => {
       if (t.done) return false;
@@ -5117,6 +5203,7 @@ html, body { font-family: var(--app-font); }
       : `<div class="empty-line">완료한 할일이 없어요.</div>`;
 
     document.querySelectorAll('[data-toggle-todo]').forEach(b => b.addEventListener('click', () => {
+      if (todoOrderEdit) return;
       const t = all.find(x => x.id === b.dataset.toggleTodo);
       if (!t) return;
       const updated = { ...t, done: !t.done };
@@ -5128,9 +5215,14 @@ html, body { font-family: var(--app-font); }
       renderAll();
     }));
     document.querySelectorAll('[data-edit-todo]').forEach(b => b.addEventListener('click', () => {
+      if (todoOrderEdit) return;
       const t = all.find(x => x.id === b.dataset.editTodo);
       if (t) openTodoModal(t);
     }));
+    enableDragReorder(document.getElementById('todo-active-list'), '.check-row', ids => {
+      applyDragOrderToItems(getTodos(), ids, 'todo:');
+      renderTodos();
+    });
   }
 
   function todoRowHtml(t, idx, total, allowMove) {
@@ -5138,7 +5230,8 @@ html, body { font-family: var(--app-font); }
     const folderTag = t.folder ? `<span class="tag c-blue">${esc(t.folder)}</span>` : '';
     const dueText = t.due ? `<span>${t.due === today ? '오늘' : formatDateKo(t.due)}</span>` : '';
     return `
-      <div class="check-row">
+      <div class="check-row" data-drag-id="${esc(t.id)}">
+        ${(todoOrderEdit && allowMove) ? dragReorderHandleHtml(t.id, 'todo-drag-handle') : ''}
         ${allowMove ? ordBtnPairHtml('data-td-move', t.id, idx, total, false) : ''}
         <button type="button" class="check-btn" data-toggle-todo="${esc(t.id)}">
           <span class="check-box ${t.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
@@ -5315,6 +5408,7 @@ html, body { font-family: var(--app-font); }
     state.rtDate = today; saveSession(); renderRoutines(); renderHabits();
   });
   function renderRoutines() {
+    syncOrderEditBtn('routine-order-edit-btn', routineOrderEdit);
     const allRoutines = getRoutines();
     const rFolders = getRoutineFolders();
     const rFolderNames = rFolders.map(f => f.name);
@@ -5323,9 +5417,9 @@ html, body { font-family: var(--app-font); }
     if (rtChips) {
       const chipItems = [
         { key: '전체', label: `전체 ${allRoutines.length}` },
-        ...rFolders.map(f => ({ key: f.name, label: `${f.name} ${allRoutines.filter(r => r.folder === f.name).length}` }))
+        ...rFolders.map(f => ({ key: f.name, label: `${f.name} ${allRoutines.filter(r => r.folder === f.name).length}`, folderId: f.id }))
       ];
-      rtChips.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.rtFolder === c.key ? 'active' : ''}" data-rf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+      rtChips.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.rtFolder === c.key ? 'active' : ''}" data-rf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
         `<button type="button" class="chip" id="btn-manage-rfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
       rtChips.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', () => {
         state.rtFolder = b.dataset.rf;
@@ -5333,6 +5427,7 @@ html, body { font-family: var(--app-font); }
         renderRoutines();
       }));
       document.getElementById('btn-manage-rfolders').addEventListener('click', () => { renderRoutineFolderList(); openSheet('sheet-rfolder'); });
+      bindFolderChipDrag(rtChips, getRoutineFolders, 'rfolder:', () => renderRoutines());
     }
     const routines = state.rtFolder === '전체' ? allRoutines : allRoutines.filter(r => r.folder === state.rtFolder);
     const week = getWeekDates(state.rtDate);
@@ -5383,7 +5478,8 @@ html, body { font-family: var(--app-font); }
               return `<span class="mini-dot ${!sch ? 'off' : (isRoutineDone(ds, r.id) ? 'done' : '')}"></span>`;
             }).join('');
             return `
-              <div class="check-row">
+              <div class="check-row" data-drag-id="${esc(r.id)}">
+                ${routineOrderEdit ? dragReorderHandleHtml(r.id, 'routine-drag-handle') : ''}
                 ${ordBtnPairHtml('data-rt-move', r.id, rIdx, items.length, false)}
                 <button type="button" class="check-btn" data-toggle-rt="${esc(r.id)}">
                   <span class="check-box ${checked ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
@@ -5406,14 +5502,20 @@ html, body { font-family: var(--app-font); }
       renderAll();
     }));
     rtGroups.querySelectorAll('[data-toggle-rt]').forEach(b => b.addEventListener('click', () => {
+      if (routineOrderEdit) return;
       const id = b.dataset.toggleRt;
       setRoutineDone(state.rtDate, id, !isRoutineDone(state.rtDate, id));
       renderAll();
     }));
     rtGroups.querySelectorAll('[data-edit-rt]').forEach(b => b.addEventListener('click', () => {
+      if (routineOrderEdit) return;
       const r = routines.find(x => x.id === b.dataset.editRt);
       if (r) openRoutineModal(r);
     }));
+    enableDragReorder(rtGroups, '.check-row', ids => {
+      applyDragOrderToItems(getRoutines(), ids, 'rt:');
+      renderRoutines();
+    }, { withinParent: true });
   }
 
   function syncHabitFolderSelect(selectedName) {
@@ -5481,9 +5583,9 @@ html, body { font-family: var(--app-font); }
     const chipsEl = document.getElementById('hb-chips');
     const chipItems = [
       { key: '전체', label: `전체 ${allHabits.length}` },
-      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allHabits.filter(h => h.folder === f.name).length}` }))
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allHabits.filter(h => h.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.hbFolder === c.key ? 'active' : ''}" data-hf="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.hbFolder === c.key ? 'active' : ''}" data-hf="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
       `<button type="button" class="chip" id="btn-manage-hfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
     chipsEl.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => {
       state.hbFolder = b.dataset.hf;
@@ -5491,6 +5593,7 @@ html, body { font-family: var(--app-font); }
       renderHabits();
     }));
     document.getElementById('btn-manage-hfolders').addEventListener('click', () => { renderHabitFolderList(); openSheet('sheet-hfolder'); });
+    bindFolderChipDrag(chipsEl, getHabitFolders, 'hfolder:', () => renderHabits());
 
     const habits = state.hbFolder === '전체' ? allHabits : allHabits.filter(h => h.folder === state.hbFolder);
     const week = getWeekDates(state.rtDate);
@@ -5563,8 +5666,9 @@ html, body { font-family: var(--app-font); }
           </span>`
         : '';
       return `
-        <div class="card habit-card hb-tile hb-tone-${tone}${applies ? '' : ' rest-day'}" data-hb-card="${esc(h.id)}" data-hb-applies="${applies ? '1' : '0'}" data-hb-repeat-type="${repeatType}" data-hb-tone="${tone}">
+        <div class="card habit-card hb-tile hb-tone-${tone}${applies ? '' : ' rest-day'}" data-hb-card="${esc(h.id)}" data-drag-id="${esc(h.id)}" data-hb-applies="${applies ? '1' : '0'}" data-hb-repeat-type="${repeatType}" data-hb-tone="${tone}">
           <div class="hb-tile-top">
+            ${dragReorderHandleHtml(h.id, 'hb-drag-handle')}
             <span class="hb-tile-emoji" aria-hidden="true">${esc(emoji)}</span>
             ${checkBtn}
           </div>
@@ -5605,6 +5709,7 @@ html, body { font-family: var(--app-font); }
       renderAll();
     }));
     hbList.querySelectorAll('[data-hb-inc]').forEach(b => b.addEventListener('click', () => {
+      if (hbOrderEdit) return;
       const h = habits.find(x => x.id === b.dataset.hbInc);
       if (!h || !habitAppliesOnDate(h, state.rtDate)) return;
       const c = getHabitCount(state.rtDate, h.id);
@@ -5618,9 +5723,14 @@ html, body { font-family: var(--app-font); }
       renderAll();
     }));
     hbList.querySelectorAll('[data-edit-hb]').forEach(b => b.addEventListener('click', () => {
+      if (hbOrderEdit) return;
       const h = habits.find(x => x.id === b.dataset.editHb);
       if (h) openHabitModal(h);
     }));
+    enableDragReorder(hbList, '.habit-card', ids => {
+      applyDragOrderToItems(getHabits(), ids, 'habit:');
+      renderAll();
+    });
 
     // Monthly habit grid
     const monthCard = document.getElementById('hb-month-card');
@@ -5998,12 +6108,13 @@ html, body { font-family: var(--app-font); }
     const allCats = [
       { key: '전체', label: `전체 ${allMemos.length}` },
       { key: '고정', label: `고정 ${allMemos.filter(m => m.pinned).length}` },
-      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allMemos.filter(m => m.category === f.name).length}` }))
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${allMemos.filter(m => m.category === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = allCats.map(c => `<button type="button" class="chip ${state.memoCat === c.key ? 'active' : ''}" data-cat="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+    chipsEl.innerHTML = allCats.map(c => `<button type="button" class="chip ${state.memoCat === c.key ? 'active' : ''}" data-cat="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
       `<button type="button" class="chip" id="btn-manage-folders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
     chipsEl.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { state.memoCat = b.dataset.cat; saveSession(); renderMemos(); }));
     document.getElementById('btn-manage-folders').addEventListener('click', () => { renderFolderList(); openSheet('sheet-folder'); });
+    bindFolderChipDrag(chipsEl, getMemoFolders, 'mfolder:', () => renderMemos());
 
     const q = state.memoSearch.trim().toLowerCase();
     const filtered = allMemos.filter(m => {
@@ -6015,6 +6126,7 @@ html, body { font-family: var(--app-font); }
     const pinned = state.memoCat === '전체' ? filtered.filter(m => m.pinned) : [];
     const others = state.memoCat === '전체' ? filtered.filter(m => !m.pinned) : filtered;
 
+    syncOrderEditBtn('memo-order-edit-btn', memoOrderEdit);
     const isWidget = (localStorage.getItem('hn:memoLayout') || 'widget') !== 'grid';
     const wBtn = document.getElementById('memo-layout-widget');
     const gBtn = document.getElementById('memo-layout-grid');
@@ -6045,9 +6157,13 @@ html, body { font-family: var(--app-font); }
       renderMemos();
     }));
     document.querySelectorAll('[data-memo-id]').forEach(b => b.addEventListener('click', () => {
+      if (memoOrderEdit) return;
       const m = allMemos.find(x => x.id === b.dataset.memoId);
       if (m) openMemoModal(m);
     }));
+    const memoDrop = ids => { applyDragOrderToItems(getMemos(), ids, 'memo:'); renderMemos(); };
+    enableDragReorder(pinGrid, '.memo-card', memoDrop);
+    enableDragReorder(othGrid, '.memo-card', memoDrop);
   }
   function formatMemoListDate(ds) {
     if (!ds) return '';
@@ -6063,8 +6179,9 @@ html, body { font-family: var(--app-font); }
       ? `<span style="display:inline-flex;gap:3px;" data-mm-grp-wrap="${grp}">${ordBtnPairHtml('data-mm-move', m.id, idx, total, true).replace(/data-mm-move="/g, `data-mm-grp="${grp}" data-mm-move="`)}</span>`
       : '';
     return `
-      <div class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}" role="button" tabindex="0"${m.category ? ` data-memo-cat="${esc(m.category)}"` : ''}>
+      <div class="memo-card memo-tint-${esc(m.color || 'none')}" data-memo-id="${esc(m.id)}" data-drag-id="${esc(m.id)}" role="button" tabindex="0"${m.category ? ` data-memo-cat="${esc(m.category)}"` : ''}>
         <div class="memo-card-head">
+          ${memoOrderEdit ? dragReorderHandleHtml(m.id, 'memo-drag-handle') : ''}
           <span class="memo-card-dot" aria-hidden="true"></span>
           <div class="memo-card-title">${esc(m.title || '제목 없음')}</div>
           ${m.pinned ? '<svg class="glyph pin-icon" aria-hidden="true"><use href="#glyph-star"></use></svg>' : ''}
@@ -6278,9 +6395,9 @@ html, body { font-family: var(--app-font); }
     const chipsEl = document.getElementById('diary-chips');
     const chipItems = [
       { key: '전체', label: `전체 ${all.length}` },
-      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(d => d.folder === f.name).length}` }))
+      ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(d => d.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.diaryFolder === c.key ? 'active' : ''}" data-df="${esc(c.key)}">${esc(c.label)}</button>`).join('') +
+    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.diaryFolder === c.key ? 'active' : ''}" data-df="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
       `<button type="button" class="chip" id="btn-manage-dfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
     chipsEl.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => {
       state.diaryFolder = b.dataset.df;
@@ -6288,6 +6405,7 @@ html, body { font-family: var(--app-font); }
       renderDiary();
     }));
     document.getElementById('btn-manage-dfolders').addEventListener('click', () => { renderDiaryFolderList(); openSheet('sheet-dfolder'); });
+    bindFolderChipDrag(chipsEl, getDiaryFolders, 'dfolder:', () => renderDiary());
 
     const filtered = state.diaryFolder === '전체' ? all : all.filter(d => d.folder === state.diaryFolder);
     document.getElementById('diary-history-title').textContent = state.diaryFolder === '전체' ? '지난 일기' : `${state.diaryFolder} 폴더`;
@@ -6646,6 +6764,14 @@ html, body { font-family: var(--app-font); }
       localStorage.setItem('chkl:' + l.id, JSON.stringify({ ...l, order: i }));
     });
   }
+  function saveChkFolderOrderFromDom(ids) {
+    const byId = chkListIndex(getChkLists());
+    (Array.isArray(ids) ? ids : []).forEach((id, i) => {
+      const l = byId[id];
+      if (!l) return;
+      localStorage.setItem('chkl:' + id, JSON.stringify({ ...l, id, order: i }));
+    });
+  }
 
   function addChkItem() {
     const inp = document.getElementById('chk-quick-input');
@@ -6873,6 +6999,7 @@ html, body { font-family: var(--app-font); }
   let chkInDetail = sessionStorage.getItem('hn:chkInDetail') === '1';
 
   function renderChecklist() {
+    syncOrderEditBtn(['chk-order-edit-btn', 'chk-order-edit-btn-detail'], chkOrderEdit);
     const foldersView = document.getElementById('chk-folders-view');
     const detailView = document.getElementById('chk-detail-view');
     const subEl = document.getElementById('chk-sub');
@@ -6943,8 +7070,9 @@ html, body { font-family: var(--app-font); }
       }
       const tone = Math.max(0, lists.findIndex(x => x.id === l.id)) % 5;
       return `
-        <div class="chk-folder-card ck-tone-${tone} memo-tint-${esc(tint)}${kids.length ? ' chk-folder-parent' : ''}" data-open-cl="${esc(l.name)}" data-folder-id="${esc(l.id)}" data-chk-tone="${tone}" role="button" tabindex="0">
+        <div class="chk-folder-card ck-tone-${tone} memo-tint-${esc(tint)}${kids.length ? ' chk-folder-parent' : ''}" data-open-cl="${esc(l.name)}" data-folder-id="${esc(l.id)}" data-drag-id="${esc(l.id)}" data-chk-tone="${tone}" role="button" tabindex="0">
           <div class="chk-folder-top">
+            ${chkOrderEdit ? dragReorderHandleHtml(l.id, 'chk-drag-handle') : ''}
             <span class="chk-folder-ico" aria-hidden="true">${kids.length ? '🗂️' : '📁'}</span>
             <div class="chk-folder-name">${esc(l.name)}</div>
             ${ordBtnPairHtml('data-chkl-move', l.id, idx, sibs.length, true)}
@@ -6967,6 +7095,7 @@ html, body { font-family: var(--app-font); }
       }));
       root.querySelectorAll('[data-card-toggle]').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
+        if (chkOrderEdit) return;
         const id = btn.dataset.cardToggle;
         const raw = localStorage.getItem('chk:' + id);
         if (!raw) return;
@@ -6977,7 +7106,7 @@ html, body { font-family: var(--app-font); }
           renderChecklist();
         } catch (err) {}
       }));
-      root.querySelectorAll('[data-open-cl]').forEach(card => card.addEventListener('click', () => chkOpenFolder(card.dataset.openCl)));
+      root.querySelectorAll('[data-open-cl]').forEach(card => card.addEventListener('click', () => { if (chkOrderEdit) return; chkOpenFolder(card.dataset.openCl); }));
     };
 
     if (!chkInDetail) {
@@ -6990,6 +7119,10 @@ html, body { font-family: var(--app-font); }
       }
       folderCardsEl.innerHTML = topLists.map((l, idx, arr) => cardHtml(l, arr, idx)).join('');
       bindCards(folderCardsEl);
+      enableDragReorder(folderCardsEl, '.chk-folder-card', ids => {
+        saveChkFolderOrderFromDom(ids);
+        renderChecklist();
+      });
       return;
     }
 
@@ -7011,6 +7144,10 @@ html, body { font-family: var(--app-font); }
       if (isFolderView) {
         childCardsEl.innerHTML = kids.map((k, i) => cardHtml(k, kids, i)).join('');
         bindCards(childCardsEl);
+        enableDragReorder(childCardsEl, '.chk-folder-card', ids => {
+          saveChkFolderOrderFromDom(ids);
+          renderChecklist();
+        });
       } else {
         childCardsEl.innerHTML = '';
       }
@@ -7021,7 +7158,8 @@ html, body { font-family: var(--app-font); }
     const done = filtered.filter(x => x.done);
 
     const rowHtml = (it, idx, total, allowMove) => `
-      <div class="chk-item-row ${it.done ? 'is-done' : ''}">
+      <div class="chk-item-row ${it.done ? 'is-done' : ''}" data-drag-id="${esc(it.id)}">
+        ${(chkOrderEdit && allowMove) ? dragReorderHandleHtml(it.id, 'chk-drag-handle') : ''}
         ${allowMove ? ordBtnPairHtml('data-chk-move', it.id, idx, total, false) : ''}
         <button type="button" class="chk-item-toggle" data-toggle-chk="${esc(it.id)}">
           <span class="chk-sq-box ${it.done ? 'checked' : ''}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
@@ -7054,6 +7192,7 @@ html, body { font-family: var(--app-font); }
         renderChecklist();
       }));
       root.querySelectorAll('[data-toggle-chk]').forEach(b => b.addEventListener('click', () => {
+        if (chkOrderEdit) return;
         const id = b.dataset.toggleChk;
         const raw = localStorage.getItem('chk:' + id);
         if (!raw) return;
@@ -7065,12 +7204,17 @@ html, body { font-family: var(--app-font); }
         } catch (e) {}
       }));
       root.querySelectorAll('[data-del-chk]').forEach(b => b.addEventListener('click', () => {
+        if (chkOrderEdit) return;
         localStorage.removeItem('chk:' + b.dataset.delChk);
         renderChecklist();
       }));
     };
     bindRowEvents(activeWrap);
     bindRowEvents(doneWrap);
+    enableDragReorder(activeWrap, '.chk-item-row', ids => {
+      applyDragOrderToItems(getChkItems(), ids, 'chk:');
+      renderChecklist();
+    });
   }
   document.getElementById('chk-back-btn').addEventListener('click', chkGoBack);
   document.getElementById('chk-detail-manage').addEventListener('click', () => {
@@ -8208,9 +8352,12 @@ html, body { font-family: var(--app-font); }
     const n = Array.isArray(story.photos) ? story.photos.length : 0;
     return n ? `사진 ${n}장` : '';
   }
+  var ddayReorderMode = false;
   function renderDdays() {
     const listEl = document.getElementById('dday-list');
     if (!listEl) return;
+    listEl.classList.toggle('dd-reorder-mode', ddayReorderMode);
+    syncOrderEditBtn('dday-order-btn', ddayReorderMode);
     const { folders, base } = getDdayDisplayList();
     if (state.ddayFolder !== '전체' && !folders.some(f => f.id === state.ddayFolder)) {
       state.ddayFolder = '전체';
@@ -8220,13 +8367,14 @@ html, body { font-family: var(--app-font); }
     base.forEach(({ item }) => { const fid = ddayFolderIdOf(item, folders); counts[fid] = (counts[fid] || 0) + 1; });
     const chipsEl = document.getElementById('dday-chips');
     if (chipsEl) {
-      const chipItems = [{ id: '전체', name: '전체', cnt: base.length }, ...folders.map(f => ({ id: f.id, name: f.name, cnt: counts[f.id] || 0 }))];
-      chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.ddayFolder === c.id ? 'active' : ''}" data-dd-folder-chip="${esc(c.id)}">${esc(c.name)} <span class="dd-chip-cnt">${c.cnt}</span></button>`).join('');
+      const chipItems = [{ id: '전체', name: '전체', cnt: base.length }, ...folders.map(f => ({ id: f.id, name: f.name, cnt: counts[f.id] || 0, folderId: f.id }))];
+      chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.ddayFolder === c.id ? 'active' : ''}" data-dd-folder-chip="${esc(c.id)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.name)} <span class="dd-chip-cnt">${c.cnt}</span></button>`).join('');
       chipsEl.querySelectorAll('[data-dd-folder-chip]').forEach(b => b.addEventListener('click', () => {
         state.ddayFolder = b.dataset.ddFolderChip;
         sessionStorage.setItem('hn:ddayFolder', state.ddayFolder);
         renderDdays();
       }));
+      bindFolderChipDrag(chipsEl, getDdayFolders, DD_FOLDER_PREFIX, () => renderDdays());
     }
     const items = state.ddayFolder === '전체' ? base : base.filter(x => ddayFolderIdOf(x.item, folders) === state.ddayFolder);
     const todayCnt = base.filter(x => x.info.diffDays === 0).length;
@@ -8246,7 +8394,8 @@ html, body { font-family: var(--app-font); }
       const cntCls = isToday ? 'dday-count is-today' : (info.diffDays < 0 ? 'dday-count is-past' : 'dday-count');
       const fid = ddayFolderIdOf(item, folders);
       const badge = showBadge ? `<span class="dd-folder-badge" data-dd-folder-badge="${esc(fid)}">${esc(ddayFolderNameOf(item, folders))}</span>` : '';
-      return `<div class="dday-row" data-dday-card="${esc(item.id)}" data-dd-folder-id="${esc(fid)}">
+      return `<div class="dday-row" data-dday-card="${esc(item.id)}" data-dd-folder-id="${esc(fid)}" data-drag-id="${esc(item.id)}">
+        ${ddayReorderMode ? dragReorderHandleHtml(item.id, 'dd-drag-handle') : ''}
         ${ordBtnPairHtml('data-dd-move', item.id, idx, items.length, false)}
         <button type="button" class="dday-open-btn" data-edit-dday="${esc(item.id)}">
           <div class="${icCls}"><span class="dday-icon-lbl">${icTxt}</span></div>
@@ -8259,6 +8408,7 @@ html, body { font-family: var(--app-font); }
       </div>`;
     }).join('');
     listEl.querySelectorAll('[data-edit-dday]').forEach(b => b.addEventListener('click', () => {
+      if (ddayReorderMode) return;
       const item = getDdays().find(x => x.id === b.dataset.editDday);
       if (item) openDdayDetail(item);
     }));
@@ -8269,6 +8419,10 @@ html, body { font-family: var(--app-font); }
       swapItemOrder('dday:', allItems, visItems, b.dataset.ordId, Number(b.dataset.ddMove));
       renderDdays();
     }));
+    enableDragReorder(listEl, '.dday-row', ids => {
+      applyDragOrderToItems(getDdayDisplayList().base.map(x => x.item), ids, 'dday:');
+      renderDdays();
+    });
   }
   function syncDdayFolderSelect(selectedId) {
     const sel = document.getElementById('dday-folder');
@@ -8909,23 +9063,22 @@ html, body { font-family: var(--app-font); }
     if (vis.includes(tab)) return tab;
     return vis[0] || 'home';
   }
-  function fixedNavTabs() { return ['home', 'calendar', 'memo', 'checklist']; }
   function renderBottomNav() {
     const inner = document.querySelector('.tab-bar-inner');
     if (!inner) return;
     const cfg = getTabCfg();
+    const navTabs = resolvePinnedNavTabs();
     let html = '';
-    for (const id of fixedNavTabs()) {
-      const def = BUILTIN_TABS.find(t => t.id === id) || { emoji: '📌' };
+    for (const id of navTabs) {
       const active = state.tab === id ? ' active' : '';
-      html += `<button class="bnav-btn${active}" data-bnav="${esc(id)}" type="button"><span class="bnav-ic" aria-hidden="true">${esc(def.emoji || '📌')}</span><span>${esc(getTabLabel(id, cfg))}</span></button>`;
+      html += `<button class="bnav-btn${active}" data-bnav="${esc(id)}" type="button"><span class="bnav-ic" aria-hidden="true">${esc(tabEmojiOf(id))}</span><span>${esc(getTabLabel(id, cfg))}</span></button>`;
     }
-    const allActive = !fixedNavTabs().includes(state.tab);
+    const allActive = !navTabs.includes(state.tab);
     html += `<button class="bnav-btn bnav-all${allActive ? ' active has-open-tab' : ''}" id="tab-menu-btn" type="button" aria-label="전체 메뉴"><span class="bnav-ic" aria-hidden="true">☰</span><span>전체</span><span class="bnav-dot" aria-hidden="true"></span></button>`;
     inner.innerHTML = html;
   }
   function updateNavActive() {
-    const fixed = fixedNavTabs().includes(state.tab);
+    const fixed = resolvePinnedNavTabs().includes(state.tab);
     document.querySelectorAll('.tab-bar-inner .bnav-btn[data-bnav]').forEach(b => b.classList.toggle('active', b.dataset.bnav === state.tab));
     const allBtn = document.getElementById('tab-menu-btn');
     if (allBtn) {
@@ -9149,9 +9302,303 @@ html, body { font-family: var(--app-font); }
     if (stored === key) { selectFont('default'); setFontMsg('폰트를 삭제하고 기본 폰트로 돌아왔어요.'); }
     else { renderFontSettings(); setFontMsg('폰트를 삭제했어요.'); }
   }
+  // ===== 2027-01-02: 하단 고정 탭 선택 (hn:pinned_tabs) + 공통 드래그 순서 편집 =====
+  const DEFAULT_PINNED_TABS = ['home', 'calendar', 'memo', 'checklist'];
+  const PINNED_MAX = 4;
+  var memoOrderEdit = false;
+  var todoOrderEdit = false;
+  var routineOrderEdit = false;
+  var chkOrderEdit = false;
+  var dragReorderState = null;
+  var chipDragState = null;
+  var chipDragTimer = null;
+  var chipDragSuppressClickUntil = 0;
+
+  function tabEmojiOf(id) {
+    if (isBuiltInTab(id)) {
+      const d = BUILTIN_TABS.find(t => t.id === id);
+      return (d && d.emoji) || '📌';
+    }
+    return getTabEmoji(id) || '📌';
+  }
+  function getStoredPinnedTabs() {
+    const raw = safeParseJson(localStorage.getItem('hn:pinned_tabs'), null);
+    if (Array.isArray(raw)) {
+      const seen = new Set(); const out = [];
+      for (const id of raw) {
+        if (typeof id === 'string' && id && !seen.has(id)) { seen.add(id); out.push(id); }
+      }
+      return out.slice(0, PINNED_MAX);
+    }
+    // 최초 1회: 탭 순서·숨김을 직접 바꾼 사용자는 그 순서의 앞 4개 표시 탭을 하단 바에 자동 고정
+    const cfg = getTabCfg();
+    const customs = getCustomTabs().map(c => 'ctab:' + c.id);
+    const defaultOrder = BUILTIN_TAB_IDS.concat(customs).join(',');
+    const customized = cfg.hidden.length > 0 || cfg.order.join(',') !== defaultOrder;
+    if (customized) {
+      const vis = visibleTabs();
+      if (vis.length) return vis.slice(0, PINNED_MAX);
+    }
+    return DEFAULT_PINNED_TABS.slice();
+  }
+  function savePinnedTabs(list) {
+    const seen = new Set(); const clean = [];
+    for (const id of (Array.isArray(list) ? list : [])) {
+      if (typeof id === 'string' && id && !seen.has(id)) { seen.add(id); clean.push(id); }
+    }
+    localStorage.setItem('hn:pinned_tabs', JSON.stringify(clean.slice(0, PINNED_MAX)));
+    return clean;
+  }
+  function resolvePinnedNavTabs() {
+    const vis = visibleTabs();
+    const out = getStoredPinnedTabs().filter(id => vis.includes(id));
+    if (out.length < PINNED_MAX) {
+      for (const id of vis) {
+        if (out.length >= PINNED_MAX) break;
+        if (!out.includes(id)) out.push(id);
+      }
+    }
+    return out.slice(0, PINNED_MAX);
+  }
+  function unpinTabIfPinned(id) {
+    if (localStorage.getItem('hn:pinned_tabs') === null) return;
+    const cur = getStoredPinnedTabs();
+    if (!cur.includes(id)) return;
+    const next = cur.filter(x => x !== id);
+    if (!next.length) localStorage.removeItem('hn:pinned_tabs');
+    else savePinnedTabs(next);
+  }
+  function setPinMsg(msg) { const el = document.getElementById('tabmgr-pin-msg'); if (el) el.textContent = msg || ''; }
+  function renderPinnedPreview() {
+    const cfg = getTabCfg();
+    const vis = visibleTabs();
+    const pinned = getStoredPinnedTabs();
+    const titleEl = document.getElementById('tabmgr-pin-title');
+    if (titleEl) titleEl.textContent = `📌 하단 고정 (${pinned.length}/${PINNED_MAX})`;
+    const chipsEl = document.getElementById('tabmgr-pin-chips');
+    if (chipsEl) {
+      chipsEl.innerHTML = pinned.length
+        ? pinned.map((id, i) => {
+            const hidden = !vis.includes(id);
+            return `<span class="tabmgr-pin-chip${hidden ? ' is-hidden' : ''}" data-pin-chip="${esc(id)}"><span class="tabmgr-pin-num">${i + 1}</span><span aria-hidden="true">${esc(tabEmojiOf(id))}</span><span>${esc(getTabLabel(id, cfg))}</span></span>`;
+          }).join('')
+        : `<span class="tabmgr-pin-empty">고정된 탭이 없어요</span>`;
+    }
+  }
+  function togglePinnedTab(id) {
+    const vis = visibleTabs();
+    if (!vis.includes(id)) return;
+    const cur = getStoredPinnedTabs();
+    if (cur.includes(id)) {
+      if (cur.length <= 1) { setPinMsg('하단 고정은 최소 1개는 남겨 주세요!'); return; }
+      savePinnedTabs(cur.filter(x => x !== id));
+    } else {
+      if (cur.length >= PINNED_MAX) { setPinMsg('하단 고정은 최대 4개까지예요. 기존 📌를 먼저 해제해 주세요!'); return; }
+      savePinnedTabs(cur.concat(id));
+    }
+    setPinMsg('');
+    renderTabBar();
+    renderTabsManager();
+  }
+  function resetPinnedTabsToDefault() {
+    savePinnedTabs(DEFAULT_PINNED_TABS.slice());
+    setPinMsg('');
+    renderTabBar();
+    renderTabsManager();
+  }
+
+  // ----- 공통 드래그 앤 드롭 순서 편집 -----
+  function dragReorderHandleHtml(id, extraClass) {
+    return `<span class="drag-handle${extraClass ? ' ' + extraClass : ''}" data-drag-handle="${esc(id)}" aria-label="끌어서 순서 이동" title="끌어서 순서 이동">≡</span>`;
+  }
+  function enableDragReorder(listEl, itemSelector, onDrop, opts) {
+    if (!listEl) return;
+    listEl._dragReorder = { itemSelector, onDrop, withinParent: !!(opts && opts.withinParent) };
+    if (listEl._dragReorderBound) return;
+    listEl._dragReorderBound = true;
+    listEl.addEventListener('pointerdown', e => {
+      const cfg = listEl._dragReorder;
+      if (!cfg) return;
+      const t = e.target;
+      const handle = t && t.closest ? t.closest('.drag-handle') : null;
+      if (!handle || !listEl.contains(handle)) return;
+      const item = handle.closest(cfg.itemSelector);
+      if (!item || !listEl.contains(item)) return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      const scopeEl = (cfg.withinParent && item.parentElement) ? item.parentElement : listEl;
+      const startIds = [...scopeEl.querySelectorAll(cfg.itemSelector)].map(r => r.dataset.dragId).filter(Boolean);
+      dragReorderState = { listEl, cfg, item, scopeEl, startIds };
+      item.classList.add('is-dragging');
+      document.addEventListener('pointermove', onDragReorderMove);
+      document.addEventListener('pointerup', onDragReorderEnd);
+      document.addEventListener('pointercancel', onDragReorderEnd);
+    });
+  }
+  function onDragReorderMove(e) {
+    if (!dragReorderState) return;
+    const st = dragReorderState;
+    if (e.preventDefault) e.preventDefault();
+    const y = Number(e.clientY);
+    if (!Number.isFinite(y)) return;
+    const siblings = [...st.scopeEl.querySelectorAll(st.cfg.itemSelector)].filter(r => r !== st.item);
+    let beforeEl = null;
+    for (const sib of siblings) {
+      const r = sib.getBoundingClientRect ? sib.getBoundingClientRect() : null;
+      if (!r) continue;
+      if (y < r.top + r.height / 2) { beforeEl = sib; break; }
+    }
+    if (beforeEl) {
+      if (st.item.nextElementSibling !== beforeEl) st.scopeEl.insertBefore(st.item, beforeEl);
+    } else if (siblings.length) {
+      const last = siblings[siblings.length - 1];
+      if (last.nextElementSibling !== st.item) last.insertAdjacentElement('afterend', st.item);
+    }
+  }
+  function onDragReorderEnd() {
+    if (!dragReorderState) return;
+    const st = dragReorderState;
+    dragReorderState = null;
+    st.item.classList.remove('is-dragging');
+    document.removeEventListener('pointermove', onDragReorderMove);
+    document.removeEventListener('pointerup', onDragReorderEnd);
+    document.removeEventListener('pointercancel', onDragReorderEnd);
+    const ids = [...st.scopeEl.querySelectorAll(st.cfg.itemSelector)].map(r => r.dataset.dragId).filter(Boolean);
+    if (ids.join('|') === st.startIds.join('|')) return;
+    try { st.cfg.onDrop(ids); } catch (_) {}
+  }
+  // 보이는 항목이 차지하던 자리만 새 순서로 채워 전체 목록 order를 0..N-1로 저장 (기존 ▲/▼ swapItemOrder와 동일한 저장 규칙)
+  function applyDragOrderToItems(allItems, visibleIds, prefix) {
+    const visSet = new Set(visibleIds);
+    const byId = new Map(allItems.map(it => [it.id, it]));
+    const slots = [];
+    allItems.forEach((it, i) => { if (visSet.has(it.id)) slots.push(i); });
+    const ordered = visibleIds.map(id => byId.get(id)).filter(Boolean);
+    if (!ordered.length || slots.length !== ordered.length) return false;
+    ordered.forEach((it, k) => { allItems[slots[k]] = it; });
+    allItems.forEach((it, i) => {
+      localStorage.setItem(prefix + it.id, JSON.stringify({ ...it, order: i }));
+    });
+    return true;
+  }
+  function syncOrderEditBtn(ids, on) {
+    (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('active', !!on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '완료' : '↕ 순서 편집';
+    });
+  }
+
+  // ----- 폴더 필터 칩 롱프레스(~250ms) 가로 드래그 순서 변경 -----
+  function bindFolderChipDrag(chipsEl, getFolders, prefix, onSaved) {
+    if (!chipsEl) return;
+    chipsEl._chipDragCfg = { getFolders, prefix, onSaved };
+    if (chipsEl._chipDragBound) return;
+    chipsEl._chipDragBound = true;
+    const clearPending = () => {
+      if (chipDragTimer) { clearTimeout(chipDragTimer); chipDragTimer = null; }
+      chipsEl._chipDragPending = null;
+    };
+    chipsEl.addEventListener('pointerdown', e => {
+      const t = e.target;
+      const chip = t && t.closest ? t.closest('[data-chip-folder]') : null;
+      if (!chip || !chipsEl.contains(chip)) return;
+      if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
+      clearPending();
+      const pointerId = e.pointerId;
+      const startX = Number(e.clientX) || 0;
+      const startY = Number(e.clientY) || 0;
+      chipsEl._chipDragPending = { chip, startX, startY };
+      chipDragTimer = setTimeout(() => {
+        chipDragTimer = null;
+        const pending = chipsEl._chipDragPending;
+        chipsEl._chipDragPending = null;
+        if (!pending || chipDragState) return;
+        const folderChips = [...chipsEl.querySelectorAll('[data-chip-folder]')];
+        if (folderChips.length < 2) return;
+        chipDragState = { chipsEl, chip: pending.chip, startIds: folderChips.map(c => c.dataset.chipFolder) };
+        pending.chip.classList.add('chip-dragging');
+        document.addEventListener('pointermove', onFolderChipDragMove);
+        document.addEventListener('pointerup', onFolderChipDragEnd);
+        document.addEventListener('pointercancel', onFolderChipDragEnd);
+        try { if (pending.chip.setPointerCapture && pointerId !== undefined) pending.chip.setPointerCapture(pointerId); } catch (_) {}
+      }, 250);
+    });
+    chipsEl.addEventListener('pointermove', e => {
+      if (chipDragState) return;
+      const p = chipsEl._chipDragPending;
+      if (!p) return;
+      const dx = Math.abs((Number(e.clientX) || 0) - p.startX);
+      const dy = Math.abs((Number(e.clientY) || 0) - p.startY);
+      if (dx > 10 || dy > 10) clearPending();
+    });
+    chipsEl.addEventListener('pointerup', () => { if (!chipDragState) clearPending(); });
+    chipsEl.addEventListener('pointercancel', () => { if (!chipDragState) clearPending(); });
+    chipsEl.addEventListener('click', e => {
+      if (Date.now() < chipDragSuppressClickUntil) { e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  }
+  function onFolderChipDragMove(e) {
+    if (!chipDragState) return;
+    const st = chipDragState;
+    const x = Number(e.clientX);
+    if (!Number.isFinite(x)) return;
+    if (e.preventDefault) e.preventDefault();
+    const siblings = [...st.chipsEl.querySelectorAll('[data-chip-folder]')].filter(c => c !== st.chip);
+    let beforeEl = null;
+    for (const sib of siblings) {
+      const r = sib.getBoundingClientRect ? sib.getBoundingClientRect() : null;
+      if (!r) continue;
+      if (x < r.left + r.width / 2) { beforeEl = sib; break; }
+    }
+    if (beforeEl) {
+      if (st.chip.nextElementSibling !== beforeEl) st.chipsEl.insertBefore(st.chip, beforeEl);
+    } else if (siblings.length) {
+      const last = siblings[siblings.length - 1];
+      if (last.nextElementSibling !== st.chip) last.insertAdjacentElement('afterend', st.chip);
+    }
+  }
+  function onFolderChipDragEnd() {
+    if (!chipDragState) return;
+    const st = chipDragState;
+    chipDragState = null;
+    st.chip.classList.remove('chip-dragging');
+    document.removeEventListener('pointermove', onFolderChipDragMove);
+    document.removeEventListener('pointerup', onFolderChipDragEnd);
+    document.removeEventListener('pointercancel', onFolderChipDragEnd);
+    chipDragSuppressClickUntil = Date.now() + 450;
+    const cfg = st.chipsEl._chipDragCfg;
+    if (!cfg) return;
+    const ids = [...st.chipsEl.querySelectorAll('[data-chip-folder]')].map(c => c.dataset.chipFolder);
+    if (ids.join('|') === st.startIds.join('|')) return;
+    try {
+      const folders = cfg.getFolders();
+      ids.forEach((id, i) => {
+        const f = folders.find(x => x.id === id);
+        if (f) localStorage.setItem(cfg.prefix + id, JSON.stringify({ ...f, order: i }));
+      });
+      cfg.onSaved();
+    } catch (_) {}
+  }
+
+  (function bindOrderEditButtons() {
+    const bind = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+    bind('memo-order-edit-btn', () => { memoOrderEdit = !memoOrderEdit; renderMemos(); });
+    bind('todo-order-edit-btn', () => { todoOrderEdit = !todoOrderEdit; renderTodos(); });
+    bind('routine-order-edit-btn', () => { routineOrderEdit = !routineOrderEdit; renderRoutines(); });
+    const toggleChk = () => { chkOrderEdit = !chkOrderEdit; renderChecklist(); };
+    bind('chk-order-edit-btn', toggleChk);
+    bind('chk-order-edit-btn-detail', toggleChk);
+    bind('dday-order-btn', () => { ddayReorderMode = !ddayReorderMode; renderDdays(); });
+    bind('hn-search-fab', () => openGlobalSearch());
+  })();
+
   function openTabsManager() {
     tabmgrEditingId = null;
     tabmgrDeletingId = null;
+    setPinMsg('');
     renderTabsManager();
     openSheet('sheet-tabs-mgr');
   }
@@ -9160,6 +9607,7 @@ html, body { font-family: var(--app-font); }
     if (!listEl) return;
     const cfg = getTabCfg();
     const vis = visibleTabs();
+    const pinnedNow = getStoredPinnedTabs();
     listEl.innerHTML = vis.map((id, idx) => {
       const label = getTabLabel(id, cfg);
       const builtin = isBuiltInTab(id);
@@ -9184,10 +9632,12 @@ html, body { font-family: var(--app-font); }
       const lastBtn = builtin
         ? `<button type="button" class="tabmgr-btn" data-tabmgr-hide="${esc(id)}"${vis.length <= 1 ? ' disabled' : ''}>숨기기</button>`
         : `<button type="button" class="tabmgr-btn danger" data-tabmgr-del="${esc(id)}">삭제</button>`;
+      const pinBtn = `<button type="button" class="tabmgr-btn tabmgr-pin-btn${pinnedNow.includes(id) ? ' pinned' : ''}" data-tab-pin="${esc(id)}" aria-pressed="${pinnedNow.includes(id) ? 'true' : 'false'}" aria-label="${esc(label)} 하단 고정" title="하단 고정">📌</button>`;
       return `<div class="tabmgr-row" data-tabmgr-row="${esc(id)}">
         <span class="tabmgr-emoji" aria-hidden="true">${esc(emoji)}</span>
         <span class="tabmgr-name">${esc(label)}</span>
         <span class="tabmgr-actions">
+          ${pinBtn}
           <button type="button" class="tabmgr-btn tabmgr-move" data-tabmgr-move="-1" data-tabmgr-id="${esc(id)}" aria-label="위로 이동"${upDis}>▲</button>
           <button type="button" class="tabmgr-btn tabmgr-move" data-tabmgr-move="1" data-tabmgr-id="${esc(id)}" aria-label="아래로 이동"${dnDis}>▼</button>
           <button type="button" class="tabmgr-btn" data-tabmgr-edit="${esc(id)}">수정</button>
@@ -9209,6 +9659,7 @@ html, body { font-family: var(--app-font); }
           }).join('')
         : '';
     }
+    renderPinnedPreview();
     const chips = document.getElementById('tabmgr-emoji-chips');
     if (chips && !chips.dataset.ready) {
       chips.innerHTML = TAB_EMOJI_CHOICES.map(em => `<button type="button" class="tabmgr-emoji-chip" data-tabmgr-emoji="${em}">${em}</button>`).join('');
@@ -9263,6 +9714,7 @@ html, body { font-family: var(--app-font); }
     if (vis.length <= 1 || !vis.includes(id)) return;
     if (!cfg.hidden.includes(id)) cfg.hidden.push(id);
     saveTabCfg(cfg);
+    unpinTabIfPinned(id);
     if (state.tab === id) switchTab(visibleTabs()[0]);
     renderTabBar();
     renderTabsManager();
@@ -9283,6 +9735,7 @@ html, body { font-family: var(--app-font); }
     cfg.hidden = cfg.hidden.filter(x => x !== id);
     saveTabCfg(cfg);
     localStorage.removeItem('hn:ctab_items:' + ct.id);
+    unpinTabIfPinned(id);
     tabmgrDeletingId = null;
     tabmgrEditingId = null;
     if (state.tab === id) switchTab(visibleTabs()[0]);
@@ -9320,6 +9773,7 @@ html, body { font-family: var(--app-font); }
     cfg.hidden = [];
     cfg.labels = {};
     saveTabCfg(cfg);
+    localStorage.removeItem('hn:pinned_tabs');
     tabmgrEditingId = null;
     tabmgrDeletingId = null;
     if (!visibleTabs().includes(state.tab)) switchTab(visibleTabs()[0]);
@@ -9496,6 +9950,9 @@ html, body { font-family: var(--app-font); }
       sheet.addEventListener('click', e => {
         const t = e.target;
         if (!t || !t.closest) return;
+        const pinBtnEl = t.closest('[data-tab-pin]');
+        if (pinBtnEl) { togglePinnedTab(pinBtnEl.dataset.tabPin); return; }
+        if (t.closest('#tabmgr-pin-reset')) { resetPinnedTabsToDefault(); return; }
         const moveBtn = t.closest('[data-tabmgr-move]');
         if (moveBtn) { moveTabBy(moveBtn.dataset.tabmgrId, Number(moveBtn.dataset.tabmgrMove)); return; }
         const editBtn = t.closest('[data-tabmgr-edit]');
@@ -9556,7 +10013,7 @@ html, body { font-family: var(--app-font); }
   seedDdayFoldersV1();
   applyStoredFont();
   renderTabBar();
-    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES };
+    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems };
   switchTab(state.tab);
 })();
 
