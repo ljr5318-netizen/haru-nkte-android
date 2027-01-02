@@ -8,6 +8,7 @@
 :root {
   --ground: #F6F7F9;
   --card: #FFFFFF;
+  --bottombar: var(--card);
   --fill: #F3F4F6;
   --fill-strong: #E8EAEE;
   --text: #111214;
@@ -47,8 +48,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]) { --ground: #101114;
-    --card: #1B1D22;
+  :root:not([data-mode="light"]) { --ground: #09090b;
+    --card: #17171b;
+    --bottombar: #0f0f13;
     --fill: rgb(255 255 255 / .07);
     --fill-strong: rgb(255 255 255 / .12);
     --text: #F4F5F7;
@@ -77,8 +79,9 @@
     --tint-purple: rgb(167 139 250 / .14);
     --tint-red: rgb(248 113 113 / .14); }
 }
-:root[data-mode="dark"] { --ground: #101114;
-    --card: #1B1D22;
+:root[data-mode="dark"] { --ground: #09090b;
+    --card: #17171b;
+    --bottombar: #0f0f13;
     --fill: rgb(255 255 255 / .07);
     --fill-strong: rgb(255 255 255 / .12);
     --text: #F4F5F7;
@@ -915,7 +918,7 @@ button, input, textarea, select {
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--card);
+  background: var(--bottombar, var(--card));
   padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
   box-shadow: 0 -1px 0 rgb(0 0 0 / .06);
   z-index: 20;
@@ -3292,6 +3295,22 @@ html, body { font-family: var(--app-font); }
 :root[data-mode="dark"][data-accent="sky"] { --accent: #6cb8ff; --accent-rgb: 108 184 255; --accent-ink: #A9D5FF; --accent-soft: rgb(108 184 255 / .20); --ground: #19222C; --card: #1F262E; }
 :root[data-mode="dark"][data-accent="butter"] { --accent: #ffd166; --accent-rgb: 255 209 102; --accent-ink: #FFE3A1; --accent-soft: rgb(255 209 102 / .20); --ground: #28241C; --card: #282726; }
 
+/* ===== 2027-01-02: 🖤 다크 배경 스타일 3종 (hn:dark_bg — black 기본 · midnight · tinted) ===== */
+.theme-sub-label { margin: 14px 0 8px; font-size: 12px; font-weight: 800; color: var(--quiet); display: flex; align-items: center; gap: 5px; }
+.dark-bg-row .theme-mode-pill { font-size: 12px; gap: 3px; padding: 0 2px; letter-spacing: -0.02em; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]):not([data-dark-bg="midnight"]):not([data-dark-bg="tinted"]) { --ground: #09090b; --card: #17171b; --bottombar: #0f0f13; }
+  :root:not([data-mode="light"])[data-dark-bg="midnight"] { --ground: #0d1019; --card: #181d2b; --bottombar: #0a0d15; }
+  :root:not([data-mode="light"])[data-dark-bg="tinted"] { --bottombar: var(--card); }
+  :root:not([data-mode="light"]) .icon-btn.primary { background: rgb(var(--accent-rgb) / .18); border: 1px solid rgb(var(--accent-rgb) / .34); color: var(--accent-ink); }
+  :root:not([data-mode="light"]):not([data-dark-bg="tinted"]) .card { border: 1px solid rgba(255, 255, 255, .08); }
+}
+:root[data-mode="dark"]:not([data-dark-bg="midnight"]):not([data-dark-bg="tinted"]) { --ground: #09090b; --card: #17171b; --bottombar: #0f0f13; }
+:root[data-mode="dark"][data-dark-bg="midnight"] { --ground: #0d1019; --card: #181d2b; --bottombar: #0a0d15; }
+:root[data-mode="dark"][data-dark-bg="tinted"] { --bottombar: var(--card); }
+:root[data-mode="dark"] .icon-btn.primary { background: rgb(var(--accent-rgb) / .18); border: 1px solid rgb(var(--accent-rgb) / .34); color: var(--accent-ink); }
+:root[data-mode="dark"]:not([data-dark-bg="tinted"]) .card { border: 1px solid rgba(255, 255, 255, .08); }
+
 </style>
 <script>
 /* 2027-01-02: 저장된 화면 테마(hn:theme · hn:color_theme)를 첫 페인트 전에 적용 */
@@ -3302,11 +3321,15 @@ html, body { font-family: var(--app-font); }
     if (m !== 'dark' && m !== 'light') m = 'system';
     var c = localStorage.getItem('hn:color_theme') || 'pink';
     if (['pink', 'lavender', 'mint', 'peach', 'sky', 'butter'].indexOf(c) < 0) c = 'pink';
+    var d = String(localStorage.getItem('hn:dark_bg') || 'black').toLowerCase();
+    if (['black', 'midnight', 'tinted'].indexOf(d) < 0) d = 'black';
     document.documentElement.setAttribute('data-mode', m);
     document.documentElement.setAttribute('data-accent', c);
+    document.documentElement.setAttribute('data-dark-bg', d);
   } catch (e) {
     document.documentElement.setAttribute('data-mode', 'system');
     document.documentElement.setAttribute('data-accent', 'pink');
+    document.documentElement.setAttribute('data-dark-bg', 'black');
   }
 })();
 </script>
@@ -4157,7 +4180,13 @@ html, body { font-family: var(--app-font); }
         <button type="button" class="theme-mode-pill" data-theme-mode="light">☀️ 라이트</button>
       </div>
       <div class="theme-swatch-grid" id="theme-swatch-grid" role="group" aria-label="컬러 테마"></div>
-      <div class="theme-note" id="theme-note">마음에 드는 색을 누르면 앱 전체에 바로 적용돼요. (다크·라이트 모두 어울리게 바뀌어요!)</div>
+      <div class="theme-sub-label"><span aria-hidden="true">🌙</span> 다크 배경 스타일</div>
+      <div class="theme-mode-row dark-bg-row" id="dark-bg-row" role="group" aria-label="다크 배경 스타일">
+        <button type="button" class="theme-mode-pill" data-dark-bg-style="black">🖤 리얼 블랙</button>
+        <button type="button" class="theme-mode-pill" data-dark-bg-style="midnight">🌌 미드나잇</button>
+        <button type="button" class="theme-mode-pill" data-dark-bg-style="tinted">🌸 틴트</button>
+      </div>
+      <div class="theme-note" id="theme-note">마음에 드는 색을 누르면 앱 전체에 바로 적용돼요. 다크 배경 스타일은 다크 모드에서만 보이고, 🖤 리얼 블랙은 순수한 검정 바탕에 고른 포인트 색만 살짝 빛나요!</div>
     </div>
     <div class="set-card" id="font-card">
       <div class="set-card-title"><span aria-hidden="true">🔤</span> 폰트</div>
@@ -5519,6 +5548,11 @@ html, body { font-family: var(--app-font); }
     if (themeSwatchGrid) themeSwatchGrid.addEventListener('click', e => {
       const t = e.target && e.target.closest ? e.target.closest('[data-accent-theme]') : null;
       if (t) setColorTheme(t.dataset.accentTheme);
+    });
+    const darkBgRow = document.getElementById('dark-bg-row');
+    if (darkBgRow) darkBgRow.addEventListener('click', e => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-dark-bg-style]') : null;
+      if (t) setDarkBgStyle(t.dataset.darkBgStyle);
     });
     const otaUpdateBtn = document.getElementById('ota-update-btn');
     if (otaUpdateBtn) otaUpdateBtn.addEventListener('click', () => requestOtaUpdate());
@@ -12463,6 +12497,14 @@ html, body { font-family: var(--app-font); }
     { id: 'butter', name: '버터 레몬', hex: '#ffd166' }
   ];
   var THEME_MODES = ['system', 'dark', 'light'];
+  var DARK_BG_STYLES = ['black', 'midnight', 'tinted'];
+  function normalizeDarkBg(v) {
+    const s = String(v || '').toLowerCase();
+    return DARK_BG_STYLES.indexOf(s) >= 0 ? s : 'black';
+  }
+  function getStoredDarkBg() {
+    try { return normalizeDarkBg(localStorage.getItem('hn:dark_bg')); } catch (_) { return 'black'; }
+  }
   function normalizeThemeMode(v) {
     const s = String(v || '').toLowerCase();
     if (s === 'dark') return 'dark';
@@ -12477,13 +12519,15 @@ html, body { font-family: var(--app-font); }
     try { id = localStorage.getItem('hn:color_theme') || 'pink'; } catch (_) { id = 'pink'; }
     return COLOR_THEMES.some(t => t.id === id) ? id : 'pink';
   }
-  function applyTheme(mode, colorId) {
+  function applyTheme(mode, colorId, darkBg) {
     const m = normalizeThemeMode(mode);
     const c = COLOR_THEMES.some(t => t.id === colorId) ? colorId : 'pink';
+    const b = normalizeDarkBg((darkBg === undefined || darkBg === null) ? getStoredDarkBg() : darkBg);
     const root = document.documentElement;
     root.setAttribute('data-mode', m);
     root.setAttribute('data-accent', c);
-    return { mode: m, accent: c };
+    root.setAttribute('data-dark-bg', b);
+    return { mode: m, accent: c, darkBg: b };
   }
   function applyStoredTheme() { return applyTheme(getStoredThemeMode(), getStoredColorTheme()); }
   function setThemeMode(mode) {
@@ -12499,6 +12543,13 @@ html, body { font-family: var(--app-font); }
     applyTheme(getStoredThemeMode(), c);
     renderThemeSettings();
     return c;
+  }
+  function setDarkBgStyle(id) {
+    const b = normalizeDarkBg(id);
+    try { localStorage.setItem('hn:dark_bg', b); } catch (_) {}
+    applyTheme(getStoredThemeMode(), getStoredColorTheme(), b);
+    renderThemeSettings();
+    return b;
   }
   function renderThemeSettings() {
     const modeRow = document.getElementById('theme-mode-row');
@@ -12519,6 +12570,15 @@ html, body { font-family: var(--app-font); }
           '<span class="theme-swatch-dot" style="background:' + t.hex + ';" aria-hidden="true">' + (on ? '<svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '') + '</span>' +
           '<span class="theme-swatch-name">' + esc(t.name) + '</span></button>';
       }).join('');
+    }
+    const bgRow = document.getElementById('dark-bg-row');
+    if (bgRow) {
+      const bg = getStoredDarkBg();
+      bgRow.querySelectorAll('[data-dark-bg-style]').forEach(b => {
+        const on = b.dataset.darkBgStyle === bg;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
     }
   }
 
@@ -12675,7 +12735,7 @@ html, body { font-family: var(--app-font); }
   renderThemeSettings();
   renderTabBar();
     window.hnHandleBack = hnHandleBack;
-  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, getMealCoffee, setMealCoffee, MEAL_COFFEE_MAX, hnHandleBack, getTabHistory: () => tabHistory.slice(), refreshOtaUi, requestOtaUpdate, requestOtaReset, handleOtaEvent, applyTheme, applyStoredTheme, setThemeMode, setColorTheme, getStoredThemeMode, getStoredColorTheme, COLOR_THEMES, THEME_MODES, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, markYtVideoWatched, showToast, seedYoutubeLatestV1, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
+  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, getMealCoffee, setMealCoffee, MEAL_COFFEE_MAX, hnHandleBack, getTabHistory: () => tabHistory.slice(), refreshOtaUi, requestOtaUpdate, requestOtaReset, handleOtaEvent, applyTheme, applyStoredTheme, setThemeMode, setColorTheme, setDarkBgStyle, getStoredThemeMode, getStoredColorTheme, getStoredDarkBg, COLOR_THEMES, THEME_MODES, DARK_BG_STYLES, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, markYtVideoWatched, showToast, seedYoutubeLatestV1, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
   switchTab(state.tab);
 })();
 

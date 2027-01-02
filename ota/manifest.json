@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.2",
-  "note": "뒤로가기로 닫을 때 일정 · 메모 · 일기 자동 저장 추가 💾",
+  "version": "2027.01.02.3",
+  "note": "다크 모드 리얼 블랙 배경 · 배경 스타일 3종 추가 🖤",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "5576e6fdd57440aa14b0626a163c57ff90f8a3b2bc9d15095b704d9fb5156226"
+      "sha256": "7b31d034fdf48e60609d2809709019286ddb42347e645de59e62c985cf22e3a8"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
