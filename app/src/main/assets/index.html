@@ -2713,6 +2713,98 @@ html, body { font-family: var(--app-font); }
 .mn-cal-day-title { font-size: 13px; font-weight: 800; color: var(--text); }
 .mn-cal-day-close { font-size: 12px; font-weight: 800; color: #FF6FA3; cursor: pointer; padding: 4px 2px; }
 
+/* ===== 2027-01-02: 식단 탭 (다크 파스텔 · 약 먹기 풀폭 + 2×2 카드 · 물 마시기 없음) ===== */
+:root {
+  --ml-med-bg: #DCE4FB; --ml-med-bd: #BCCAF3; --ml-med-ink: #2F3A66;
+  --ml-rose-bg: #FADADF; --ml-rose-bd: #F1BEC8; --ml-rose-ink: #76323F;
+  --ml-amber-bg: #FBE4C9; --ml-amber-bd: #F2CDA3; --ml-amber-ink: #78481C;
+  --ml-lav-bg: #E3DDF8; --ml-lav-bd: #CAC1EF; --ml-lav-ink: #483D76;
+  --ml-mint-bg: #D7EFE3; --ml-mint-bd: #B4DFC9; --ml-mint-ink: #2A5E46;
+  --ml-shadow: 0 4px 14px rgb(0 0 0 / .10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ml-med-bg: #A3B3EA; --ml-med-bd: #8C9EE0; --ml-med-ink: #1A2140;
+    --ml-rose-bg: #E8A9B3; --ml-rose-bd: #DB939F; --ml-rose-ink: #2B191F;
+    --ml-amber-bg: #EEC28F; --ml-amber-bd: #DFAF7A; --ml-amber-ink: #2C1F10;
+    --ml-lav-bg: #BBAEE4; --ml-lav-bd: #A897D8; --ml-lav-ink: #1D1932;
+    --ml-mint-bg: #A2D5BE; --ml-mint-bd: #8CC6AC; --ml-mint-ink: #10251B;
+    --ml-shadow: 0 8px 22px rgb(0 0 0 / .35);
+  }
+}
+.meal-tone-med { --tile-bg: var(--ml-med-bg); --tile-bd: var(--ml-med-bd); --tile-ink: var(--ml-med-ink); }
+.meal-tone-rose { --tile-bg: var(--ml-rose-bg); --tile-bd: var(--ml-rose-bd); --tile-ink: var(--ml-rose-ink); }
+.meal-tone-amber { --tile-bg: var(--ml-amber-bg); --tile-bd: var(--ml-amber-bd); --tile-ink: var(--ml-amber-ink); }
+.meal-tone-lav { --tile-bg: var(--ml-lav-bg); --tile-bd: var(--ml-lav-bd); --tile-ink: var(--ml-lav-ink); }
+.meal-tone-mint { --tile-bg: var(--ml-mint-bg); --tile-bd: var(--ml-mint-bd); --tile-ink: var(--ml-mint-ink); }
+.meal-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 2px 10px; }
+.meal-section-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.meal-section-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.meal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.meal-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  min-height: 106px; padding: 13px 14px; border-radius: 22px;
+  border: 1px solid var(--tile-bd); background: var(--tile-bg); color: var(--tile-ink);
+  text-align: left; font-family: inherit; cursor: pointer; box-shadow: var(--ml-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.meal-card:active { transform: scale(.98); }
+.meal-card.meal-card-med { grid-column: 1 / -1; min-height: 92px; border-width: 1.5px; }
+.meal-card.is-empty { opacity: .72; border-style: dashed; box-shadow: none; }
+.meal-card-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.meal-card-ic { font-size: 15px; line-height: 1; flex-shrink: 0; }
+.meal-card-name { font-size: 14px; font-weight: 800; color: var(--tile-ink); letter-spacing: -0.01em; white-space: nowrap; }
+.meal-card-med .meal-card-name { font-size: 15px; }
+.meal-count-badge { margin-left: auto; flex-shrink: 0; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgb(255 255 255 / .42); color: var(--tile-ink); }
+.meal-card-body { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 0; }
+.meal-card-thumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; overflow: hidden; background: rgb(255 255 255 / .35); box-shadow: 0 2px 8px rgb(0 0 0 / .16); }
+.meal-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.meal-card-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.meal-card-time { font-size: 12px; font-weight: 800; color: var(--tile-ink); opacity: .88; }
+.meal-card-title { font-size: 13px; font-weight: 700; color: var(--tile-ink); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; overflow-wrap: anywhere; }
+.meal-card-hint { font-size: 12.5px; font-weight: 700; color: var(--tile-ink); opacity: .62; }
+.meal-week-dot { background: #FF6FA3; }
+.meal-cal-cell.has .hr-cal-dot { background: #FF6FA3; }
+.meal-cal-cell.has .hr-cal-ratio { color: #FF6FA3; }
+.meal-cal-cell.selected .hr-cal-dot { background: var(--on-key); }
+.meal-cond-card { border-radius: 22px; padding: 14px 16px; }
+.meal-cond-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.meal-cond-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.meal-cond-btn { width: 48px; height: 44px; border-radius: 16px; border: 1.5px solid var(--fill-strong); background: var(--fill); font-size: 22px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.meal-cond-btn.active { background: #FFE4EF; border-color: #FF6FA3; transform: scale(1.05); }
+@media (prefers-color-scheme: dark) { .meal-cond-btn.active { background: rgb(255 111 163 / .24); } }
+.meal-slot-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.meal-slot-pill { height: 38px; padding: 0 13px; border-radius: 999px; border: 1.5px solid transparent; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.meal-slot-pill.active { background: var(--tile-bg); color: var(--tile-ink); border-color: #FF6FA3; }
+.meal-slot-records { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+.meal-slot-records-title { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.meal-slot-record { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid var(--fill-strong); background: var(--fill); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; font-family: inherit; }
+.meal-slot-record.active { border-color: #FF6FA3; }
+.meal-slot-record-time { color: var(--quiet); flex-shrink: 0; }
+.meal-slot-record-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meal-photo-wrap { margin-bottom: 8px; }
+.meal-photo-empty { font-size: 12px; font-weight: 600; color: var(--faint); }
+.meal-photo-prev { position: relative; display: inline-block; }
+.meal-photo-prev img { width: 92px; height: 92px; object-fit: cover; border-radius: 16px; display: block; border: 1px solid var(--fill-strong); }
+.meal-photo-del { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 999px; border: 0; background: #111214; color: #FFFFFF; font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; }
+.meal-form-msg { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--accent); min-height: 16px; }
+/* 일기 ↕ 순서 편집: 카드 위 ≡ 드래그 핸들 */
+.diary-drag-handle { align-self: flex-end; width: 34px; height: 26px; font-size: 16px; border-radius: 8px; letter-spacing: -1px; }
+/* 가계부 + 분류: 필터 칩 줄(전체·지출·수입) 오른쪽 끝 알약 버튼 */
+.chip-row #btn-manage-mcats { flex-shrink: 0; white-space: nowrap; height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--fill-strong); color: var(--text); }
+/* payday(매달 10일·말일) 날짜별 메모 배지 R💰 / K💰 */
+.dd-note-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgb(255 111 163 / .18); color: #C2255C; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .dd-note-badge { color: #FFB0CC; } }
+.dd-hero-note { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / .22); font-size: 13px; font-weight: 800; }
+.dd-story-note { display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px; background: rgb(255 111 163 / .16); color: #C2255C; font-size: 12px; font-weight: 800; }
+@media (prefers-color-scheme: dark) { .dd-story-note { color: #FFB0CC; } }
+/* 하단 고정 탭 무제한 (2027-01-02): 1~4개는 균등 분할, 5개 이상은 고정 영역만 가로 스크롤 + ☰ 전체 는 항상 오른쪽 고정 */
+.bnav-pinned { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.bnav-pinned .bnav-btn { flex: 1 1 0; }
+.tab-bar-inner.bnav-scroll .bnav-pinned { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tab-bar-inner.bnav-scroll .bnav-pinned::-webkit-scrollbar { display: none; }
+.tab-bar-inner.bnav-scroll .bnav-pinned .bnav-btn { flex: 0 0 auto; min-width: 68px; }
+.tab-bar-inner.bnav-scroll #tab-menu-btn { flex: 0 0 auto; min-width: 56px; }
 </style>
 </head>
 <body>
@@ -2872,7 +2964,6 @@ html, body { font-family: var(--app-font); }
         <div class="top-sub" id="mn-top-sub"></div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn small" type="button" id="btn-manage-mcats">+ 분류</button>
         <button class="btn small" id="mn-go-today" type="button">이번 달</button>
         <button class="icon-btn primary" id="btn-add-money" type="button" aria-label="내역 추가">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
@@ -2913,7 +3004,7 @@ html, body { font-family: var(--app-font); }
     </div>
 
     <div id="mn-pane-list">
-      <div class="chip-row" id="mn-chips"></div>
+      <div class="chip-row" id="mn-chips"><button class="btn small" type="button" id="btn-manage-mcats">+ 분류</button></div>
       <div id="mn-list-wrap"></div>
     </div>
 
@@ -3229,7 +3320,7 @@ html, body { font-family: var(--app-font); }
       <div class="diary-cal-legend">일기를 쓴 날은 기분 점으로 표시돼요 · 날짜를 누르면 그날 일기를 열어요</div>
     </div>
 
-    <div class="chip-row" id="diary-chips"></div>
+    <div class="chip-row" id="diary-chips"><button type="button" class="btn small order-edit-btn" id="diary-order-edit-btn" aria-pressed="false">↕ 순서 편집</button></div>
 
     <div class="diary-stack-wrap">
       <div class="section-head">
@@ -3273,6 +3364,53 @@ html, body { font-family: var(--app-font); }
         <span class="saved-badge" id="diary-saved-msg"></span>
         <button class="btn primary" id="diary-save-btn" type="button">저장하기</button>
       </div>
+    </div>
+  </section>
+
+
+  <!-- MEAL (식단) VIEW -->
+  <section id="view-meal" class="view" aria-label="식단">
+    <button type="button" class="cal-fab-add" data-fab-click="btn-add-meal" aria-label="식단 추가"><span>식단 추가</span><span class="cal-fab-plus">+</span></button>
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">식단</h1>
+        <div class="top-sub" id="meal-top-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="icon-btn primary" id="btn-add-meal" type="button" aria-label="식단 추가">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hr-view-bar">
+      <div class="hr-view-seg" role="group" aria-label="식단 보기 전환">
+        <button type="button" class="hr-view-btn active" id="meal-view-week" data-meal-view="week" aria-pressed="true">주간</button>
+        <button type="button" class="hr-view-btn" id="meal-view-month" data-meal-view="month" aria-pressed="false">📅 달력</button>
+      </div>
+    </div>
+    <div class="card hr-cal-card" id="meal-cal-card" style="display:none;" aria-label="식단 월간 달력">
+      <div class="hr-cal-nav">
+        <button type="button" class="icon-btn hr-cal-arrow" id="meal-cal-prev" aria-label="이전 달">◀</button>
+        <div class="hr-cal-title" id="meal-cal-label">2027년 1월</div>
+        <button type="button" class="icon-btn hr-cal-arrow" id="meal-cal-next" aria-label="다음 달">▶</button>
+        <button type="button" class="btn small hr-cal-today" id="meal-cal-today">오늘</button>
+      </div>
+      <div class="hr-cal-weekdays" id="meal-cal-weekdays"></div>
+      <div class="hr-cal-grid" id="meal-cal-grid"></div>
+      <div class="hr-cal-summary" id="meal-cal-summary"></div>
+    </div>
+    <div class="week-strip" id="meal-week-strip"></div>
+
+    <div class="meal-section-head">
+      <h2 class="meal-section-title" id="meal-grid-title">오늘의 식사 &amp; 약</h2>
+      <span class="meal-section-count" id="meal-day-count"></span>
+    </div>
+    <div class="meal-grid" id="meal-grid" aria-label="식사와 약 기록"></div>
+
+    <div class="card meal-cond-card" aria-label="오늘 컨디션">
+      <div class="meal-cond-title" id="meal-cond-title">오늘 컨디션</div>
+      <div class="meal-cond-row" id="meal-cond-row" role="group" aria-label="컨디션 선택"></div>
     </div>
   </section>
   <!-- SALARY (월급) VIEW -->
@@ -3879,11 +4017,15 @@ html, body { font-family: var(--app-font); }
     <div class="field"><label class="field-label" for="dd-title">제목</label><input class="input" id="dd-title" type="text" placeholder="예: 란 생일, 강라이 생일"></div>
     <div class="row-2 field">
       <div><label class="field-label" for="dd-date">기준 날짜 (양력)</label><input class="input" id="dd-date" type="date"></div>
-      <div><label class="field-label" for="dd-repeat">반복</label><select class="select" id="dd-repeat"><option value="yearly">매년 반복</option><option value="once">한 번만</option></select></div>
+      <div><label class="field-label" for="dd-repeat">반복</label><select class="select" id="dd-repeat"><option value="once">반복 없음</option><option value="yearly">매년 반복</option><option value="monthly">매달 반복</option><option value="month_end">매달 말일</option><option value="ten_and_end">매달 10일 · 말일</option></select></div>
     </div>
     <div class="row-2 field">
       <div><label class="field-label" for="dd-lunar">음력 표시 (선택)</label><input class="input" id="dd-lunar" type="text" placeholder="예: 11.24"></div>
       <div><label class="field-label" for="dd-icon">아이콘</label><select class="select" id="dd-icon"><option value="day">DAY 달력</option><option value="heart">💗 하트</option></select></div>
+    </div>
+    <div class="row-2 field" id="dd-tenend-notes" style="display:none;">
+      <div><label class="field-label" for="dd-note-ten">10일 메모</label><input class="input" id="dd-note-ten" type="text" placeholder="R💰"></div>
+      <div><label class="field-label" for="dd-note-end">말일 메모</label><input class="input" id="dd-note-end" type="text" placeholder="K💰"></div>
     </div>
     <div class="field"><label class="field-label" for="dday-folder">폴더</label><select class="select" id="dday-folder"></select></div>
     <div class="sheet-actions">
@@ -3940,6 +4082,7 @@ html, body { font-family: var(--app-font); }
       </div>
       <div class="dd-hero-title" id="dd-hero-title"></div>
       <div class="dd-hero-date" id="dd-hero-date"></div>
+      <div class="dd-hero-note" id="dd-hero-note" style="display:none;"></div>
       <div class="dd-color-palette" id="dd-color-palette" style="display:none;"></div>
       <div class="dd-hero-big" id="dd-hero-big"></div>
     </div>
@@ -3964,6 +4107,7 @@ html, body { font-family: var(--app-font); }
     </div>
     <div class="dd-story-body">
       <div class="dd-story-badge" id="dd-story-badge"></div>
+      <div class="dd-story-note" id="dd-story-note" style="display:none;"></div>
       <textarea class="dd-story-text" id="dd-story-text" placeholder="오늘의 스토리는 무엇인가요?"></textarea>
       <div class="dd-story-msg" id="dd-story-msg"></div>
       <div class="dd-story-photos" id="dd-story-photos"></div>
@@ -4149,6 +4293,39 @@ html, body { font-family: var(--app-font); }
       <button class="icon-btn" type="button" data-close="sheet-home-modal" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
     </div>
     <div id="hm-modal-body" style="padding:4px 0 8px;"></div>
+  </div>
+</div>
+
+<!-- MEAL SHEET -->
+<div class="backdrop" id="sheet-meal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="식단 기록">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-meal-title">식단 기록 추가</h2>
+      <button class="icon-btn" data-close="sheet-meal" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field">
+      <span class="field-label">어느 때인가요?</span>
+      <div class="meal-slot-pills" id="meal-slot-pills" role="group" aria-label="식사 때 선택"></div>
+      <div class="meal-slot-records" id="meal-slot-records" style="display:none;"></div>
+    </div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="meal-date">날짜</label><input class="input" id="meal-date" type="date"></div>
+      <div><label class="field-label" for="meal-time">시간</label><input class="input" id="meal-time" type="time"></div>
+    </div>
+    <div class="field"><label class="field-label" for="meal-title">내용 / 메뉴</label><input class="input" id="meal-title" type="text" placeholder="예: 비타민·유산균, 그릭요거트·딸기"></div>
+    <div class="field"><label class="field-label" for="meal-memo">메모</label><textarea class="textarea" id="meal-memo" placeholder="기분이나 함께 먹은 것도 편하게 적어 보세요."></textarea></div>
+    <div class="field">
+      <span class="field-label">사진</span>
+      <div class="meal-photo-wrap" id="meal-photo-wrap"></div>
+      <button type="button" class="btn small" id="meal-add-photo">📷 사진 첨부</button>
+      <input type="file" id="meal-photo-input" accept="image/*" style="display:none;">
+      <div class="meal-form-msg" id="meal-form-msg"></div>
+    </div>
+    <div id="meal-confirm-wrap"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="meal-delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="meal-save-btn" type="button" style="flex:1;">저장</button>
+    </div>
   </div>
 </div>
 
@@ -4449,7 +4626,14 @@ html, body { font-family: var(--app-font); }
         } catch (_) {}
       }
     }
-    return arr.sort((a, b) => b.date.localeCompare(a.date));
+    return arr.sort((a, b) => {
+      const ao = typeof a.order === 'number' ? a.order : null;
+      const bo = typeof b.order === 'number' ? b.order : null;
+      if (ao !== null && bo !== null) return ao - bo;
+      if (ao !== null) return -1;
+      if (bo !== null) return 1;
+      return b.date.localeCompare(a.date);
+    });
   }
 
   function getWeekDates(anchorStr) {
@@ -4482,6 +4666,10 @@ html, body { font-family: var(--app-font); }
     hbFolder: sessionStorage.getItem('hn:hbFolder') || '전체',
     rtDate: sessionStorage.getItem('hn:rtDate') || today,
     diaryDate: sessionStorage.getItem('hn:diaryDate') || today,
+    mealDate: sessionStorage.getItem('hn:mealDate') || today,
+    mealView: sessionStorage.getItem('hn:mealView') === 'month' ? 'month' : 'week',
+    mealCalY: parseDateStr(today).getFullYear(),
+    mealCalM: parseDateStr(today).getMonth(),
     rtFolder: sessionStorage.getItem('hn:rtFolder') || '전체',
     rtView: sessionStorage.getItem('hn:rtView') === 'month' ? 'month' : 'week',
     hbView: sessionStorage.getItem('hn:hbView') === 'month' ? 'month' : 'week',
@@ -4503,6 +4691,8 @@ html, body { font-family: var(--app-font); }
     sessionStorage.setItem('hn:mnFilter', state.mnFilter);
     sessionStorage.setItem('hn:rtDate', state.rtDate);
     sessionStorage.setItem('hn:diaryDate', state.diaryDate);
+    sessionStorage.setItem('hn:mealDate', state.mealDate);
+    sessionStorage.setItem('hn:mealView', state.mealView);
   }
 
   // Editing states
@@ -4616,7 +4806,7 @@ html, body { font-family: var(--app-font); }
     const ddaysAll = (typeof getDdays === 'function') ? getDdays() : [];
     const getDdaysForDate = ds => {
       const mmdd = ds.slice(5, 10);
-      return ddaysAll.filter(x => ((typeof isYearlyDday === 'function' ? isYearlyDday(x) : x.repeat !== 'once') ? (x.date || '').slice(5, 10) === mmdd : x.date === ds));
+      return ddaysAll.filter(x => (typeof ddayShowsOnDate === 'function' ? ddayShowsOnDate(x, ds) : ((typeof isYearlyDday === 'function' ? isYearlyDday(x) : x.repeat !== 'once') ? (x.date || '').slice(5, 10) === mmdd : x.date === ds)));
     };
 
     const first = new Date(state.calYear, state.calMonth, 1);
@@ -4626,7 +4816,7 @@ html, body { font-family: var(--app-font); }
       const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
       const ds = toDateStr(d), dow = d.getDay();
       const dayDds = getDdaysForDate(ds).map(dd => ({
-        title: dd.icon === 'heart' ? dd.title : dd.title,
+        title: ddayDisplayTitleForDate(dd, ds),
         color: 'pink',
         isDday: true
       }));
@@ -4922,7 +5112,7 @@ html, body { font-family: var(--app-font); }
     if (isCal) renderMoneyCal(monthAll);
 
     const chips = document.getElementById('mn-chips');
-    chips.innerHTML = MONEY_FILTERS.map(f => `<button type="button" class="chip ${state.mnFilter === f ? 'active' : ''}" data-mf="${f}">${f}</button>`).join('');
+    setChipRowHtml(chips, MONEY_FILTERS.map(f => `<button type="button" class="chip ${state.mnFilter === f ? 'active' : ''}" data-mf="${f}">${f}</button>`).join(''), 'btn-manage-mcats');
     chips.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { state.mnFilter = b.dataset.mf; saveSession(); renderMoney(); }));
 
     const filtered = monthAll.filter(m => {
@@ -6367,7 +6557,24 @@ html, body { font-family: var(--app-font); }
     renderDiaryCalendar(getAllDiaries());
   });
 
+  // 일기 순서 편집: 보이는 카드가 차지하던 자리만 새 순서로 채우고 전체 일기에 order 0..N-1 저장
+  function applyDiaryOrder(orderedDates) {
+    const all = getAllDiaries();
+    const visSet = new Set(orderedDates);
+    const byDate = new Map(all.map(it => [it.date, it]));
+    const slots = [];
+    all.forEach((it, i) => { if (visSet.has(it.date)) slots.push(i); });
+    const ordered = orderedDates.map(ds => byDate.get(ds)).filter(Boolean);
+    if (!ordered.length || slots.length !== ordered.length) return false;
+    ordered.forEach((it, k) => { all[slots[k]] = it; });
+    all.forEach((it, i) => {
+      const prev = getDiary(it.date) || it;
+      try { localStorage.setItem('diary:' + it.date, JSON.stringify({ ...prev, order: i })); } catch (_) {}
+    });
+    return true;
+  }
   function renderDiary() {
+    syncOrderEditBtn('diary-order-edit-btn', diaryOrderEdit);
     const all = getAllDiaries();
     const folders = getDiaryFolders();
     const folderNames = folders.map(f => f.name);
@@ -6402,8 +6609,8 @@ html, body { font-family: var(--app-font); }
       { key: '전체', label: `전체 ${all.length}` },
       ...folders.map(f => ({ key: f.name, label: `${f.name} ${all.filter(d => d.folder === f.name).length}`, folderId: f.id }))
     ];
-    chipsEl.innerHTML = chipItems.map(c => `<button type="button" class="chip ${state.diaryFolder === c.key ? 'active' : ''}" data-df="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
-      `<button type="button" class="chip" id="btn-manage-dfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    setChipRowHtml(chipsEl, chipItems.map(c => `<button type="button" class="chip ${state.diaryFolder === c.key ? 'active' : ''}" data-df="${esc(c.key)}"${c.folderId ? ` data-chip-folder="${esc(c.folderId)}"` : ''}>${esc(c.label)}</button>`).join('') +
+      `<button type="button" class="chip" id="btn-manage-dfolders" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`, 'diary-order-edit-btn');
     chipsEl.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => {
       state.diaryFolder = b.dataset.df;
       sessionStorage.setItem('hn:diaryFolder', state.diaryFolder);
@@ -6427,7 +6634,8 @@ html, body { font-family: var(--app-font); }
         const bodyPreview = (d.body || '').replace(/\s+/g, ' ').trim() || '내용이 없어요';
         const selected = d.date === state.diaryDate ? ' selected' : '';
         return `
-        <button type="button" class="diary-card hb-tone-${tone}${selected}" data-diary-date="${esc(d.date)}"${selected ? ' aria-current="true"' : ''}>
+        <button type="button" class="diary-card hb-tone-${tone}${selected}" data-diary-date="${esc(d.date)}" data-drag-id="${esc(d.date)}"${selected ? ' aria-current="true"' : ''}>
+          ${diaryOrderEdit ? dragReorderHandleHtml(d.date, 'diary-drag-handle') : ''}
           <span class="diary-card-top">
             <span class="diary-card-date">${esc(formatDiaryCardDate(d.date))}</span>
             <span class="diary-card-mood" aria-hidden="true">${MOOD_EMOJI[d.mood] || '📝'}</span>
@@ -6439,6 +6647,7 @@ html, body { font-family: var(--app-font); }
       `;
       }).join('');
       histEl.querySelectorAll('[data-diary-date]').forEach(b => b.addEventListener('click', () => {
+        if (diaryOrderEdit) return;
         state.diaryDate = b.dataset.diaryDate;
         saveSession();
         renderDiary();
@@ -6446,6 +6655,7 @@ html, body { font-family: var(--app-font); }
         if (editor && typeof editor.scrollIntoView === 'function') { try { editor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
       }));
     }
+    enableDragReorder(histEl, '.diary-card', ids => { applyDiaryOrder(ids); renderDiary(); });
   }
   document.getElementById('diary-prev').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, -1); saveSession(); renderDiary(); });
   document.getElementById('diary-next').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, 1); saveSession(); renderDiary(); });
@@ -6455,7 +6665,10 @@ html, body { font-family: var(--app-font); }
     const body = document.getElementById('diary-body').value.trim();
     if (!title && !body) return document.getElementById('diary-body').focus();
     const folder = document.getElementById('diary-folder').value;
-    localStorage.setItem('diary:' + state.diaryDate, JSON.stringify({ date: state.diaryDate, mood: diaryMood, folder, title, body, updatedAt: today }));
+    const diaryPrev = getDiary(state.diaryDate);
+    const diaryNext = { date: state.diaryDate, mood: diaryMood, folder, title, body, updatedAt: today };
+    if (diaryPrev && typeof diaryPrev.order === 'number') diaryNext.order = diaryPrev.order;
+    localStorage.setItem('diary:' + state.diaryDate, JSON.stringify(diaryNext));
     document.getElementById('diary-saved-msg').textContent = '저장했어요!';
     renderDiary(); renderCalendar();
   });
@@ -8019,11 +8232,11 @@ html, body { font-family: var(--app-font); }
 
     const evs = getEvents().filter(e => e.date === dpDate);
     const mmdd = dpDate.slice(5, 10);
-    const ddays = (typeof getDdays === 'function' ? getDdays() : []).filter(x => ((typeof isYearlyDday === 'function' ? isYearlyDday(x) : x.repeat !== 'once') ? (x.date || '').slice(5, 10) === mmdd : x.date === dpDate));
+    const ddays = (typeof getDdays === 'function' ? getDdays() : []).filter(x => (typeof ddayShowsOnDate === 'function' ? ddayShowsOnDate(x, dpDate) : ((typeof isYearlyDday === 'function' ? isYearlyDday(x) : x.repeat !== 'once') ? (x.date || '').slice(5, 10) === mmdd : x.date === dpDate)));
     const listEl = document.getElementById('dp-list');
     const parts = [];
     ddays.forEach(dd => {
-      parts.push(`<div class="dp-allday c-pink"><div><div class="dp-allday-title">🎉 ${esc(dd.title)}</div><div class="dp-allday-sub">기념일${dd.lunar ? ` · 음력 ${esc(dd.lunar)}` : ''}</div></div></div>`);
+      parts.push(`<div class="dp-allday c-pink"><div><div class="dp-allday-title">🎉 ${esc(ddayDisplayTitleForDate(dd, dpDate))}</div><div class="dp-allday-sub">기념일${dd.lunar ? ` · 음력 ${esc(dd.lunar)}` : ''}</div></div></div>`);
     });
     const allDayEvs = evs.filter(e => !e.time);
     const timedEvs = evs.filter(e => !!e.time).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -8137,7 +8350,7 @@ html, body { font-family: var(--app-font); }
     { id: 'dd-heart-2', title: '강 코웨이 만기일', date: '2027-01-01' },
     { id: 'dd-heart-3', title: 'K', date: '2024-01-24' },
     { id: 'dd-heart-4', title: 'K🩵R', date: '2024-01-24', daysOnly: true },
-    { id: 'dd-heart-5', title: 'payday', date: '2027-01-10' },
+    { id: 'dd-heart-5', title: 'payday', date: '2027-01-10', repeatMonthlyTenAndEnd: true, repeatMonthly: false, repeatYearly: false, noteOnTen: 'R💰', noteOnEnd: 'K💰' },
     { id: 'dd-heart-6', title: '姜羅怡 탄생', date: '2025-09-08' },
     { id: 'dd-heart-7', title: '姜羅怡 분양', date: '2025-11-26' },
     { id: 'dd-heart-8', title: '카카오페이 웰컴저축은행 대출 (12.5%)', date: '2032-07-20' }
@@ -8190,12 +8403,101 @@ html, body { font-family: var(--app-font); }
     });
     localStorage.setItem(DDAY_SEED_FLAG, '1');
   }
+  const PAYDAY_MONTHLY_FLAG = 'hn:seed:payday_monthly_v1';
+  // 기존 사용자 저장소의 payday 를 '매달 10일 · 말일' 반복으로 1회만 안전하게 바꿔 준다
+  function migratePaydayMonthlyV1() {
+    if (localStorage.getItem(PAYDAY_MONTHLY_FLAG) === '1') return;
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('dday:')) keys.push(k);
+    }
+    keys.forEach(k => {
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.title === 'payday' && !obj.repeatMonthlyTenAndEnd && !obj.repeatMonthEnd && !obj.repeatMonthly) {
+          obj.repeatMonthlyTenAndEnd = true;
+          obj.repeatMonthly = false;
+          obj.repeatYearly = false;
+          if (!obj.noteOnTen) obj.noteOnTen = 'R💰';
+          if (!obj.noteOnEnd) obj.noteOnEnd = 'K💰';
+          localStorage.setItem(k, JSON.stringify(obj));
+        }
+      } catch (_) {}
+    });
+    localStorage.setItem(PAYDAY_MONTHLY_FLAG, '1');
+  }
   function getDdayFolders() {
     return sortFolders(loadCollection(DD_FOLDER_PREFIX, DD_FOLDER_DEL_PREFIX, STARTER_DDAY_FOLDERS));
   }
+  function isMonthEndDday(item) {
+    return !!(item && (item.repeatMonthEnd || item.repeat === 'month_end'));
+  }
+  function isMonthlyDday(item) {
+    return !!(item && (item.repeatMonthly || item.repeat === 'monthly'));
+  }
+  function isTenAndEndDday(item) {
+    return !!(item && (item.repeatMonthlyTenAndEnd || item.repeat === 'ten_and_end' || item.repeatMode === 'ten_and_end'));
+  }
   function isYearlyDday(item) {
     if (!item) return true;
+    if (isMonthEndDday(item) || isMonthlyDday(item) || isTenAndEndDday(item)) return false;
     return item.repeat === undefined || item.repeat === 'yearly';
+  }
+  function ddayMonthlyDay(item) {
+    return parseDateStr(item.date).getDate();
+  }
+  function ddayMonthlyDateInMonth(y, m, day) {
+    const dim = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(day, dim));
+  }
+  // 매달 반복(기준일, 짧은 달은 말일 보정) / 매달 말일 / 매달 10일·말일:
+  // refIso 기준 가장 가까운 다음(또는 오늘) 날짜 계산
+  function ddayMonthlyNext(item, refIso) {
+    const ref = parseDateStr(refIso || today);
+    const dim = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
+    if (isTenAndEndDday(item)) {
+      // 10일까지는 이번 달 10일, 11일부터는 이번 달 말일
+      if (ref.getDate() <= 10) return new Date(ref.getFullYear(), ref.getMonth(), Math.min(10, dim));
+      return new Date(ref.getFullYear(), ref.getMonth(), dim);
+    }
+    if (isMonthEndDday(item)) {
+      const end = new Date(ref.getFullYear(), ref.getMonth(), dim);
+      return end < ref ? new Date(ref.getFullYear(), ref.getMonth() + 2, 0) : end;
+    }
+    const day = ddayMonthlyDay(item);
+    let target = ddayMonthlyDateInMonth(ref.getFullYear(), ref.getMonth(), day);
+    if (target < ref) target = ddayMonthlyDateInMonth(ref.getFullYear(), ref.getMonth() + 1, day);
+    return target;
+  }
+  // 이 기념일이 ds 날짜에 표시되는지 (매달 10일·말일 / 매달 말일 / 매달 기준일(말일 보정) / 매년=월·일 일치 / 한 번만=정확한 날짜)
+  function ddayShowsOnDate(item, ds) {
+    if (!item || !ds) return false;
+    const y = Number(ds.slice(0, 4)), m = Number(ds.slice(5, 7)) - 1, dayNum = Number(ds.slice(8, 10));
+    const dim = new Date(y, m + 1, 0).getDate();
+    if (isTenAndEndDday(item)) return dayNum === Math.min(10, dim) || dayNum === dim;
+    if (isMonthEndDday(item)) return dayNum === dim;
+    if (isMonthlyDday(item)) return dayNum === Math.min(parseDateStr(item.date).getDate(), dim);
+    if (isYearlyDday(item)) return (item.date || '').slice(5, 10) === ds.slice(5, 10);
+    return item.date === ds;
+  }
+  // 매달 10일·말일 항목의 날짜별 메모: 10일=R💰, 말일=K💰 (항목에 noteOnTen/noteOnEnd 가 있으면 그것 사용)
+  function ddayTenEndNote(item, iso) {
+    if (!item || !iso || !isTenAndEndDday(item)) return '';
+    const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)) - 1, dayNum = Number(iso.slice(8, 10));
+    const dim = new Date(y, m + 1, 0).getDate();
+    if (dayNum === Math.min(10, dim)) return item.noteOnTen || 'R💰';
+    if (dayNum === dim) return item.noteOnEnd || 'K💰';
+    return '';
+  }
+  // 캘린더·하루 팝업 표시용 제목: 매달 10일·말일 항목은 'payday · R💰' / 'payday · K💰'
+  function ddayDisplayTitleForDate(item, ds) {
+    if (!item) return '';
+    if (isTenAndEndDday(item)) {
+      const nt = ddayTenEndNote(item, ds);
+      if (nt) return `${item.title} · ${nt}`;
+    }
+    return item.title;
   }
 
   function getDdays() {
@@ -8246,23 +8548,38 @@ html, body { font-family: var(--app-font); }
     if (p.d > 0) parts.push(`${p.d}일`);
     return parts.join(' ');
   }
-  function ddayRelativeText(item) {
-    if (item.date === today) return '오늘';
-    if (item.date < today) {
-      const p = ymdDiffObj(item.date, today);
+  function ddayRelativeText(item, refIso) {
+    const ref = refIso || today;
+    if (item.date === ref) return '오늘';
+    if (item.date < ref) {
+      const p = ymdDiffObj(item.date, ref);
       if (item.daysOnly || (p.y === 0 && p.m === 0)) {
-        const days = Math.round((parseDateStr(today).getTime() - parseDateStr(item.date).getTime()) / 86400000) + 1;
+        const days = Math.round((parseDateStr(ref).getTime() - parseDateStr(item.date).getTime()) / 86400000) + 1;
         return `${days}일`;
       }
-      return ymdDiffParts(item.date, today);
+      return ymdDiffParts(item.date, ref);
     }
-    const r = ymdDiffParts(today, item.date);
+    const r = ymdDiffParts(ref, item.date);
     return r ? `${r} 전` : '오늘';
   }
-  function calcDdayInfo(item) {
+  function calcDdayInfo(item, refIso) {
+    const refToday = refIso || today;
     const base = parseDateStr(item.date);
-    const now = parseDateStr(today);
+    const now = parseDateStr(refToday);
     const mmdd = `${pad(base.getMonth() + 1)}.${pad(base.getDate())}`;
+    if (isTenAndEndDday(item) || isMonthEndDday(item) || isMonthlyDday(item)) {
+      const mTarget = ddayMonthlyNext(item, refToday);
+      const mDiff = Math.round((mTarget.getTime() - now.getTime()) / 86400000);
+      const mLabel = isTenAndEndDday(item) ? '매달 10일·말일' : (isMonthEndDday(item) ? '매달 말일' : `매달 ${base.getDate()}일`);
+      const mSubParts = [mLabel, `${pad(mTarget.getMonth() + 1)}.${pad(mTarget.getDate())}`];
+      if (item.lunar) mSubParts.push(`음력 ${item.lunar}`);
+      return {
+        diffDays: mDiff,
+        targetIso: toDateStr(mTarget),
+        sub: mSubParts.join(' / '),
+        countText: mDiff === 0 ? '오늘' : `${mDiff}일 전`
+      };
+    }
     if (isYearlyDday(item)) {
       let target = new Date(now.getFullYear(), base.getMonth(), base.getDate());
       if (target < now) target = new Date(now.getFullYear() + 1, base.getMonth(), base.getDate());
@@ -8284,7 +8601,7 @@ html, body { font-family: var(--app-font); }
       diffDays,
       targetIso: item.date,
       sub: subParts.join(' / '),
-      countText: ddayRelativeText(item)
+      countText: ddayRelativeText(item, refToday)
     };
   }
   function ddayHeroCountText(item) {
@@ -8406,7 +8723,7 @@ html, body { font-family: var(--app-font); }
           <div class="${icCls}"><span class="dday-icon-lbl">${icTxt}</span></div>
           <div class="dday-main">
             <div class="dday-title">${esc(item.title)}</div>
-            <div class="dday-sub">${badge}${esc(info.sub)}</div>
+            <div class="dday-sub">${badge}${esc(info.sub)}${isTenAndEndDday(item) && ddayTenEndNote(item, info.targetIso) ? `<span class="dd-note-badge" data-dd-note="${esc(ddayTenEndNote(item, info.targetIso))}">${esc(ddayTenEndNote(item, info.targetIso))}</span>` : ''}</div>
           </div>
           <div class="${cntCls}">${esc(info.countText)}</div>
         </button>
@@ -8441,14 +8758,23 @@ html, body { font-family: var(--app-font); }
     document.getElementById('sheet-dday-title').textContent = item ? '기념일 수정' : '기념일 추가';
     document.getElementById('dd-title').value = item ? item.title : '';
     document.getElementById('dd-date').value = item ? item.date : today;
-    document.getElementById('dd-repeat').value = (item && isYearlyDday(item)) ? 'yearly' : 'once';
+    document.getElementById('dd-repeat').value = item ? (isTenAndEndDday(item) ? 'ten_and_end' : (isMonthEndDday(item) ? 'month_end' : (isMonthlyDday(item) ? 'monthly' : (isYearlyDday(item) ? 'yearly' : 'once')))) : 'once';
     document.getElementById('dd-lunar').value = (item && item.lunar) || '';
     document.getElementById('dd-icon').value = (item && item.icon) || 'day';
+    document.getElementById('dd-note-ten').value = (item && item.noteOnTen) || '';
+    document.getElementById('dd-note-end').value = (item && item.noteOnEnd) || '';
+    toggleDdayTenEndNotes();
     document.getElementById('dd-del-btn').style.display = item ? 'inline-flex' : 'none';
     const preId = item ? ddayFolderIdOf(item) : (state.ddayFolder !== '전체' ? state.ddayFolder : DD_DEFAULT_FOLDER_ID);
     syncDdayFolderSelect(preId);
     openSheet('sheet-dday');
   }
+  function toggleDdayTenEndNotes() {
+    const box = document.getElementById('dd-tenend-notes');
+    if (!box) return;
+    box.style.display = document.getElementById('dd-repeat').value === 'ten_and_end' ? '' : 'none';
+  }
+  document.getElementById('dd-repeat').addEventListener('change', () => toggleDdayTenEndNotes());
   document.getElementById('dday-add-btn').addEventListener('click', () => openDdayModal(null));
   document.getElementById('dd-save-btn').addEventListener('click', () => {
     const title = document.getElementById('dd-title').value.trim();
@@ -8456,13 +8782,22 @@ html, body { font-family: var(--app-font); }
     if (!title || !date) return document.getElementById('dd-title').focus();
     const id = editingDdayId || uid('dd');
     const prev = editingDdayId ? getDdays().find(x => x.id === editingDdayId) : null;
+    const ddRepeatSel = document.getElementById('dd-repeat').value || 'yearly';
     const obj = {
       id, title, date,
-      repeat: document.getElementById('dd-repeat').value || 'yearly',
+      repeat: ddRepeatSel,
+      repeatYearly: ddRepeatSel === 'yearly',
+      repeatMonthly: ddRepeatSel === 'monthly',
+      repeatMonthEnd: ddRepeatSel === 'month_end',
+      repeatMonthlyTenAndEnd: ddRepeatSel === 'ten_and_end',
       lunar: document.getElementById('dd-lunar').value.trim(),
       icon: document.getElementById('dd-icon').value || 'day',
       folderId: document.getElementById('dday-folder').value || DD_DEFAULT_FOLDER_ID
     };
+    if (ddRepeatSel === 'ten_and_end') {
+      obj.noteOnTen = document.getElementById('dd-note-ten').value.trim() || 'R💰';
+      obj.noteOnEnd = document.getElementById('dd-note-end').value.trim() || 'K💰';
+    }
     if (prev && prev.color) obj.color = prev.color;
     if (prev && prev.daysOnly) obj.daysOnly = true;
     if (prev && typeof prev.order === 'number') obj.order = prev.order;
@@ -8620,6 +8955,10 @@ html, body { font-family: var(--app-font); }
     document.getElementById('dd-hero-title').textContent = item.title;
     document.getElementById('dd-hero-date').textContent = formatDotDateDow(item.date);
     document.getElementById('dd-hero-big').textContent = ddayHeroCountText(item);
+    const ddInfo = calcDdayInfo(item);
+    const heroNote = ddayTenEndNote(item, ddInfo.targetIso);
+    const heroNoteEl = document.getElementById('dd-hero-note');
+    if (heroNoteEl) { heroNoteEl.textContent = heroNote; heroNoteEl.style.display = heroNote ? '' : 'none'; }
     renderDdayColorPalette();
     const rows = buildDdayMilestones(item);
     const tl = document.getElementById('dd-timeline');
@@ -8690,6 +9029,10 @@ html, body { font-family: var(--app-font); }
     if (row.isToday && row.dayNum) badge.innerHTML = `오늘은 <span class="dd-story-accent">${row.dayNum}일</span> 입니다.`;
     else badge.textContent = `${row.label} 기록`;
     document.getElementById('dd-story-text').value = st ? (st.text || '') : '';
+    const storyNote = ddayTenEndNote(item, row.date);
+    document.getElementById('dd-story-text').setAttribute('placeholder', storyNote ? `${storyNote} 메모를 남겨 보세요` : '오늘의 스토리는 무엇인가요?');
+    const storyNoteEl = document.getElementById('dd-story-note');
+    if (storyNoteEl) { storyNoteEl.textContent = storyNote ? `${row.label} 메모 · ${storyNote}` : ''; storyNoteEl.style.display = storyNote ? '' : 'none'; }
     document.getElementById('dd-story-hint-text').textContent = `${headerLabel}에 찍은 사진들을 기록해 보세요.`;
     document.getElementById('dd-story-msg').textContent = '';
     renderDdayStoryPhotos();
@@ -8776,7 +9119,8 @@ html, body { font-family: var(--app-font); }
     { key: 'check', label: '체크', icon: '☑️' },
     { key: 'dday', label: '기념일', icon: '🎂' },
     { key: 'routine', label: '루틴', icon: '🔁' },
-    { key: 'todo', label: '할일', icon: '✅' }
+    { key: 'todo', label: '할일', icon: '✅' },
+    { key: 'meal', label: '식단', icon: '🍽️' }
   ];
   let gsCat = 'all';
   let gsEntries = [];
@@ -8872,10 +9216,10 @@ html, body { font-family: var(--app-font); }
     const dFolders = getDdayFolders();
     getDdays().forEach(dd => {
       const fname = ddayFolderNameOf(dd, dFolders);
-      const meta = [formatDotDateDow(dd.date), fname, isYearlyDday(dd) ? '매년' : '한 번만'].join(' · ');
+      const meta = [formatDotDateDow(dd.date), fname, isTenAndEndDday(dd) ? '매달 10일·말일' : (isMonthEndDday(dd) ? '매달 말일' : (isMonthlyDday(dd) ? '매달' : (isYearlyDday(dd) ? '매년' : '한 번만')))].join(' · ');
       out.push({
         cat: 'dday', id: dd.id, title: dd.title, meta,
-        hay: [dd.title, fname, dd.date, formatDotDateDow(dd.date)],
+        hay: [dd.title, fname, dd.date, formatDotDateDow(dd.date), dd.noteOnTen, dd.noteOnEnd],
         open: () => {
           state.ddayFolder = '전체';
           sessionStorage.setItem('hn:ddayFolder', '전체');
@@ -8901,6 +9245,24 @@ html, body { font-family: var(--app-font); }
         cat: 'todo', id: t.id, title: t.title, meta,
         hay: [t.title, t.note, t.folder, t.due],
         open: () => { const cur = getTodos().find(x => x.id === t.id) || t; switchTab('todo'); openTodoModal(cur); }
+      });
+    });
+    // 식단 (슬롯·메뉴·메모·날짜)
+    getMeals().forEach(mm => {
+      const mSlot = getMealSlot(mm.slot);
+      const meta = [mm.date, `${mSlot.icon} ${mSlot.label}`, mm.time || '', mm.memo ? String(mm.memo).split('\n')[0] : ''].filter(Boolean).join(' · ');
+      out.push({
+        cat: 'meal', id: mm.id, title: mm.title || `${mSlot.label} 기록`, meta,
+        hay: [mm.title, mm.memo, mm.date, mSlot.label],
+        open: () => {
+          const cur = getMeals().find(x => x.id === mm.id) || mm;
+          state.mealDate = cur.date; sessionStorage.setItem('hn:mealDate', state.mealDate);
+          const dm = parseDateStr(cur.date);
+          state.mealCalY = dm.getFullYear(); state.mealCalM = dm.getMonth();
+          switchTab('meal');
+          renderMeal();
+          openMealModal(cur);
+        }
       });
     });
     return out;
@@ -8960,6 +9322,287 @@ html, body { font-family: var(--app-font); }
     renderGlobalSearch();
   });
 
+  // ===== MEAL TAB (식단 · 약 먹기) 2027-01-02 =====
+  const MEAL_SLOTS = [
+    { key: 'med', label: '약 먹기', icon: '💊', tone: 'med' },
+    { key: 'breakfast', label: '아침', icon: '🌅', tone: 'rose' },
+    { key: 'lunch', label: '점심', icon: '🍚', tone: 'amber' },
+    { key: 'dinner', label: '저녁', icon: '🌙', tone: 'lav' },
+    { key: 'snack', label: '간식', icon: '🍪', tone: 'mint' }
+  ];
+  const MEAL_CONDS = ['😊', '😋', '😐', '🫠', '🥰'];
+  var editingMealId = null;
+  var mealEditSlot = 'breakfast';
+  var mealEditPhoto = '';
+  function getMealSlot(key) { return MEAL_SLOTS.find(s => s.key === key) || MEAL_SLOTS[1]; }
+  function getMeals() {
+    const arr = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('meal:')) {
+        try {
+          const it = JSON.parse(localStorage.getItem(k));
+          if (it && it.id && it.date) arr.push(it);
+        } catch (_) {}
+      }
+    }
+    return arr;
+  }
+  function getMealsByDate(ds) { return getMeals().filter(m => m.date === ds); }
+  function mealTimeCompare(a, b) { return String(a.time || '').localeCompare(String(b.time || '')) || String(a.id || '').localeCompare(String(b.id || '')); }
+  function getMealCond(ds) { try { return localStorage.getItem('meal_cond:' + ds) || ''; } catch (_) { return ''; } }
+  function setMealCond(ds, emoji) {
+    try {
+      if (emoji) localStorage.setItem('meal_cond:' + ds, emoji);
+      else localStorage.removeItem('meal_cond:' + ds);
+    } catch (_) {}
+  }
+  function mealDefaultSlot(ds) {
+    const list = getMealsByDate(ds);
+    const empty = MEAL_SLOTS.find(s => !list.some(m => m.slot === s.key));
+    return empty ? empty.key : 'med';
+  }
+  function renderMealSlotPills() {
+    const el = document.getElementById('meal-slot-pills');
+    if (!el) return;
+    el.innerHTML = MEAL_SLOTS.map(s => `<button type="button" class="meal-slot-pill meal-tone-${s.tone}${mealEditSlot === s.key ? ' active' : ''}" data-meal-pill="${s.key}" aria-pressed="${mealEditSlot === s.key ? 'true' : 'false'}">${s.icon} ${s.label}</button>`).join('');
+    el.querySelectorAll('[data-meal-pill]').forEach(b => b.addEventListener('click', () => {
+      mealEditSlot = b.dataset.mealPill;
+      renderMealSlotPills();
+      renderMealSlotRecords();
+    }));
+  }
+  function renderMealSlotRecords() {
+    const wrap = document.getElementById('meal-slot-records');
+    if (!wrap) return;
+    const dateEl = document.getElementById('meal-date');
+    const d = (dateEl && dateEl.value) || state.mealDate;
+    const list = getMealsByDate(d).filter(m => m.slot === mealEditSlot).sort(mealTimeCompare);
+    if (!list.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
+    wrap.style.display = '';
+    wrap.innerHTML = `<div class="meal-slot-records-title">이 날 ${getMealSlot(mealEditSlot).label} 기록 ${list.length}건 · 눌러서 수정</div>` + list.map(m => `<button type="button" class="meal-slot-record${m.id === editingMealId ? ' active' : ''}" data-meal-rec="${esc(m.id)}"><span class="meal-slot-record-time">${esc(m.time || '--:--')}</span><span class="meal-slot-record-title">${esc(m.title || m.memo || (m.slot === 'med' ? '먹었어요' : '기록'))}</span></button>`).join('');
+    wrap.querySelectorAll('[data-meal-rec]').forEach(b => b.addEventListener('click', () => {
+      const rec = getMeals().find(x => x.id === b.dataset.mealRec);
+      if (rec) openMealModal(rec);
+    }));
+  }
+  function renderMealPhoto() {
+    const wrap = document.getElementById('meal-photo-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = mealEditPhoto
+      ? `<div class="meal-photo-prev"><img src="${esc(mealEditPhoto)}" alt="첨부한 사진"><button type="button" class="meal-photo-del" id="meal-photo-del" aria-label="사진 삭제">✕</button></div>`
+      : `<span class="meal-photo-empty">첨부한 사진이 없어요</span>`;
+    const del = document.getElementById('meal-photo-del');
+    if (del) del.addEventListener('click', () => {
+      mealEditPhoto = '';
+      renderMealPhoto();
+      document.getElementById('meal-form-msg').textContent = '사진을 지웠어요. 저장을 눌러 주세요.';
+    });
+  }
+  // 사진 → Canvas 리사이즈·압축(기존 fileToCompressedDataUrl 재사용) + 압축 단계가 응답하지 않으면 원본 DataURL로 안전 폴백
+  function mealReadPhoto(file, cb) {
+    let done = false;
+    const finish = (url) => { if (done || !url) return; done = true; cb(url); };
+    try { fileToCompressedDataUrl(file, finish); } catch (_) {}
+    setTimeout(() => {
+      if (done) return;
+      try {
+        const r = new FileReader();
+        r.onload = () => finish(String(r.result || ''));
+        r.readAsDataURL(file);
+      } catch (_) {}
+    }, 450);
+  }
+  function openMealModal(rec, presetSlot) {
+    editingMealId = rec ? rec.id : null;
+    mealEditSlot = rec ? (MEAL_SLOTS.some(s => s.key === rec.slot) ? rec.slot : 'breakfast') : (presetSlot || mealDefaultSlot(state.mealDate));
+    mealEditPhoto = rec && rec.photo ? rec.photo : '';
+    document.getElementById('sheet-meal-title').textContent = rec ? '식단 기록 수정' : '식단 기록 추가';
+    document.getElementById('meal-date').value = rec ? rec.date : state.mealDate;
+    const now = new Date();
+    document.getElementById('meal-time').value = rec ? (rec.time || '') : `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    document.getElementById('meal-title').value = rec ? (rec.title || '') : '';
+    document.getElementById('meal-memo').value = rec ? (rec.memo || '') : '';
+    document.getElementById('meal-delete-btn').style.display = rec ? 'inline-flex' : 'none';
+    document.getElementById('meal-confirm-wrap').innerHTML = '';
+    document.getElementById('meal-form-msg').textContent = '';
+    renderMealSlotPills();
+    renderMealSlotRecords();
+    renderMealPhoto();
+    openSheet('sheet-meal');
+  }
+  function renderMeal() {
+    const gridEl = document.getElementById('meal-grid');
+    if (!gridEl) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(state.mealDate || '')) state.mealDate = today;
+    const ds = state.mealDate;
+    const sel = parseDateStr(ds);
+    const allMeals = getMeals();
+    const dayMeals = allMeals.filter(m => m.date === ds).sort(mealTimeCompare);
+
+    document.getElementById('meal-top-sub').textContent = `${ds === today ? '오늘 ' : ''}${formatDateKo(ds)} · ${dayMeals.length}건 기록`;
+    document.getElementById('meal-grid-title').textContent = ds === today ? '오늘의 식사 & 약' : `${sel.getMonth() + 1}월 ${sel.getDate()}일 식사 & 약`;
+    document.getElementById('meal-day-count').textContent = dayMeals.length ? `${dayMeals.length}건` : '';
+    const condTitle = document.getElementById('meal-cond-title');
+    if (condTitle) condTitle.textContent = ds === today ? '오늘 컨디션' : `${sel.getMonth() + 1}월 ${sel.getDate()}일 컨디션`;
+
+    const view = state.mealView === 'month' ? 'month' : 'week';
+    const calCard = document.getElementById('meal-cal-card');
+    const strip = document.getElementById('meal-week-strip');
+    document.querySelectorAll('[data-meal-view]').forEach(b => {
+      const on = (b.dataset.mealView || 'week') === view;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    calCard.style.display = view === 'month' ? '' : 'none';
+    strip.style.display = view === 'week' ? '' : 'none';
+
+    if (view === 'week') {
+      const week = getWeekDates(ds);
+      strip.innerHTML = week.map(wds => {
+        const d = parseDateStr(wds), dow = d.getDay();
+        const cnt = allMeals.filter(m => m.date === wds).length;
+        return `<button type="button" class="week-pill${wds === ds ? ' active' : ''}" data-meal-date="${wds}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW_KO[dow]}요일${cnt ? ` ${cnt}건` : ''}">
+            <span class="week-pill-dow">${DOW_KO[dow]}</span>
+            <span class="week-pill-num">${d.getDate()}</span>
+            <span class="week-pill-dot meal-week-dot" style="opacity:${cnt ? 1 : 0};"></span>
+          </button>`;
+      }).join('');
+      strip.querySelectorAll('[data-meal-date]').forEach(b => b.addEventListener('click', () => {
+        state.mealDate = b.dataset.mealDate;
+        sessionStorage.setItem('hn:mealDate', state.mealDate);
+        const d2 = parseDateStr(state.mealDate);
+        state.mealCalY = d2.getFullYear(); state.mealCalM = d2.getMonth();
+        renderMeal();
+      }));
+    } else {
+      const y = state.mealCalY, m = state.mealCalM;
+      document.getElementById('meal-cal-label').textContent = `${y}년 ${m + 1}월`;
+      document.getElementById('meal-cal-weekdays').innerHTML = HR_MON_DOW.map(d => `<div class="hr-cal-dow ${d === 0 ? 'sun' : (d === 6 ? 'sat' : '')}">${DOW_KO[d]}</div>`).join('');
+      const { startOffset, daysInMonth, prefix } = hrMonthInfo(y, m);
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += `<div class="hr-cal-cell empty" aria-hidden="true"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cds = `${prefix}-${pad(day)}`;
+        const cnt = allMeals.filter(x => x.date === cds).length;
+        const isToday = cds === today;
+        const isSel = cds === ds;
+        cells += `<button type="button" class="hr-cal-cell meal-cal-cell${cnt ? ' has' : ''}${isToday ? ' today' : ''}${isSel ? ' selected' : ''}" data-meal-cal-date="${cds}" data-count="${cnt}" aria-label="${m + 1}월 ${day}일${cnt ? ` (${cnt}건 기록)` : ''}"${isToday ? ' aria-current="date"' : ''}><span class="hr-cal-num">${day}</span><span class="hr-cal-dot"></span><span class="hr-cal-ratio">${cnt ? cnt : ''}</span></button>`;
+      }
+      const calGrid = document.getElementById('meal-cal-grid');
+      calGrid.innerHTML = cells;
+      calGrid.querySelectorAll('[data-meal-cal-date]').forEach(b => b.addEventListener('click', () => {
+        state.mealDate = b.getAttribute('data-meal-cal-date');
+        sessionStorage.setItem('hn:mealDate', state.mealDate);
+        renderMeal();
+      }));
+      const ymPrefix = `${y}-${pad(m + 1)}`;
+      const monthCount = allMeals.filter(x => (x.date || '').startsWith(ymPrefix)).length;
+      document.getElementById('meal-cal-summary').textContent = `이 달 ${monthCount}건 기록 · 날짜를 누르면 그날 식단을 열어요`;
+    }
+
+    gridEl.innerHTML = MEAL_SLOTS.map(slot => {
+      const items = dayMeals.filter(m => m.slot === slot.key);
+      const latest = items.length ? items[items.length - 1] : null;
+      const thumb = items.map(m => m.photo).filter(Boolean).pop() || '';
+      const badge = items.length > 1 ? `<span class="meal-count-badge">${items.length}건</span>` : '';
+      const body = items.length
+        ? `<span class="meal-card-info">
+             <span class="meal-card-time">${esc(latest.time || '--:--')}${items.length > 1 ? ` · 외 ${items.length - 1}건` : ''}</span>
+             <span class="meal-card-title">${esc(latest.title || latest.memo || (slot.key === 'med' ? '먹었어요' : '기록'))}</span>
+           </span>`
+        : `<span class="meal-card-info"><span class="meal-card-hint">눌러서 기록</span></span>`;
+      return `<button type="button" class="meal-card meal-tone-${slot.tone}${slot.key === 'med' ? ' meal-card-med' : ''}${items.length ? ' has-record' : ' is-empty'}" data-meal-slot="${slot.key}" aria-label="${slot.label}${items.length ? ` ${items.length}건 기록` : ' 기록 추가'}">
+          <span class="meal-card-head">
+            <span class="meal-card-ic" aria-hidden="true">${slot.icon}</span>
+            <span class="meal-card-name">${slot.label}</span>
+            ${badge}
+          </span>
+          <span class="meal-card-body">
+            ${thumb ? `<span class="meal-card-thumb"><img src="${esc(thumb)}" alt="${slot.label} 사진"></span>` : ''}
+            ${body}
+          </span>
+        </button>`;
+    }).join('');
+    gridEl.querySelectorAll('[data-meal-slot]').forEach(b => b.addEventListener('click', () => {
+      const slotKey = b.dataset.mealSlot;
+      const list = getMealsByDate(state.mealDate).filter(m => m.slot === slotKey).sort(mealTimeCompare);
+      if (list.length) openMealModal(list[list.length - 1]);
+      else openMealModal(null, slotKey);
+    }));
+
+    const condEl = document.getElementById('meal-cond-row');
+    const curCond = getMealCond(ds);
+    condEl.innerHTML = MEAL_CONDS.map(e => `<button type="button" class="meal-cond-btn${curCond === e ? ' active' : ''}" data-meal-cond="${e}" aria-pressed="${curCond === e ? 'true' : 'false'}" aria-label="컨디션 ${e}">${e}</button>`).join('');
+    condEl.querySelectorAll('[data-meal-cond]').forEach(b => b.addEventListener('click', () => {
+      const cur = getMealCond(state.mealDate);
+      setMealCond(state.mealDate, cur === b.dataset.mealCond ? '' : b.dataset.mealCond);
+      renderMeal();
+    }));
+  }
+  document.querySelectorAll('[data-meal-view]').forEach(b => b.addEventListener('click', () => {
+    state.mealView = b.dataset.mealView === 'month' ? 'month' : 'week';
+    sessionStorage.setItem('hn:mealView', state.mealView);
+    renderMeal();
+  }));
+  document.getElementById('meal-cal-prev').addEventListener('click', () => { hrShiftMonth('mealCalY', 'mealCalM', -1); renderMeal(); });
+  document.getElementById('meal-cal-next').addEventListener('click', () => { hrShiftMonth('mealCalY', 'mealCalM', 1); renderMeal(); });
+  document.getElementById('meal-cal-today').addEventListener('click', () => {
+    const d = parseDateStr(today);
+    state.mealCalY = d.getFullYear(); state.mealCalM = d.getMonth();
+    state.mealDate = today; sessionStorage.setItem('hn:mealDate', state.mealDate);
+    renderMeal();
+  });
+  document.getElementById('btn-add-meal').addEventListener('click', () => openMealModal(null));
+  document.getElementById('meal-save-btn').addEventListener('click', () => {
+    const date = document.getElementById('meal-date').value || state.mealDate;
+    const time = document.getElementById('meal-time').value || '';
+    const title = document.getElementById('meal-title').value.trim();
+    const memo = document.getElementById('meal-memo').value.trim();
+    if (!title && !memo && !mealEditPhoto && mealEditSlot !== 'med') { document.getElementById('meal-title').focus(); return; }
+    const id = editingMealId || uid('meal');
+    const prev = editingMealId ? getMeals().find(m => m.id === editingMealId) : null;
+    const rec = { id, date, slot: mealEditSlot, time, title, memo, photo: mealEditPhoto || '', updatedAt: today };
+    if (prev && prev.createdAt) rec.createdAt = prev.createdAt;
+    try {
+      localStorage.setItem('meal:' + id, JSON.stringify(rec));
+      closeSheet('sheet-meal');
+      state.mealDate = date;
+      sessionStorage.setItem('hn:mealDate', state.mealDate);
+      const d = parseDateStr(date);
+      state.mealCalY = d.getFullYear(); state.mealCalM = d.getMonth();
+      renderMeal();
+    } catch (_) {
+      document.getElementById('meal-form-msg').textContent = '저장 공간이 부족해요. 사진을 줄이거나 지워 주세요.';
+    }
+  });
+  document.getElementById('meal-delete-btn').addEventListener('click', () => {
+    if (!editingMealId) return;
+    document.getElementById('meal-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 기록을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="meal-dc">취소</button><button class="btn small danger" type="button" id="meal-do">삭제</button></div></div>`;
+    document.getElementById('meal-dc').addEventListener('click', () => { document.getElementById('meal-confirm-wrap').innerHTML = ''; });
+    document.getElementById('meal-do').addEventListener('click', () => {
+      localStorage.removeItem('meal:' + editingMealId);
+      document.getElementById('meal-confirm-wrap').innerHTML = '';
+      closeSheet('sheet-meal');
+      renderMeal();
+    });
+  });
+  const mealPhotoInput = document.getElementById('meal-photo-input');
+  document.getElementById('meal-add-photo').addEventListener('click', () => { try { mealPhotoInput.click(); } catch (_) {} });
+  mealPhotoInput.addEventListener('change', () => {
+    const file = mealPhotoInput.files && mealPhotoInput.files[0];
+    if (!file) return;
+    if (!String(file.type || '').startsWith('image/')) { mealPhotoInput.value = ''; return; }
+    mealReadPhoto(file, (dataUrl) => {
+      if (!dataUrl) return;
+      mealEditPhoto = dataUrl;
+      renderMealPhoto();
+      document.getElementById('meal-form-msg').textContent = '사진을 첨부했어요. 저장을 눌러 주세요.';
+    });
+    mealPhotoInput.value = '';
+  });
+  document.getElementById('meal-date').addEventListener('change', () => renderMealSlotRecords());
+
   function renderAll() {
     if (window.hmReady) renderHome();
     renderCalendar();
@@ -8972,6 +9615,7 @@ html, body { font-family: var(--app-font); }
     renderDiary();
     renderSalary();
     renderDdays();
+    renderMeal();
     renderCustomTab();
     syncAndroidWidget();
   }
@@ -8987,6 +9631,7 @@ html, body { font-family: var(--app-font); }
     { id: 'routine', label: '루틴', icon: 'repeat', emoji: '🔁' },
     { id: 'habit', label: '습관', icon: 'flame', emoji: '🔥' },
     { id: 'diary', label: '일기', icon: 'book', emoji: '📖' },
+    { id: 'meal', label: '식단', icon: 'star', emoji: '🍽️' },
     { id: 'salary', label: '월급', icon: 'wallet', emoji: '💵' },
     { id: 'dday', label: '기념일', icon: 'calendar', emoji: '🎂' },
     { id: 'games', label: '게임', icon: 'star', emoji: '🎮' }
@@ -9079,8 +9724,21 @@ html, body { font-family: var(--app-font); }
       html += `<button class="bnav-btn${active}" data-bnav="${esc(id)}" type="button"><span class="bnav-ic" aria-hidden="true">${esc(tabEmojiOf(id))}</span><span>${esc(getTabLabel(id, cfg))}</span></button>`;
     }
     const allActive = !navTabs.includes(state.tab);
-    html += `<button class="bnav-btn bnav-all${allActive ? ' active has-open-tab' : ''}" id="tab-menu-btn" type="button" aria-label="전체 메뉴"><span class="bnav-ic" aria-hidden="true">☰</span><span>전체</span><span class="bnav-dot" aria-hidden="true"></span></button>`;
-    inner.innerHTML = html;
+    const allHtml = `<button class="bnav-btn bnav-all${allActive ? ' active has-open-tab' : ''}" id="tab-menu-btn" type="button" aria-label="전체 메뉴"><span class="bnav-ic" aria-hidden="true">☰</span><span>전체</span><span class="bnav-dot" aria-hidden="true"></span></button>`;
+    // 고정 탭은 스크롤 영역(#bnav-pinned) 안에, ☰ 전체 는 그 바깥 오른쪽에 항상 고정
+    const scrollMode = navTabs.length >= 5;
+    inner.classList.toggle('bnav-scroll', scrollMode);
+    inner.innerHTML = `<div class="bnav-pinned${scrollMode ? ' bnav-scroll' : ''}" id="bnav-pinned">${html}</div>` + allHtml;
+    const pinnedEl = document.getElementById('bnav-pinned');
+    const allBtn = document.getElementById('tab-menu-btn');
+    if (pinnedEl) {
+      if (scrollMode) pinnedEl.style.flex = '';
+      else pinnedEl.style.flex = `${Math.max(1, navTabs.length)} 1 0`;
+    }
+    if (allBtn) {
+      if (scrollMode) allBtn.style.flex = '';
+      else allBtn.style.flex = '1 1 0';
+    }
   }
   function updateNavActive() {
     const fixed = resolvePinnedNavTabs().includes(state.tab);
@@ -9309,8 +9967,10 @@ html, body { font-family: var(--app-font); }
   }
   // ===== 2027-01-02: 하단 고정 탭 선택 (hn:pinned_tabs) + 공통 드래그 순서 편집 =====
   const DEFAULT_PINNED_TABS = ['home', 'calendar', 'memo', 'checklist'];
-  const PINNED_MAX = 4;
+  const PINNED_DEFAULT_COUNT = 4;
+  const PINNED_SCROLL_FROM = 5;
   var memoOrderEdit = false;
+  var diaryOrderEdit = false;
   var todoOrderEdit = false;
   var routineOrderEdit = false;
   var chkOrderEdit = false;
@@ -9333,7 +9993,7 @@ html, body { font-family: var(--app-font); }
       for (const id of raw) {
         if (typeof id === 'string' && id && !seen.has(id)) { seen.add(id); out.push(id); }
       }
-      return out.slice(0, PINNED_MAX);
+      return out;
     }
     // 최초 1회: 탭 순서·숨김을 직접 바꾼 사용자는 그 순서의 앞 4개 표시 탭을 하단 바에 자동 고정
     const cfg = getTabCfg();
@@ -9342,7 +10002,7 @@ html, body { font-family: var(--app-font); }
     const customized = cfg.hidden.length > 0 || cfg.order.join(',') !== defaultOrder;
     if (customized) {
       const vis = visibleTabs();
-      if (vis.length) return vis.slice(0, PINNED_MAX);
+      if (vis.length) return vis.slice(0, PINNED_DEFAULT_COUNT);
     }
     return DEFAULT_PINNED_TABS.slice();
   }
@@ -9351,19 +10011,15 @@ html, body { font-family: var(--app-font); }
     for (const id of (Array.isArray(list) ? list : [])) {
       if (typeof id === 'string' && id && !seen.has(id)) { seen.add(id); clean.push(id); }
     }
-    localStorage.setItem('hn:pinned_tabs', JSON.stringify(clean.slice(0, PINNED_MAX)));
+    localStorage.setItem('hn:pinned_tabs', JSON.stringify(clean));
     return clean;
   }
   function resolvePinnedNavTabs() {
     const vis = visibleTabs();
     const out = getStoredPinnedTabs().filter(id => vis.includes(id));
-    if (out.length < PINNED_MAX) {
-      for (const id of vis) {
-        if (out.length >= PINNED_MAX) break;
-        if (!out.includes(id)) out.push(id);
-      }
-    }
-    return out.slice(0, PINNED_MAX);
+    // 고정 탭은 사용자가 고른 만큼 그대로(1개 ~ 표시 중 전체). 모두 숨겨졌을 때만 첫 표시 탭으로 보충
+    if (!out.length && vis.length) out.push(vis[0]);
+    return out;
   }
   function unpinTabIfPinned(id) {
     if (localStorage.getItem('hn:pinned_tabs') === null) return;
@@ -9379,7 +10035,7 @@ html, body { font-family: var(--app-font); }
     const vis = visibleTabs();
     const pinned = getStoredPinnedTabs();
     const titleEl = document.getElementById('tabmgr-pin-title');
-    if (titleEl) titleEl.textContent = `📌 하단 고정 (${pinned.length}/${PINNED_MAX})`;
+    if (titleEl) titleEl.textContent = `📌 하단 고정 (${pinned.length}개)`;
     const chipsEl = document.getElementById('tabmgr-pin-chips');
     if (chipsEl) {
       chipsEl.innerHTML = pinned.length
@@ -9398,7 +10054,6 @@ html, body { font-family: var(--app-font); }
       if (cur.length <= 1) { setPinMsg('하단 고정은 최소 1개는 남겨 주세요!'); return; }
       savePinnedTabs(cur.filter(x => x !== id));
     } else {
-      if (cur.length >= PINNED_MAX) { setPinMsg('하단 고정은 최대 4개까지예요. 기존 📌를 먼저 해제해 주세요!'); return; }
       savePinnedTabs(cur.concat(id));
     }
     setPinMsg('');
@@ -9599,6 +10254,7 @@ html, body { font-family: var(--app-font); }
   (function bindOrderEditButtons() {
     const bind = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
     bind('memo-order-edit-btn', () => { memoOrderEdit = !memoOrderEdit; renderMemos(); });
+    bind('diary-order-edit-btn', () => { diaryOrderEdit = !diaryOrderEdit; renderDiary(); });
     bind('todo-order-edit-btn', () => { todoOrderEdit = !todoOrderEdit; renderTodos(); });
     bind('routine-order-edit-btn', () => { routineOrderEdit = !routineOrderEdit; renderRoutines(); });
     const toggleChk = () => { chkOrderEdit = !chkOrderEdit; renderChecklist(); };
@@ -10024,9 +10680,10 @@ html, body { font-family: var(--app-font); }
 
   seedNestedV1();
   seedDdayFoldersV1();
+  migratePaydayMonthlyV1();
   applyStoredFont();
   renderTabBar();
-    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems };
+    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday };
   switchTab(state.tab);
 })();
 

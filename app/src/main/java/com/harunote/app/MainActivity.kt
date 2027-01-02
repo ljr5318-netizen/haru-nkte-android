@@ -1,23 +1,68 @@
 package com.harunote.app
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import org.json.JSONObject
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraImageUri: Uri? = null
+
+    // <input type="file" accept="image/*"> 결과 처리 (갤러리 선택 · 카메라 촬영 모두)
+    private val fileChooserLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val callback = filePathCallback
+            filePathCallback = null
+            if (callback == null) return@registerForActivityResult
+            val data = result.data
+            val uris: Array<Uri>? = when {
+                result.resultCode != Activity.RESULT_OK -> null
+                data == null || (data.data == null && data.clipData == null) -> cameraImageUri?.let { arrayOf(it) }
+                else -> {
+                    val parsed = WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
+                    if (parsed != null && parsed.isNotEmpty()) parsed else cameraImageUri?.let { arrayOf(it) }
+                }
+            }
+            callback.onReceiveValue(uris)
+        }
+
+    private fun createCameraIntent(): Intent? {
+        return try {
+            val dir = File(cacheDir, "capture").apply { mkdirs() }
+            val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
+            cameraImageUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, cameraImageUri)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } catch (_: Exception) {
+            cameraImageUri = null
+            null
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +86,7 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             databaseEnabled = true
             allowFileAccess = true
+            allowContentAccess = true
             cacheMode = WebSettings.LOAD_DEFAULT
             useWideViewPort = true
             loadWithOverviewMode = true
@@ -49,6 +95,41 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webViewClient = WebViewClient()
+        // 식단 사진 · 기념일 스토리 사진의 <input type="file" accept="image/*"> 가
+        // APK WebView 에서도 열리도록 갤러리 선택 + 카메라 촬영 선택창을 띄운다
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+                return try {
+                    cameraImageUri = null
+                    val accept = params?.acceptTypes?.firstOrNull { it.isNotBlank() } ?: "image/*"
+                    val mime = if (accept.startsWith("image") || accept.contains("image")) "image/*" else "*/*"
+                    val allowMultiple = params?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                    val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = mime
+                        if (allowMultiple) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    val cameraIntent = createCameraIntent()
+                    val chooser = Intent(Intent.ACTION_CHOOSER).apply {
+                        putExtra(Intent.EXTRA_INTENT, galleryIntent)
+                        putExtra(Intent.EXTRA_TITLE, "사진 선택 또는 촬영")
+                        if (cameraIntent != null) putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
+                    }
+                    fileChooserLauncher.launch(chooser)
+                    true
+                } catch (_: Exception) {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = null
+                    false
+                }
+            }
+        }
         webView.addJavascriptInterface(WidgetBridge(this), "AndroidBridge")
         webView.loadUrl("file:///android_asset/index.html")
 
