@@ -2272,11 +2272,13 @@ html, body { font-family: var(--app-font); }
 .game-card[data-game-card="lumina-school"] .game-card-ico { background: #ECE6FF; }
 .game-card[data-game-card="bubble-arcade"] .game-card-ico { background: #DFF6FF; }
 .game-card[data-game-card="fairy-run-park"] .game-card-ico { background: #E4F6E2; }
+.game-card[data-game-card="cozy-cafe"] .game-card-ico { background: #F6E3CE; }
 @media (prefers-color-scheme: dark) {
   .game-card[data-game-card="cozy-farm"] .game-card-ico { background: rgb(240 138 75 / .22); }
   .game-card[data-game-card="lumina-school"] .game-card-ico { background: rgb(167 139 250 / .22); }
   .game-card[data-game-card="bubble-arcade"] .game-card-ico { background: rgb(95 214 245 / .22); }
   .game-card[data-game-card="fairy-run-park"] .game-card-ico { background: rgb(79 157 104 / .24); }
+  .game-card[data-game-card="cozy-cafe"] .game-card-ico { background: rgb(185 106 55 / .24); }
 }
 .game-card-title { font-size: 17px; font-weight: 800; color: var(--text); }
 .game-card-desc { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
@@ -3721,10 +3723,20 @@ html, body { font-family: var(--app-font); }
           <span class="game-card-ico" aria-hidden="true">🏃</span>
           <div class="game-card-body">
             <div class="game-card-title">🏃 동화런 공원</div>
-            <div class="game-card-desc">동화 달리기 · 햇살 공원 낚시 · 물고기 도감</div>
+            <div class="game-card-desc">하늘·루이 · 옷 6 · 신발 5 · 펫 5 · 동화 달리기 · 공원 낚시</div>
           </div>
         </div>
         <button type="button" class="btn primary game-play-btn" data-play-game="fairy-run-park" data-game-src="games/fairy-run-park.html">플레이하기</button>
+      </div>
+      <div class="game-card" data-game-card="cozy-cafe">
+        <div class="game-card-top">
+          <span class="game-card-ico" aria-hidden="true">☕</span>
+          <div class="game-card-body">
+            <div class="game-card-title">☕ 포근한 카페</div>
+            <div class="game-card-desc">카페 경영 · 음료 6종·디저트 4종 레시피 · 원두 로스팅 · 장비 업그레이드 · 꾸미기</div>
+          </div>
+        </div>
+        <button type="button" class="btn primary game-play-btn" data-play-game="cozy-cafe" data-game-src="games/cozy-cafe.html">플레이하기</button>
       </div>
     </div>
   </section>
@@ -9679,7 +9691,7 @@ html, body { font-family: var(--app-font); }
     { key: 'together', label: '💗 같이' },
     { key: 'r', label: 'R' },
     { key: 'k', label: 'K' },
-    { key: 'friend', label: '👯 친구F' }
+    { key: 'friend', label: '👯 F' }
   ];
   var editingMealId = null;
   var mealEditSlot = 'breakfast';
@@ -10857,7 +10869,8 @@ html, body { font-family: var(--app-font); }
     { id: 'cozy-farm', title: '🐾 포근한 동물농장', emoji: '🐾', src: 'games/cozy-farm.html' },
     { id: 'lumina-school', title: '🔮 마법학교 루미나', emoji: '🔮', src: 'games/lumina-school.html' },
     { id: 'bubble-arcade', title: '💧 물방울 아케이드', emoji: '💧', src: 'games/bubble-arcade.html' },
-    { id: 'fairy-run-park', title: '🏃 동화런 공원', emoji: '🏃', src: 'games/fairy-run-park.html' }
+    { id: 'fairy-run-park', title: '🏃 동화런 공원', emoji: '🏃', src: 'games/fairy-run-park.html' },
+    { id: 'cozy-cafe', title: '☕ 포근한 카페', emoji: '☕', src: 'games/cozy-cafe.html' }
   ];
   var currentGameId = null;
   function openGamePlayer(gameId) {

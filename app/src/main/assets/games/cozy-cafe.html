@@ -1,0 +1,2162 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3e3cd">
+<title>포근한 카페</title>
+<style>
+  :root{
+    --bg:#f3e3cd;
+    --surface:#fffaf2;
+    --surface2:#f9ecda;
+    --line:#e6cdac;
+    --line2:#d2b089;
+    --text:#46311f;
+    --muted:#7c6450;
+    --accent:#b96a37;
+    --accent-soft:#f6dfc9;
+    --gold-ink:#8f5a08;
+    --good:#3c7a43;
+    --good-bg:#e9f3dd;
+    --radius:20px;
+    --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 3px 0 rgba(140,100,60,.09), 0 8px 20px rgba(140,100,60,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{margin:0;padding:0;background:var(--bg);color-scheme:light;}
+  body{
+    margin:0;padding:0;min-height:100dvh;
+    background:radial-gradient(120% 60% at 50% 0%, #fbf0de 0%, #f3e3cd 60%, #edd7ba 100%) fixed;
+    color:var(--text);
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    font-size:14px;line-height:1.4;
+    padding-bottom:calc(80px + env(safe-area-inset-bottom));
+    -webkit-user-select:none;user-select:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation;}
+  button:focus-visible{outline:3px solid #c2703a;outline-offset:2px;}
+  h1,h2,h3{margin:0;font-family:'Jua','Pretendard',sans-serif;font-weight:400;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    padding-top:env(safe-area-inset-top);
+    background:linear-gradient(180deg, rgba(251,240,222,.99), rgba(251,240,222,.94));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1.5px solid var(--line);
+  }
+  .top-inner{max-width:480px;margin:0 auto;padding:6px 14px 9px;}
+  .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .brand{display:flex;align-items:center;gap:7px;min-width:0;}
+  .brand-ico{font-size:22px;line-height:1;filter:drop-shadow(0 2px 2px rgba(120,70,30,.25));}
+  .brand h1{font-size:22px;letter-spacing:-.5px;color:#6b4324;white-space:nowrap;}
+  .icon-btn{
+    width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:var(--surface);
+    border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;
+    font-size:19px;box-shadow:0 2px 0 rgba(140,100,60,.14);transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .icon-btn:active{transform:translateY(2px);box-shadow:none;}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:7px;margin-top:7px;}
+  .stat{
+    display:flex;align-items:center;gap:4px;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:14px;padding:5px 9px;min-height:36px;font-weight:800;font-size:13.5px;
+    font-variant-numeric:tabular-nums;box-shadow:0 2px 0 rgba(140,100,60,.08);overflow:hidden;min-width:0;
+  }
+  .stat-ico{font-size:13.5px;line-height:1;flex:0 0 auto;}
+  .stat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .stat-lv{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding-top:4px;padding-bottom:4px;}
+  .lv-row{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13px;line-height:1.1;}
+  .stat-lv .xp-track{height:5px;border-radius:3px;background:#efdcc3;overflow:hidden;}
+  .stat-lv .xp-track i{display:block;height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#e8b054,#d07c3a);transition:width .3s ease;}
+
+  /* ---------- Layout ---------- */
+  .app{max-width:480px;margin:0 auto;}
+  main{max-width:480px;margin:0 auto;padding:10px 12px 16px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .card{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:12px;margin-bottom:10px;box-shadow:var(--shadow);
+  }
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .sec-title{font-family:'Jua','Pretendard',sans-serif;font-size:16.5px;color:#5d3b22;display:flex;align-items:center;gap:5px;line-height:1.25;}
+  .sec-sub{font-size:11.5px;color:var(--muted);font-weight:700;text-align:right;line-height:1.25;}
+  .sec-outside{margin:13px 2px 7px;font-size:15px;color:#5d3b22;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;
+    border-radius:14px;font-weight:800;font-size:13px;border:1.5px solid transparent;white-space:nowrap;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:active{transform:translateY(2px);}
+  .btn-primary{
+    background:linear-gradient(180deg,#ba6a33,#a2531f);color:#fffaf2;border-color:#8a4418;
+    box-shadow:0 3px 0 #7a3a12;
+  }
+  .btn-primary:active{box-shadow:0 1px 0 #7a3a12;}
+  .btn-gold{
+    background:linear-gradient(180deg,#f4b944,#e0a02c);color:#4a2f08;border-color:#b87714;
+    box-shadow:0 3px 0 #a46a10;
+  }
+  .btn-gold:active{box-shadow:0 1px 0 #a46a10;}
+  .btn-off{background:#f1e3cf;color:#8d7761;border-color:#e2cdb0;}
+  .btn-sm{min-height:44px;padding:0 10px;font-size:12.5px;border-radius:12px;min-width:76px;}
+  .btn[disabled]{opacity:.55;pointer-events:none;box-shadow:none;}
+
+  /* ---------- Cafe scene ---------- */
+  .scene{
+    position:relative;width:100%;height:clamp(250px, 40vh, 308px);border-radius:22px;overflow:hidden;
+    border:2px solid var(--line2);isolation:isolate;
+    box-shadow:0 4px 0 rgba(140,100,60,.12), inset 0 0 0 3px rgba(255,255,255,.35);
+  }
+  .scene.theme-wood{--wall:#f5e3c9;--wall2:#eed3ae;--deco:#e2bc90;--floor:#c6905c;--floor2:#b47c4a;--framec:#fff6e8;--sky1:#ffeec2;--sky2:#ffd18a;--sun:#fff4c8;--counter:#b06e3f;--counter-lt:#d99a63;--counter-dk:#8a512c;}
+  .scene.theme-cream{--wall:#fbf4ea;--wall2:#f1e4d4;--deco:#e6d3bf;--floor:#d9c3aa;--floor2:#c7ad92;--framec:#ffffff;--sky1:#dff1ff;--sky2:#b4d9f5;--sun:#ffffff;--counter:#e0c8ae;--counter-lt:#f3e6d4;--counter-dk:#b3967a;}
+  .scene.theme-sakura{--wall:#fdeef0;--wall2:#f8dbe2;--deco:#f0c6d1;--floor:#d9b3a8;--floor2:#c79c91;--framec:#fff7f8;--sky1:#ffe4ee;--sky2:#ffc1d5;--sun:#fff0f5;--counter:#c98c7e;--counter-lt:#e8b3a6;--counter-dk:#a56b60;}
+  .scene.theme-jazz{--wall:#2c2a3f;--wall2:#211e33;--deco:#3a3654;--floor:#3b2f3a;--floor2:#2d232e;--framec:#5a5478;--sky1:#182444;--sky2:#2c3c68;--sun:#ffe9a8;--counter:#4a3a4e;--counter-lt:#6b5670;--counter-dk:#2f2334;}
+
+  .s-wall{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,var(--wall),var(--wall2));z-index:0;}
+  .s-wall::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, transparent 1px 30px);}
+  .theme-jazz .s-wall::after{background:repeating-linear-gradient(90deg, rgba(255,220,150,.06) 0 1px, transparent 1px 30px);}
+  .s-base{position:absolute;left:0;right:0;top:60.4%;height:1.8%;background:var(--deco);z-index:1;box-shadow:0 2px 0 rgba(0,0,0,.08);}
+  .s-floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:linear-gradient(180deg,var(--floor),var(--floor2));z-index:0;}
+  .s-floor::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(60,30,10,.08) 0 2px, transparent 2px 46px), repeating-linear-gradient(180deg, rgba(60,30,10,.07) 0 2px, transparent 2px 24px);}
+
+  .s-window{
+    position:absolute;left:4%;top:14%;width:25%;height:29%;z-index:1;overflow:hidden;
+    border-radius:999px 999px 9px 9px / 68% 68% 9px 9px;
+    background:linear-gradient(180deg,var(--sky1),var(--sky2));
+    border:4px solid var(--framec);box-shadow:0 2px 0 rgba(0,0,0,.08);
+  }
+  .s-window::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1.5px), var(--framec) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+      linear-gradient(180deg, transparent calc(48% - 1.5px), var(--framec) calc(48% - 1.5px) calc(48% + 1.5px), transparent calc(48% + 1.5px));
+    z-index:2;
+  }
+  .w-sun{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--sun);right:14%;top:12%;box-shadow:0 0 14px var(--sun);z-index:1;}
+  .w-cloud{position:absolute;width:24px;height:9px;border-radius:9px;background:rgba(255,255,255,.9);left:10%;top:38%;box-shadow:8px -4px 0 -1px rgba(255,255,255,.9);z-index:1;}
+  .w-stars{position:absolute;inset:0;display:none;z-index:1;}
+  .w-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6c8;box-shadow:0 0 4px #fff6c8;}
+  .theme-jazz .w-sun{right:auto;left:16%;top:16%;width:15px;height:15px;background:#ffe9a8;}
+  .theme-jazz .w-cloud{display:none;}
+  .theme-jazz .w-stars{display:block;}
+  .theme-sakura .w-cloud{display:none;}
+  .w-petal{position:absolute;width:6px;height:4px;border-radius:60% 40% 60% 40%;background:#ffa9c4;display:none;opacity:.92;z-index:1;}
+  .theme-sakura .w-petal{display:block;animation:petalFall 3.6s linear infinite;}
+
+  .s-sill{position:absolute;left:2%;top:42.2%;width:29%;height:6px;border-radius:4px;background:var(--framec);box-shadow:0 2px 0 rgba(0,0,0,.14);z-index:1;}
+  .s-clock{position:absolute;left:30.5%;top:11%;width:33px;height:33px;border-radius:50%;background:#fff8ec;border:3px solid #b98252;box-shadow:0 2px 0 rgba(0,0,0,.1);z-index:1;}
+  .s-clock::before,.s-clock::after{content:'';position:absolute;left:50%;top:50%;background:#7a4a2e;border-radius:2px;transform-origin:0 50%;}
+  .s-clock::before{width:8px;height:2px;margin-top:-1px;transform:rotate(-62deg);}
+  .s-clock::after{width:5px;height:2.5px;margin-top:-1.25px;transform:rotate(28deg);}
+
+  .s-menu{
+    position:absolute;right:4%;top:9%;width:25.5%;height:27%;background:#40604f;border:3px solid #9a6a3f;
+    border-radius:7px;color:#f8eeda;padding:3px 5px;display:flex;flex-direction:column;justify-content:space-between;
+    box-shadow:0 2px 0 rgba(0,0,0,.15);font-family:'Jua','Pretendard',sans-serif;z-index:1;
+  }
+  .s-menu .m-t{font-size:9px;text-align:center;letter-spacing:1.2px;color:#ffe6ae;border-bottom:1px dashed rgba(255,255,255,.35);padding-bottom:1px;line-height:1.3;}
+  .s-menu .m-l{font-size:7.5px;display:flex;justify-content:space-between;gap:3px;opacity:.95;line-height:1.25;}
+
+  .s-neon{
+    position:absolute;left:49%;top:8%;transform:translateX(-50%);display:none;z-index:2;
+    font-family:'Jua','Pretendard',sans-serif;font-size:12px;letter-spacing:1px;color:#fff4dc;
+    padding:3px 8px;border-radius:11px;border:2px solid #ffa9cf;background:rgba(40,22,50,.42);
+    text-shadow:0 0 5px #ff8fc4, 0 0 10px #ff8fc4;
+    box-shadow:0 0 9px rgba(255,143,196,.6), inset 0 0 7px rgba(255,143,196,.35);white-space:nowrap;
+  }
+  .has-neon .s-neon{display:block;animation:neonPulse 2.6s ease-in-out infinite;}
+
+  .s-pendants{position:absolute;inset:0;display:none;pointer-events:none;z-index:5;}
+  .has-pendant .s-pendants{display:block;}
+  .lamp{position:absolute;top:0;width:32px;height:74px;transform:translateX(-50%);}
+  .lamp-1{left:8%;} .lamp-2{left:17%;} .lamp-3{left:26%;}
+  .lamp .wire{position:absolute;left:50%;top:0;width:2px;height:36px;margin-left:-1px;background:#7a5a3e;}
+  .lamp .shade{position:absolute;left:0;top:34px;width:32px;height:18px;background:linear-gradient(180deg,#e2a468,#bf7540);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);border-radius:0 0 6px 6px;}
+  .lamp .bulb{position:absolute;left:50%;top:50px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff3c4;box-shadow:0 0 16px 6px rgba(255,213,130,.6);}
+
+  .s-counter{position:absolute;left:0;bottom:0;width:37%;height:34%;z-index:3;}
+  .s-counter-top{position:absolute;left:0;right:-4px;top:0;height:16%;background:linear-gradient(180deg,var(--counter-lt),var(--counter));border-radius:6px 8px 3px 3px;box-shadow:0 4px 0 rgba(0,0,0,.16);z-index:1;}
+  .s-counter-front{position:absolute;left:0;right:0;top:16%;bottom:0;background:var(--counter);border-radius:0 0 0 8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.12);overflow:hidden;}
+  .s-counter-front::before{content:'';position:absolute;inset:12% 8% 8% 8%;border-radius:6px;background:repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 18px);opacity:.75;}
+  .heart-deco{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(255,240,225,.46);font-size:15px;}
+  .s-machine{position:absolute;left:3%;bottom:calc(100% - 5px);width:58%;z-index:2;}
+  .s-machine svg{width:100%;height:auto;display:block;}
+  .s-showcase{position:absolute;left:62%;bottom:calc(100% - 4px);width:40%;z-index:2;}
+  .s-showcase svg{width:100%;height:auto;display:block;}
+  .s-catdoll{position:absolute;left:62%;bottom:calc(100% + 34px);width:30%;display:none;z-index:3;}
+  .has-catdoll .s-catdoll{display:block;}
+  .s-catdoll svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(60,30,10,.2));}
+
+  .s-plant{position:absolute;right:1%;bottom:2%;width:13%;max-width:58px;display:none;z-index:5;}
+  .has-monstera .s-plant{display:block;}
+  .s-plant svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(40,25,10,.2));}
+
+  /* spots (tables + customers) */
+  .s-spots{position:absolute;inset:0;z-index:4;pointer-events:none;}
+  .spot{position:absolute;width:0;height:0;}
+  .spot-0{left:52%;bottom:4%;z-index:5;}
+  .spot-1{left:78%;bottom:4%;z-index:5;}
+  .spot-2{left:40%;bottom:28%;z-index:2;}
+  .spot-3{left:65%;bottom:28%;z-index:2;}
+  .spot-cust{position:absolute;left:-35px;bottom:-2px;width:70px;height:84px;z-index:1;pointer-events:none;}
+  .spot-2 .spot-cust,.spot-3 .spot-cust{left:-30px;width:60px;height:72px;}
+  .c-av{position:absolute;left:0;right:0;bottom:0;height:100%;}
+  .c-av svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(80,45,20,.18));}
+  .c-av.pop{animation:custPop .32s ease;}
+  .spot-table{position:absolute;left:-34px;bottom:-7px;width:68px;height:32px;z-index:2;pointer-events:none;}
+  .spot-2 .spot-table,.spot-3 .spot-table{left:-29px;bottom:-6px;width:58px;height:27px;}
+  .spot-table svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(60,30,10,.18));}
+
+  .bubble{
+    position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);z-index:3;pointer-events:auto;
+    display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;padding:4px 7px 5px;
+    border-radius:14px;background:#fffdf8;border:2px solid #e4cba9;box-shadow:0 3px 0 rgba(120,85,50,.16);
+    color:#46311f;cursor:pointer;white-space:nowrap;
+  }
+  .bubble::after{
+    content:'';position:absolute;left:50%;bottom:-7px;width:11px;height:11px;background:#fffdf8;
+    border-right:2px solid #e4cba9;border-bottom:2px solid #e4cba9;transform:translateX(-50%) rotate(45deg);
+    border-radius:0 0 3px 0;
+  }
+  .bubble:active{scale:.93;}
+  .bubble.pop{animation:bubPop .3s ease;}
+  .bubble .b-art{width:25px;height:25px;display:block;line-height:0;}
+  .bubble .b-art svg{width:100%;height:100%;display:block;}
+  .bubble .b-name{font-size:11px;font-weight:800;line-height:1.15;letter-spacing:-.2px;}
+  .bubble .b-reg{font-size:9.5px;font-weight:900;color:#a1660f;background:#ffe9be;border-radius:999px;padding:0 5px;line-height:1.45;}
+  .bubble .b-pat{width:100%;height:4px;border-radius:2px;background:#f0e0cb;overflow:hidden;margin-top:1px;}
+  .bubble .b-pat i{display:block;height:100%;width:100%;background:#e0a12e;border-radius:2px;}
+  .bubble .b-mini{font-size:9.5px;font-weight:800;color:#8f5a08;line-height:1.2;}
+  .bubble .b-go{font-size:11px;font-weight:900;color:#9a5408;line-height:1.2;}
+  .bubble.b-brew{border-color:#e0b075;}
+  .bubble.b-ready{border-color:#e0a12e;background:#fff5da;animation:readyPulse 1s ease-in-out infinite;}
+  .bubble.b-ready::after{background:#fff5da;border-color:#e0a12e;}
+  .bubble.b-happy{border-color:#e8bd78;background:#fff3d6;color:#8f5a08;font-size:11px;font-weight:900;padding:6px 9px;cursor:default;animation:bubPop .3s ease;}
+  .bubble.b-happy::after{background:#fff3d6;border-color:#e8bd78;}
+
+  .s-steam{position:absolute;left:9%;bottom:56%;width:36px;height:32px;pointer-events:none;display:none;z-index:6;}
+  .scene.brewing .s-steam{display:block;}
+  .s-steam i{position:absolute;bottom:0;left:0;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.78);filter:blur(2px);animation:steamUp 1.6s ease-out infinite;}
+  .s-steam i:nth-child(2){left:11px;animation-delay:.5s;}
+  .s-steam i:nth-child(3){left:21px;animation-delay:1s;}
+
+  .fx-layer{position:absolute;inset:0;pointer-events:none;z-index:9;}
+  .fx{position:absolute;transform:translateX(-50%);font-weight:900;font-size:12.5px;color:#7a4708;text-shadow:0 1px 0 #fff6e0, 0 0 6px #fff6e0;white-space:nowrap;animation:fxUp 1.1s ease-out forwards;}
+
+  .scene-hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px 10px;}
+  .hud-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:var(--muted);}
+  .hud-chip.on{color:#9b4c12;border-color:#efbe85;background:#fff2dd;}
+
+  /* ---------- Brew slots ---------- */
+  .slots{display:grid;gap:7px;}
+  .slot{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:88px;padding:8px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface2);
+    min-width:0;transition:transform .08s ease, box-shadow .15s ease;
+  }
+  .slot:active{transform:scale(.96);}
+  .slot.state-empty{border-style:dashed;border-color:#dcc4a4;background:repeating-linear-gradient(135deg,#fbf0df 0 8px,#f7e9d4 8px 16px);color:#9a8068;}
+  .slot-plus{font-size:20px;line-height:1;font-weight:700;}
+  .slot-lb{font-size:11px;font-weight:700;}
+  .slot-art{width:36px;height:36px;line-height:0;}
+  .slot-art svg{width:100%;height:100%;display:block;}
+  .slot-name{font-size:11.5px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .slot-bar{width:86%;height:7px;border-radius:4px;background:#eedcc4;overflow:hidden;}
+  .slot-bar i{display:block;height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#e6a34f,#d07c3a);}
+  .slot-status{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .slot.state-ready{border-color:#e3a12e;background:linear-gradient(180deg,#fff7e0,#ffe9bd);box-shadow:0 0 0 2px rgba(240,178,60,.28);animation:readyGlow 1.2s ease-in-out infinite;}
+  .slot-go{font-family:'Jua','Pretendard',sans-serif;font-size:15px;color:#8f5208;line-height:1.2;}
+
+  /* ---------- Daily goals ---------- */
+  .goal{padding:7px 0;border-bottom:1px dashed #ecd9bd;}
+  .goal:first-child{padding-top:0;}
+  .goal:last-child{border-bottom:none;padding-bottom:0;}
+  .goal-top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;}
+  .goal.done .goal-lb{color:var(--good);}
+  .goal-rw{color:var(--gold-ink);font-weight:800;white-space:nowrap;}
+  .goal-bar{height:7px;border-radius:4px;background:#efdcc3;overflow:hidden;margin:5px 0 3px;}
+  .goal-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#e8b054,#d98b3f);transition:width .3s ease;}
+  .goal.done .goal-bar i{background:linear-gradient(90deg,#8bb56a,#5f9a52);}
+  .goal-prog{font-size:11px;color:var(--muted);font-weight:700;}
+
+  /* ---------- Roasting ---------- */
+  .roast-hero{
+    background:linear-gradient(160deg,#f7e5cf,#f0d3b2);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:12px;margin-bottom:10px;box-shadow:var(--shadow);
+  }
+  .roast-active,.roast-idle{display:flex;gap:12px;align-items:center;}
+  .roaster-vis{width:104px;flex:0 0 104px;}
+  .roaster-vis svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 3px rgba(80,40,15,.18));}
+  .roaster-vis .beans{transform-box:fill-box;transform-origin:center;}
+  .roaster-vis.active .beans{animation:spin 2.2s linear infinite;}
+  .roaster-vis .flames{opacity:0;transition:opacity .2s ease;}
+  .roaster-vis.active .flames{opacity:1;animation:flick .45s ease-in-out infinite alternate;}
+  .roast-info{flex:1;min-width:0;}
+  .roast-name{font-family:'Jua','Pretendard',sans-serif;font-size:17px;color:#5d3b22;line-height:1.25;}
+  .roast-sub{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px;}
+  .rbar{height:10px;border-radius:6px;background:#ecd6ba;overflow:hidden;margin-top:8px;}
+  .rbar i{display:block;height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#e6a34f,#c96a2e);}
+  .roast-left{font-size:12px;font-weight:800;color:var(--gold-ink);margin-top:4px;}
+  .btn-fast{width:100%;margin-top:8px;}
+
+  .bean-card{
+    display:flex;align-items:center;gap:9px;padding:9px;border:1.5px solid var(--line);border-radius:16px;
+    background:var(--surface);margin-bottom:8px;box-shadow:0 2px 0 rgba(140,100,60,.07);
+  }
+  .bean-card:last-child{margin-bottom:0;}
+  .bean-card.on{border-color:#d98b52;background:#fff4e6;}
+  .bean-card.locked{background:#f8eddc;}
+  .bean-ico{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:1.5px solid var(--line);}
+  .bean-ico svg{width:28px;height:28px;display:block;}
+  .bean-main{flex:1;min-width:0;}
+  .bean-name{font-family:'Jua','Pretendard',sans-serif;font-size:15px;color:#5d3b22;line-height:1.25;}
+  .bean-card.locked .bean-name{color:#8a7461;}
+  .bean-desc{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3;}
+  .bean-meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;font-weight:800;color:var(--gold-ink);margin-top:2px;}
+  .btn-bean{min-width:74px;flex:0 0 auto;}
+  .roaster-info-line{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;padding-top:2px;}
+  .tip-card{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;}
+  .tip-card b{color:#9b4c12;}
+
+  /* ---------- Recipes ---------- */
+  .coll-bar{height:10px;border-radius:6px;background:#efdcc3;overflow:hidden;margin-top:2px;}
+  .coll-bar i{display:block;height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#e6a34f,#c2703a);transition:width .3s ease;}
+  .coll-note{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:6px;}
+  .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .rcard{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:10px 9px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;
+    box-shadow:0 2px 0 rgba(140,100,60,.07);min-width:0;
+  }
+  .rcard.locked{background:#f8eddc;}
+  .r-art{width:58px;height:58px;line-height:0;}
+  .r-art svg{width:100%;height:100%;display:block;}
+  .rcard.locked .r-art{filter:grayscale(.7);opacity:.72;}
+  .r-name{font-family:'Jua','Pretendard',sans-serif;font-size:15px;color:#5d3b22;line-height:1.25;}
+  .r-price{font-weight:900;font-size:13px;color:var(--gold-ink);}
+  .r-meta{font-size:11px;color:var(--muted);font-weight:700;}
+  .r-lock{font-size:11px;color:var(--muted);font-weight:700;line-height:1.3;}
+  .r-mastery{width:100%;margin-top:4px;}
+  .m-top{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;font-weight:800;color:#7c644e;}
+  .m-pips{display:flex;gap:3px;margin:3px 0;}
+  .m-pips .pip{flex:1;height:5px;border-radius:3px;background:#ecd9c0;}
+  .m-pips .pip.on{background:#d98b52;}
+  .m-next{font-size:10.5px;color:var(--muted);font-weight:700;}
+  .rcard .btn-sm{width:100%;margin-top:5px;min-width:0;}
+
+  /* ---------- Decor ---------- */
+  .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .theme-card{
+    display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border:1.5px solid var(--line);
+    border-radius:18px;background:var(--surface);text-align:left;box-shadow:0 2px 0 rgba(140,100,60,.07);
+    min-width:0;min-height:44px;transition:transform .08s ease;
+  }
+  .theme-card:active{transform:scale(.97);}
+  .theme-card.on{border-color:#c2703a;box-shadow:0 0 0 2px rgba(194,112,58,.22);}
+  .theme-sw{position:relative;display:block;height:54px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(120,80,40,.18);}
+  .theme-sw .sw-win{position:absolute;left:10%;top:12%;width:26%;height:40%;border-radius:10px 10px 3px 3px;background:rgba(255,255,255,.6);border:2px solid rgba(120,80,40,.28);}
+  .theme-sw .sw-rug{position:absolute;right:12%;bottom:14%;width:32%;height:16%;border-radius:50%;background:rgba(255,255,255,.38);}
+  .sw-wood{background:linear-gradient(180deg,#f5e3c9 0 62%, #c6905c 62% 100%);}
+  .sw-cream{background:linear-gradient(180deg,#fbf4ea 0 62%, #d9c3aa 62% 100%);}
+  .sw-sakura{background:linear-gradient(180deg,#fdeef0 0 62%, #d9b3a8 62% 100%);}
+  .sw-jazz{background:linear-gradient(180deg,#2c2a3f 0 62%, #3b2f3a 62% 100%);}
+  .sw-jazz .sw-win{background:rgba(255,233,168,.4);border-color:rgba(255,220,150,.45);}
+  .theme-nm{font-family:'Jua','Pretendard',sans-serif;font-size:14.5px;color:#5d3b22;line-height:1.25;}
+  .theme-st{font-size:11.5px;font-weight:800;color:var(--gold-ink);}
+  .theme-card.on .theme-st{color:var(--good);}
+
+  .up-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed #ecd9bd;}
+  .up-row:first-child{padding-top:0;}
+  .up-row:last-child{border-bottom:none;padding-bottom:0;}
+  .up-ico{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--surface2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .up-main{flex:1;min-width:0;}
+  .up-name{font-family:'Jua','Pretendard',sans-serif;font-size:14.5px;color:#5d3b22;line-height:1.3;}
+  .up-lv{font-family:'Pretendard',sans-serif;font-size:11px;font-weight:800;color:#9b4c12;background:var(--accent-soft);border-radius:999px;padding:1px 7px;margin-left:4px;}
+  .up-pips{display:flex;gap:3px;margin:3px 0;}
+  .up-pips .pip{width:16px;height:5px;border-radius:3px;background:#ecd9c0;}
+  .up-pips .pip.on{background:#d98b52;}
+  .up-effect{font-size:11px;color:var(--muted);font-weight:700;line-height:1.35;word-break:keep-all;}
+  .up-next{font-size:11px;color:#9b4c12;font-weight:800;line-height:1.35;word-break:keep-all;}
+
+  .decor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .decor-card{
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 8px;
+    border:1.5px solid var(--line);border-radius:18px;background:var(--surface);
+    box-shadow:0 2px 0 rgba(140,100,60,.07);min-width:0;min-height:44px;transition:transform .08s ease;
+  }
+  .decor-card:active{transform:scale(.97);}
+  .decor-card.owned{border-color:#9dbb7f;background:#f5f8ea;}
+  .decor-view{width:50px;height:50px;line-height:0;}
+  .decor-view svg{width:100%;height:100%;display:block;}
+  .decor-nm{font-family:'Jua','Pretendard',sans-serif;font-size:14px;color:#5d3b22;line-height:1.25;}
+  .decor-desc{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.3;}
+  .decor-st{font-size:11.5px;font-weight:800;color:var(--gold-ink);margin-top:2px;}
+  .decor-card.owned .decor-st{color:var(--good);}
+
+  /* ---------- Toast & tab bar ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%, 12px);
+    max-width:min(86vw, 420px);background:#4a3222;color:#fff6e6;font-size:13px;font-weight:700;
+    padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(60,35,15,.35);
+    opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:80;text-align:center;line-height:1.35;
+  }
+  #toast.show{opacity:1;transform:translate(-50%, 0);}
+
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,250,242,.97);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 16px rgba(140,100,60,.10);
+  }
+  .tab-inner{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px 8px 6px;}
+  .tab{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;
+    border-radius:16px;color:var(--muted);font-weight:800;font-size:11.5px;transition:background .15s ease, color .15s ease;
+  }
+  .tab-ico{font-size:20px;line-height:1.15;filter:grayscale(.4);transition:transform .15s ease, filter .15s ease;}
+  .tab.active{color:#94490f;background:var(--accent-soft);}
+  .tab.active .tab-ico{filter:none;transform:translateY(-1px) scale(1.08);}
+  .tab:active{transform:scale(.96);}
+
+  /* ---------- Keyframes ---------- */
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes flick{from{transform:scaleY(.92) translateY(0);}to{transform:scaleY(1.08) translateY(-1px);}}
+  @keyframes readyPulse{0%,100%{box-shadow:0 0 0 2px rgba(240,178,60,.28);}50%{box-shadow:0 0 0 5px rgba(240,178,60,.14);}}
+  @keyframes readyGlow{0%,100%{box-shadow:0 0 0 2px rgba(240,178,60,.28);}50%{box-shadow:0 0 0 5px rgba(240,178,60,.14);}}
+  @keyframes bubPop{0%{scale:.8;}55%{scale:1.1;}100%{scale:1;}}
+  @keyframes custPop{0%{transform:translateY(-8px) scale(.94);opacity:.4;}100%{transform:none;opacity:1;}}
+  @keyframes fxUp{0%{opacity:0;margin-bottom:0;}15%{opacity:1;}100%{opacity:0;margin-bottom:46px;}}
+  @keyframes steamUp{0%{opacity:0;transform:translateY(0) scale(.6);}30%{opacity:.85;}100%{opacity:0;transform:translateY(-26px) scale(1.4);}}
+  @keyframes petalFall{0%{transform:translate(0,0) rotate(0deg);opacity:0;}15%{opacity:.95;}100%{transform:translate(14px,88px) rotate(160deg);opacity:0;}}
+  @keyframes neonPulse{0%,100%{opacity:1;}50%{opacity:.72;}}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition:none !important;}
+  }
+</style>
+
+<style>/* APK 오프라인 번들 폰트 */
+@font-face{font-family:'Jua';src:url('../fonts/Jua.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Pretendard';src:url('../fonts/Pretendard.woff2') format('woff2');font-display:swap;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="top-row">
+      <div class="brand">
+        <span class="brand-ico" aria-hidden="true">☕</span>
+        <h1>포근한 카페</h1>
+      </div>
+      <button type="button" class="icon-btn" id="btn-sound" data-act="sound" aria-label="효과음 끄기" aria-pressed="true">🔊</button>
+    </div>
+    <div class="stats">
+      <div class="stat" id="stat-gold" title="골드"><span class="stat-ico" aria-hidden="true">🪙</span><b id="v-gold">80</b></div>
+      <div class="stat" id="stat-beans" title="원두"><span class="stat-ico" aria-hidden="true">🫘</span><b id="v-beans">14</b></div>
+      <div class="stat stat-lv" id="stat-lv" title="카페 레벨">
+        <div class="lv-row"><span class="stat-ico" aria-hidden="true">⭐</span><b id="v-lv">Lv.1</b></div>
+        <div class="xp-track"><i id="v-xp"></i></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+<main>
+  <!-- ============ ☕ 카페 ============ -->
+  <section class="view active" id="view-cafe" aria-label="카페">
+    <div class="scene theme-wood" id="scene" data-theme="wood">
+      <div class="s-wall"></div>
+      <div class="s-floor"></div>
+      <div class="s-base"></div>
+      <div class="s-window" aria-hidden="true">
+        <span class="w-sun"></span>
+        <span class="w-cloud"></span>
+        <span class="w-stars">
+          <i class="w-star" style="left:18%;top:20%"></i>
+          <i class="w-star" style="left:58%;top:14%"></i>
+          <i class="w-star" style="left:40%;top:42%"></i>
+          <i class="w-star" style="left:72%;top:54%"></i>
+        </span>
+        <i class="w-petal" style="left:20%;top:8%"></i>
+        <i class="w-petal" style="left:56%;top:4%;animation-delay:1.2s"></i>
+        <i class="w-petal" style="left:40%;top:28%;animation-delay:2.2s"></i>
+      </div>
+      <div class="s-sill" aria-hidden="true"></div>
+      <div class="s-clock" aria-hidden="true"></div>
+      <div class="s-menu" aria-hidden="true">
+        <div class="m-t">COZY CAFE</div>
+        <div class="m-l"><span>아메리카노</span><span>18</span></div>
+        <div class="m-l"><span>카페라떼</span><span>30</span></div>
+        <div class="m-l"><span>딸기케이크</span><span>78</span></div>
+      </div>
+      <div class="s-neon" id="s-neon">포근 카페</div>
+      <div class="s-pendants" aria-hidden="true">
+        <span class="lamp lamp-1"><i class="wire"></i><i class="shade"></i><i class="bulb"></i></span>
+        <span class="lamp lamp-2"><i class="wire"></i><i class="shade"></i><i class="bulb"></i></span>
+        <span class="lamp lamp-3"><i class="wire"></i><i class="shade"></i><i class="bulb"></i></span>
+      </div>
+      <div class="s-plant" id="s-plant" aria-hidden="true"></div>
+      <div class="s-counter">
+        <div class="s-machine" id="s-machine" aria-hidden="true"></div>
+        <div class="s-showcase" id="s-showcase" aria-hidden="true"></div>
+        <div class="s-catdoll" id="s-catdoll" aria-hidden="true"></div>
+        <div class="s-counter-top"></div>
+        <div class="s-counter-front"><span class="heart-deco" aria-hidden="true">♥</span></div>
+      </div>
+      <div class="s-spots" id="s-spots"></div>
+      <div class="s-steam" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="fx-layer" id="fx-layer"></div>
+    </div>
+    <div class="scene-hud">
+      <span class="hud-chip" id="hud-combo">🔥 콤보 x1</span>
+      <span class="hud-chip" id="hud-hearts">💛 하트 0</span>
+    </div>
+    <div class="card brew-card">
+      <div class="sec-head">
+        <div class="sec-title">🧁 주문 제조</div>
+        <div class="sec-sub" id="brew-hint">손님 말풍선을 톡 누르면 제조 시작!</div>
+      </div>
+      <div class="slots" id="brew-slots"></div>
+    </div>
+    <div class="card daily-card">
+      <div class="sec-head">
+        <div class="sec-title">🎯 오늘의 영업 목표</div>
+        <div class="sec-sub">매일 새로워요</div>
+      </div>
+      <div id="daily-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ 🫘 로스팅 ============ -->
+  <section class="view" id="view-roast" aria-label="로스팅">
+    <div class="roast-hero" id="roast-hero">
+      <div id="roast-body"></div>
+    </div>
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">🫘 원두 고르기</div>
+        <div class="sec-sub">로스팅하면 원두가 차곡차곡!</div>
+      </div>
+      <div id="bean-list"></div>
+      <div class="roaster-info-line" id="roaster-info" style="margin-top:8px;">로스터 Lv.1</div>
+    </div>
+    <div class="card tip-card">💡 로스팅이 끝나면 <b>🫘 원두</b>와 경험치를 받아요. 기다리기 귀찮으면 <b>⚡ 빠른 완성</b>을 톡 눌러요!</div>
+  </section>
+
+  <!-- ============ 📖 레시피 ============ -->
+  <section class="view" id="view-recipes" aria-label="레시피">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">📖 레시피 도감</div>
+        <div class="sec-sub" id="coll-count">2 / 10</div>
+      </div>
+      <div class="coll-bar"><i id="coll-bar"></i></div>
+      <div class="coll-note">많이 만들면 마스터리 Lv.1~5 · 판매가가 올라요!</div>
+    </div>
+    <div class="sec-title sec-outside">🥤 음료 6종</div>
+    <div class="rgrid" id="drinks-grid"></div>
+    <div class="sec-title sec-outside">🍰 디저트 4종</div>
+    <div class="rgrid" id="desserts-grid"></div>
+  </section>
+
+  <!-- ============ 🛋️ 꾸미기 ============ -->
+  <section class="view" id="view-decor" aria-label="꾸미기">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">🎨 테마 벽지</div>
+        <div class="sec-sub">누르면 바로 적용!</div>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">🔧 장비 업그레이드</div>
+        <div class="sec-sub">카페가 더 빨라져요</div>
+      </div>
+      <div id="upgrade-list"></div>
+    </div>
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">🪴 소품 꾸미기</div>
+        <div class="sec-sub">카페 화면에 놓여요</div>
+      </div>
+      <div class="decor-grid" id="decor-grid"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="tabbar" aria-label="메뉴">
+  <div class="tab-inner" role="tablist">
+    <button type="button" class="tab active" data-act="tab" data-tab="cafe" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">☕</span><span>카페</span></button>
+    <button type="button" class="tab" data-act="tab" data-tab="roast" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🫘</span><span>로스팅</span></button>
+    <button type="button" class="tab" data-act="tab" data-tab="recipes" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">📖</span><span>레시피</span></button>
+    <button type="button" class="tab" data-act="tab" data-tab="decor" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">🛋️</span><span>꾸미기</span></button>
+  </div>
+</nav>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 데이터 ================= */
+var LS_PREFIX = 'cc:';
+var TABS = ['cafe', 'roast', 'recipes', 'decor'];
+var COMBO_WINDOW = 8000;
+var MASTERY_NEED = [0, 5, 15, 30, 50];
+
+var RECIPES = {
+  americano:        { id: 'americano',        name: '아메리카노',  type: 'drink',   price: 18, beans: 2, time: 1.5, unlockLv: 1, unlockGold: 0,    desc: '고소한 기본 커피' },
+  latte:            { id: 'latte',            name: '카페라떼',    type: 'drink',   price: 30, beans: 3, time: 1.9, unlockLv: 2, unlockGold: 60,   desc: '부드러운 우유 거품' },
+  vanilla:          { id: 'vanilla',          name: '바닐라라떼',  type: 'drink',   price: 42, beans: 3, time: 2.2, unlockLv: 3, unlockGold: 150,  desc: '향긋한 바닐라 향' },
+  strawberry_latte: { id: 'strawberry_latte', name: '딸기라떼',    type: 'drink',   price: 50, beans: 2, time: 2.3, unlockLv: 4, unlockGold: 280,  desc: '새콤달콤 딸기 우유' },
+  matcha:           { id: 'matcha',           name: '말차라떼',    type: 'drink',   price: 66, beans: 3, time: 2.4, unlockLv: 5, unlockGold: 520,  desc: '진한 녹차의 쌉싸름' },
+  einspanner:       { id: 'einspanner',       name: '아인슈페너',  type: 'drink',   price: 95, beans: 4, time: 2.9, unlockLv: 7, unlockGold: 1100, desc: '달콤한 크림 커피' },
+  croissant:        { id: 'croissant',        name: '크루아상',    type: 'dessert', price: 22, beans: 0, time: 1.7, unlockLv: 1, unlockGold: 0,    desc: '겹겹이 바삭' },
+  macaron:          { id: 'macaron',          name: '마카롱',      type: 'dessert', price: 34, beans: 0, time: 2.1, unlockLv: 2, unlockGold: 80,   desc: '쫀득 달콤한 한 입' },
+  tiramisu:         { id: 'tiramisu',         name: '티라미수',    type: 'dessert', price: 58, beans: 0, time: 2.5, unlockLv: 4, unlockGold: 340,  desc: '커피 향 가득 촉촉' },
+  strawberry_cake:  { id: 'strawberry_cake',  name: '딸기케이크',  type: 'dessert', price: 78, beans: 0, time: 2.7, unlockLv: 6, unlockGold: 760,  desc: '생딸기가 가득한 조각' }
+};
+var DRINK_ORDER = ['americano', 'latte', 'vanilla', 'strawberry_latte', 'matcha', 'einspanner'];
+var DESSERT_ORDER = ['croissant', 'macaron', 'tiramisu', 'strawberry_cake'];
+var RECIPE_ORDER = DRINK_ORDER.concat(DESSERT_ORDER);
+
+var BEANS = {
+  brazil:    { name: '브라질 너티',      desc: '고소한 견과향 · 든든한 기본', time: 8,  yld: 6,  xp: 4,  lv: 1, color: '#b98a5e' },
+  colombia:  { name: '콜롬비아 밸런스',  desc: '산뜻하고 깔끔한 균형',        time: 12, yld: 10, xp: 8,  lv: 2, color: '#c98a4a' },
+  ethiopia:  { name: '에티오피아 플로럴', desc: '꽃향 가득한 화사한 산미',     time: 16, yld: 15, xp: 12, lv: 3, color: '#d9a45e' },
+  guatemala: { name: '과테말라 스모키',  desc: '깊고 진한 스모키 여운',       time: 21, yld: 22, xp: 16, lv: 4, color: '#7a5236' }
+};
+var BEAN_ORDER = ['brazil', 'colombia', 'ethiopia', 'guatemala'];
+
+var UPGRADES = {
+  machine:  { name: '에스프레소 머신', icon: '☕', max: 5, costs: [0, 70, 150, 300, 560] },
+  roaster:  { name: '원두 로스터',     icon: '🔥', max: 5, costs: [0, 55, 120, 240, 460] },
+  showcase: { name: '쇼케이스',        icon: '🍰', max: 5, costs: [0, 80, 170, 340, 620] },
+  tables:   { name: '테이블 수',       icon: '🪑', max: 4, costs: [0, 0, 140, 320] }
+};
+var UPGRADE_ORDER = ['machine', 'roaster', 'showcase', 'tables'];
+
+var THEMES = {
+  wood:   { name: '따뜻한 우드',  price: 0,   desc: '크림빛 벽과 따뜻한 나무 바닥' },
+  cream:  { name: '파리 크림',    price: 180, desc: '밝고 몽글몽글한 크림빛 살롱' },
+  sakura: { name: '벚꽃 테라스',  price: 420, desc: '분홍 꽃잎이 흩날리는 창가' },
+  jazz:   { name: '밤의 재즈바',  price: 780, desc: '은은한 조명과 깊은 밤의 분위기' }
+};
+var THEME_ORDER = ['wood', 'cream', 'sakura', 'jazz'];
+
+var DECOR = {
+  monstera: { name: '몬스테라 화분', price: 90,  desc: '초록 잎이 공간을 싱그럽게' },
+  pendant:  { name: '펜던트 조명',   price: 120, desc: '따뜻한 빛이 감도는 램프 3개' },
+  catdoll:  { name: '고양이 인형',   price: 160, desc: '쇼케이스 위에 앉은 포근한 친구' },
+  neon:     { name: '네온 사인',     price: 260, desc: '포근 카페를 알리는 은은한 네온' }
+};
+var DECOR_ORDER = ['monstera', 'pendant', 'catdoll', 'neon'];
+
+var DAILY_DEFS = [
+  { id: 'drink',   label: '커피 음료 5잔 서빙', target: 5, reward: 70 },
+  { id: 'roast',   label: '원두 로스팅 2회',    target: 2, reward: 50 },
+  { id: 'dessert', label: '디저트 3개 서빙',    target: 3, reward: 60 }
+];
+
+var SPECIES = ['dog', 'cat', 'rabbit', 'bear', 'fox', 'human'];
+var REGULARS = [
+  { name: '몽이', species: 'dog',    variant: 0 },
+  { name: '루비', species: 'cat',    variant: 1 },
+  { name: '보리', species: 'rabbit', variant: 0 },
+  { name: '호두', species: 'fox',    variant: 0 },
+  { name: '단풍', species: 'bear',   variant: 1 },
+  { name: '소금', species: 'human',  variant: 2 }
+];
+
+var SLOTS = [
+  { left: 52, bottom: 4 },
+  { left: 78, bottom: 4 },
+  { left: 40, bottom: 28 },
+  { left: 65, bottom: 28 }
+];
+
+/* ================= 상태 ================= */
+var S = {
+  gold: 80,
+  beans: 14,
+  xp: 0,
+  level: 1,
+  hearts: 0,
+  sound: true,
+  theme: 'wood',
+  themesOwned: ['wood'],
+  upgrades: { machine: 1, roaster: 1, showcase: 1, tables: 2 },
+  recipes: { unlocked: ['americano', 'croissant'], made: {} },
+  decor: [],
+  daily: { date: '', drink: 0, dessert: 0, roast: 0, claimed: {} },
+  roast: { active: false, beanId: null, startedAt: 0, endsAt: 0, duration: 0 },
+  stats: { served: 0, earned: 0, bestCombo: 0 }
+};
+
+var customers = [];
+var custSeq = 0;
+var slots = [emptySlot(), emptySlot()];
+var combo = 1;
+var lastServeAt = 0;
+var nextSpawnAt = 0;
+var currentTab = 'cafe';
+var actx = null;
+var toastTimer = null;
+var toastQ = [];
+
+/* ================= 저장소 ================= */
+function lsGet(key){
+  try {
+    var raw = localStorage.getItem(LS_PREFIX + key);
+    if (raw === null) return undefined;
+    return JSON.parse(raw);
+  } catch (e) { return undefined; }
+}
+function lsSet(key, val){
+  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(val)); } catch (e) {}
+}
+function save(){
+  for (var i = 0; i < arguments.length; i++) {
+    var k = arguments[i];
+    lsSet(k, S[k]);
+  }
+}
+
+function loadState(){
+  function num(k, def, min, max){
+    var v = lsGet(k);
+    if (typeof v !== 'number' || !isFinite(v)) return def;
+    return Math.min(max, Math.max(min, v));
+  }
+  S.gold = Math.floor(num('gold', S.gold, 0, 99999999));
+  S.beans = Math.floor(num('beans', S.beans, 0, 99999));
+  S.xp = Math.floor(num('xp', S.xp, 0, 99999));
+  S.level = Math.max(1, Math.floor(num('level', S.level, 1, 99)));
+  S.hearts = Math.floor(num('hearts', S.hearts, 0, 9999999));
+
+  var snd = lsGet('sound');
+  if (typeof snd === 'boolean') S.sound = snd;
+
+  var th = lsGet('theme');
+  if (typeof th === 'string' && THEMES[th]) S.theme = th;
+
+  var own = lsGet('themesOwned');
+  var owned = ['wood'];
+  if (Array.isArray(own)) {
+    own.forEach(function(id){ if (THEMES[id] && owned.indexOf(id) < 0) owned.push(id); });
+  }
+  if (owned.indexOf(S.theme) < 0) owned.push(S.theme);
+  S.themesOwned = owned;
+
+  var up = lsGet('upgrades');
+  if (up && typeof up === 'object') {
+    ['machine', 'roaster', 'showcase', 'tables'].forEach(function(k){
+      var v = up[k];
+      if (typeof v === 'number' && isFinite(v)) {
+        S.upgrades[k] = Math.max(1, Math.min(UPGRADES[k].max, Math.floor(v)));
+      }
+    });
+    if (S.upgrades.tables < 2) S.upgrades.tables = 2;
+  }
+
+  var rec = lsGet('recipes');
+  if (rec && typeof rec === 'object') {
+    if (Array.isArray(rec.unlocked)) {
+      var u = [];
+      rec.unlocked.forEach(function(id){ if (RECIPES[id] && u.indexOf(id) < 0) u.push(id); });
+      ['americano', 'croissant'].forEach(function(id){ if (u.indexOf(id) < 0) u.push(id); });
+      S.recipes.unlocked = u;
+    }
+    if (rec.made && typeof rec.made === 'object') {
+      var m = {};
+      Object.keys(rec.made).forEach(function(id){
+        if (RECIPES[id] && typeof rec.made[id] === 'number') m[id] = Math.max(0, Math.floor(rec.made[id]));
+      });
+      S.recipes.made = m;
+    }
+  }
+
+  var dec = lsGet('decor');
+  if (Array.isArray(dec)) {
+    var d = [];
+    dec.forEach(function(id){ if (DECOR[id] && d.indexOf(id) < 0) d.push(id); });
+    S.decor = d;
+  }
+
+  var dl = lsGet('daily');
+  if (dl && typeof dl === 'object') {
+    S.daily = {
+      date: typeof dl.date === 'string' ? dl.date : '',
+      drink: Number(dl.drink) || 0,
+      dessert: Number(dl.dessert) || 0,
+      roast: Number(dl.roast) || 0,
+      claimed: (dl.claimed && typeof dl.claimed === 'object') ? dl.claimed : {}
+    };
+  }
+
+  var ro = lsGet('roast');
+  if (ro && typeof ro === 'object' && ro.active && BEANS[ro.beanId] && typeof ro.endsAt === 'number') {
+    S.roast = {
+      active: true,
+      beanId: ro.beanId,
+      startedAt: Number(ro.startedAt) || Date.now(),
+      endsAt: ro.endsAt,
+      duration: Number(ro.duration) || 0
+    };
+  }
+
+  var st = lsGet('stats');
+  if (st && typeof st === 'object') {
+    S.stats = {
+      served: Number(st.served) || 0,
+      earned: Number(st.earned) || 0,
+      bestCombo: Number(st.bestCombo) || 0
+    };
+  }
+}
+
+/* ================= 도우미 ================= */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function setText(id, t){ var el = document.getElementById(id); if (el) el.textContent = t; }
+function emptySlot(){ return { state: 'empty', recipeId: null, customerId: null, startedAt: 0, endsAt: 0, duration: 0 }; }
+
+function dateKey(now){
+  var d = new Date(now || Date.now());
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+}
+function xpNeed(level){ return 20 + (level - 1) * 10; }
+function slotCount(mLv){ return mLv <= 2 ? 2 : mLv <= 4 ? 3 : 4; }
+function brewTimeSec(id){
+  var r = RECIPES[id];
+  var mLv = S.upgrades.machine;
+  return Math.round(Math.max(0.5, r.time * (1 - 0.10 * (mLv - 1))) * 10) / 10;
+}
+function roastYield(id){
+  var b = BEANS[id];
+  return Math.round(b.yld * (1 + 0.25 * (S.upgrades.roaster - 1)));
+}
+function roastTime(id){
+  var b = BEANS[id];
+  var rLv = S.upgrades.roaster;
+  return Math.round(Math.max(b.time * 0.4, b.time * (1 - 0.12 * (rLv - 1))) * 10) / 10;
+}
+function spawnIntervalMs(){
+  var base = Math.max(3.2, 5.6 - 0.15 * (S.level - 1));
+  var sh = S.upgrades.showcase;
+  return Math.round(base * (1 - 0.08 * (sh - 1)) * 1000);
+}
+function masteryLevel(made){
+  if (made >= 50) return 5;
+  if (made >= 30) return 4;
+  if (made >= 15) return 3;
+  if (made >= 5) return 2;
+  return 1;
+}
+function masteryOf(id){ return masteryLevel(S.recipes.made[id] || 0); }
+function recipePrice(id, cust){
+  var r = RECIPES[id];
+  var m = masteryOf(id);
+  var p = r.price * (1 + 0.12 * (m - 1));
+  if (r.type === 'drink') p *= 1 + 0.08 * (S.upgrades.machine - 1);
+  else p *= 1 + 0.10 * (S.upgrades.showcase - 1);
+  if (cust && cust.regular) p *= 1.5;
+  return Math.round(p);
+}
+function upgradeEffect(key, lv){
+  if (key === 'machine') return '제조 속도 -' + (lv - 1) * 10 + '% · 음료 판매 +' + (lv - 1) * 8 + '% · 슬롯 ' + slotCount(lv) + '개';
+  if (key === 'roaster') return '원두 수확 +' + (lv - 1) * 25 + '% · 로스팅 시간 -' + (lv - 1) * 12 + '%';
+  if (key === 'showcase') return '디저트 판매 +' + (lv - 1) * 10 + '% · 손님 방문 -' + (lv - 1) * 8 + '%';
+  if (key === 'tables') return '동시에 손님을 받는 테이블 ' + lv + '개';
+  return '';
+}
+function addXp(n){
+  S.xp += n;
+  var up = 0;
+  while (S.xp >= xpNeed(S.level)) {
+    S.xp -= xpNeed(S.level);
+    S.level += 1;
+    up += 1;
+  }
+  return up;
+}
+
+/* ================= 사운드 (Web Audio 가드) ================= */
+function getAC(){
+  if (!S.sound) return null;
+  try {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    if (!actx) actx = new C();
+    if (actx.state === 'suspended' && actx.resume) { try { actx.resume(); } catch (e) {} }
+    return actx;
+  } catch (e) { return null; }
+}
+function tone(freq, dur, type, vol, delay){
+  var ac = getAC();
+  if (!ac) return;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.08));
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t0);
+    o.stop(t0 + (dur || 0.08) + 0.03);
+  } catch (e) {}
+}
+function sfx(name){
+  if (!S.sound) return;
+  if (name === 'tap') tone(620, 0.05, 'triangle', 0.035);
+  else if (name === 'pop') { tone(520, 0.06, 'sine', 0.06); tone(680, 0.07, 'sine', 0.05, 0.05); }
+  else if (name === 'ding') { tone(880, 0.1, 'sine', 0.06); tone(1180, 0.14, 'sine', 0.05, 0.07); }
+  else if (name === 'serve') { tone(660, 0.08, 'triangle', 0.06); tone(880, 0.09, 'triangle', 0.06, 0.06); tone(1120, 0.14, 'triangle', 0.055, 0.12); }
+  else if (name === 'buy') { tone(560, 0.08, 'triangle', 0.06); tone(840, 0.12, 'triangle', 0.06, 0.08); }
+  else if (name === 'err') { tone(220, 0.12, 'square', 0.03); }
+  else if (name === 'roast') { tone(440, 0.08, 'triangle', 0.055); tone(554, 0.09, 'triangle', 0.055, 0.08); tone(659, 0.14, 'triangle', 0.06, 0.16); }
+  else if (name === 'level') { tone(523, 0.1, 'triangle', 0.06); tone(659, 0.1, 'triangle', 0.06, 0.09); tone(784, 0.1, 'triangle', 0.06, 0.18); tone(1047, 0.22, 'triangle', 0.065, 0.27); }
+  else if (name === 'roastStart') { tone(380, 0.08, 'sine', 0.05); tone(300, 0.12, 'sine', 0.05, 0.07); }
+}
+
+/* ================= 토스트 & FX ================= */
+function toast(msg){
+  toastQ.push(msg);
+  if (toastQ.length > 3) toastQ.shift();
+  if (!toastTimer) nextToast();
+}
+function nextToast(){
+  var t = document.getElementById('toast');
+  if (!t) { toastTimer = null; return; }
+  if (!toastQ.length) {
+    t.classList.remove('show');
+    toastTimer = null;
+    return;
+  }
+  t.textContent = toastQ.shift();
+  t.classList.add('show');
+  toastTimer = setTimeout(function(){
+    toastTimer = null;
+    nextToast();
+  }, 1900);
+}
+function spawnFx(text, leftPct, bottomPct){
+  var layer = document.getElementById('fx-layer');
+  if (!layer) return;
+  var el = document.createElement('span');
+  el.className = 'fx';
+  el.textContent = text;
+  el.style.left = leftPct + '%';
+  el.style.bottom = bottomPct + '%';
+  layer.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1150);
+}
+
+/* ================= 아트 (오리지널 SVG) ================= */
+var AV_PAL = {
+  dog: [
+    { fur: '#f1d7b0', ear: '#c99a63', shirt: '#b8633c', collar: '#fff1dd' },
+    { fur: '#d9a76c', ear: '#a8763f', shirt: '#5f8d62', collar: '#f7ead2' },
+    { fur: '#ece5da', ear: '#b9aea0', shirt: '#6f7dae', collar: '#fff4e4' }
+  ],
+  cat: [
+    { fur: '#f0b66d', ear: '#e08f47', shirt: '#cf6f88', collar: '#fff1dd' },
+    { fur: '#dbd5cd', ear: '#b9b1a7', shirt: '#5f9486', collar: '#fdf3e6' },
+    { fur: '#8d8598', ear: '#6b6478', shirt: '#e0a04a', collar: '#2f2a3a' }
+  ],
+  rabbit: [
+    { fur: '#fbf3ee', ear: '#f6cfd7', shirt: '#c98a5f', collar: '#fff6ee' },
+    { fur: '#f1e4d6', ear: '#ecc3ca', shirt: '#84a374', collar: '#fff6ee' },
+    { fur: '#e8d9d0', ear: '#e0b5c0', shirt: '#a981c4', collar: '#fff6ee' }
+  ],
+  bear: [
+    { fur: '#b98a5e', ear: '#9c6f46', shirt: '#74935f', collar: '#f2e5d2' },
+    { fur: '#d7b48d', ear: '#b78f64', shirt: '#bf6f3f', collar: '#f8ecd9' },
+    { fur: '#f0e4d4', ear: '#d3bfa8', shirt: '#6f7dae', collar: '#f8ecd9' }
+  ],
+  fox: [
+    { fur: '#e58a4e', ear: '#c26a33', shirt: '#6f8a56', collar: '#fff2e2' },
+    { fur: '#d6753c', ear: '#b25a28', shirt: '#54859e', collar: '#fff2e2' },
+    { fur: '#f0a06a', ear: '#d07b44', shirt: '#a56698', collar: '#fff2e2' }
+  ],
+  human: [
+    { skin: '#f7d9bf', hair: '#5a4034', shirt: '#bf6f3f', collar: '#fff1dd' },
+    { skin: '#f2c9a4', hair: '#2f2a33', shirt: '#6f8a56', collar: '#f7ead2' },
+    { skin: '#e8b58c', hair: '#8a5a3a', shirt: '#b8617a', collar: '#fff1dd' }
+  ]
+};
+
+function avatarSvg(species, variant){
+  var pal = AV_PAL[species] || AV_PAL.dog;
+  var p = pal[Math.abs(variant || 0) % pal.length];
+  var eye = '#3b2a22';
+  var ears = '', head = '';
+  if (species === 'dog') {
+    ears = '<ellipse cx="14" cy="43" rx="8" ry="14" fill="' + p.ear + '" transform="rotate(14 14 43)"/>' +
+           '<ellipse cx="66" cy="43" rx="8" ry="14" fill="' + p.ear + '" transform="rotate(-14 66 43)"/>';
+    head = '<ellipse cx="40" cy="40" rx="25" ry="22" fill="' + p.fur + '"/>' +
+           '<ellipse cx="' + ((variant % 2) ? 51 : 29) + '" cy="36" rx="10" ry="8.5" fill="' + p.ear + '" opacity=".5"/>' +
+           '<ellipse cx="40" cy="49" rx="11.5" ry="8" fill="#fff5e6"/>' +
+           '<ellipse cx="40" cy="45.5" rx="4.2" ry="3.1" fill="' + eye + '"/>' +
+           '<path d="M40 48.5 v3 M36 50.5 q4 4.5 8 0" stroke="' + eye + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  } else if (species === 'cat') {
+    ears = '<path d="M16 32 L21 7 L40 21 Z" fill="' + p.fur + '"/><path d="M22 26 L24.5 13 L33 20 Z" fill="' + p.ear + '"/>' +
+           '<path d="M64 32 L59 7 L40 21 Z" fill="' + p.fur + '"/><path d="M58 26 L55.5 13 L47 20 Z" fill="' + p.ear + '"/>';
+    head = '<ellipse cx="40" cy="41" rx="24" ry="21" fill="' + p.fur + '"/>' +
+           '<path d="M37 45 h6 l-3 3.6 Z" fill="#d97f86"/>' +
+           '<path d="M35 51 q2.5 3.4 5 0 q2.5 3.4 5 0" stroke="' + eye + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+           '<path d="M10 42 l10 3 M10 50 l10 -1 M70 42 l-10 3 M70 50 l-10 -1" stroke="#8a7461" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>';
+  } else if (species === 'rabbit') {
+    ears = '<ellipse cx="28" cy="10" rx="7" ry="18" fill="' + p.fur + '" transform="rotate(-8 28 10)"/>' +
+           '<ellipse cx="28" cy="11" rx="3.2" ry="11" fill="' + p.ear + '" transform="rotate(-8 28 11)"/>' +
+           '<ellipse cx="52" cy="10" rx="7" ry="18" fill="' + p.fur + '" transform="rotate(8 52 10)"/>' +
+           '<ellipse cx="52" cy="11" rx="3.2" ry="11" fill="' + p.ear + '" transform="rotate(8 52 11)"/>';
+    head = '<ellipse cx="40" cy="42" rx="23" ry="20" fill="' + p.fur + '"/>' +
+           '<ellipse cx="40" cy="47" rx="3.2" ry="2.4" fill="#e78f96"/>' +
+           '<path d="M36.5 51 q3.5 3 7 0" stroke="' + eye + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+           '<rect x="38.4" y="52.6" width="3.2" height="3.6" rx="1" fill="#fff"/>';
+  } else if (species === 'bear') {
+    ears = '<circle cx="19" cy="20" r="9" fill="' + p.fur + '"/><circle cx="19" cy="20" r="4.6" fill="' + p.ear + '"/>' +
+           '<circle cx="61" cy="20" r="9" fill="' + p.fur + '"/><circle cx="61" cy="20" r="4.6" fill="' + p.ear + '"/>';
+    head = '<ellipse cx="40" cy="41" rx="25" ry="22" fill="' + p.fur + '"/>' +
+           '<ellipse cx="40" cy="50" rx="11" ry="8.5" fill="#f8ead8"/>' +
+           '<ellipse cx="40" cy="46" rx="4" ry="3" fill="' + eye + '"/>' +
+           '<path d="M40 49 v2.5 M36.5 51.5 q3.5 3.4 7 0" stroke="' + eye + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  } else if (species === 'fox') {
+    ears = '<path d="M12 32 L16 5 L37 20 Z" fill="' + p.fur + '"/><path d="M18 26 L20 12 L31 20 Z" fill="' + p.ear + '"/>' +
+           '<path d="M68 32 L64 5 L43 20 Z" fill="' + p.fur + '"/><path d="M62 26 L60 12 L49 20 Z" fill="' + p.ear + '"/>';
+    head = '<ellipse cx="40" cy="40" rx="24" ry="20" fill="' + p.fur + '"/>' +
+           '<ellipse cx="40" cy="50" rx="17" ry="10.5" fill="#fff5e8"/>' +
+           '<ellipse cx="40" cy="46" rx="3.6" ry="2.8" fill="' + eye + '"/>' +
+           '<path d="M40 49 v2.5 M36.5 51.5 q3.5 3.2 7 0" stroke="' + eye + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  } else {
+    var v = Math.abs(variant || 0) % 3;
+    var bun = v === 1;
+    var long = v === 2;
+    ears = '<circle cx="17" cy="44" r="5" fill="' + p.skin + '"/><circle cx="63" cy="44" r="5" fill="' + p.skin + '"/>';
+    head = (long ? '<ellipse cx="17" cy="54" rx="7" ry="17" fill="' + p.hair + '"/><ellipse cx="63" cy="54" rx="7" ry="17" fill="' + p.hair + '"/>' : '') +
+           (bun ? '<circle cx="40" cy="9" r="7.5" fill="' + p.hair + '"/>' : '') +
+           '<ellipse cx="40" cy="42" rx="22" ry="21" fill="' + p.skin + '"/>' +
+           '<path d="M17 42 Q15 15 40 13 Q65 15 63 42 Q57 27 40 26 Q23 27 17 42 Z" fill="' + p.hair + '"/>' +
+           '<path d="M36 51 q4 3.6 8 0" stroke="#9a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  }
+  var eyes = '<circle cx="30" cy="40" r="3" fill="' + eye + '"/><circle cx="50" cy="40" r="3" fill="' + eye + '"/>' +
+             '<circle cx="31" cy="39" r="1" fill="#fff"/><circle cx="51" cy="39" r="1" fill="#fff"/>' +
+             '<ellipse cx="22" cy="47" rx="4.2" ry="2.6" fill="#f29a8f" opacity=".55"/>' +
+             '<ellipse cx="58" cy="47" rx="4.2" ry="2.6" fill="#f29a8f" opacity=".55"/>';
+  return '<svg viewBox="0 0 80 96" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="40" cy="93" rx="22" ry="4" fill="rgba(60,35,20,.16)"/>' +
+    '<path d="M17 93 Q16 69 40 65 Q64 69 63 93 Z" fill="' + p.shirt + '"/>' +
+    '<path d="M33 67 Q40 75 47 67 L43 63.5 Q40 66 37 63.5 Z" fill="' + p.collar + '"/>' +
+    ears + head + eyes +
+    '</svg>';
+}
+
+function recipeArt(id, size){
+  var s = size ? ' width="' + size + '" height="' + size + '"' : '';
+  var g = '';
+  if (id === 'americano') {
+    g = '<ellipse cx="32" cy="56" rx="21" ry="4.5" fill="#e7d2b8"/>' +
+        '<path d="M49 32 q11 0 9 9 q-2 6 -9 5" fill="none" stroke="#d8b998" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M14 27 h36 v11 a18 15 0 0 1 -36 0 Z" fill="#fff8ee" stroke="#d8b998" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="27" rx="18" ry="6.5" fill="#5b3523"/>' +
+        '<ellipse cx="27" cy="26" rx="6.5" ry="2.2" fill="#9a6540" opacity=".65"/>';
+  } else if (id === 'latte') {
+    g = '<ellipse cx="32" cy="56" rx="21" ry="4.5" fill="#e7d2b8"/>' +
+        '<path d="M49 31 q11 0 9 9 q-2 6 -9 5" fill="none" stroke="#d8b998" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M13 26 h38 v10 a19 16 0 0 1 -38 0 Z" fill="#fff8ee" stroke="#d8b998" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="26" rx="19" ry="7" fill="#d6ad80"/>' +
+        '<path d="M32 30.5 c-1.5 -2.8 -5.8 -2 -5.8 .8 c0 2.2 5.8 5 5.8 5 s5.8 -2.8 5.8 -5 c0 -2.8 -4.3 -3.6 -5.8 -.8 Z" fill="#fff7ea"/>';
+  } else if (id === 'vanilla') {
+    g = '<ellipse cx="32" cy="57" rx="15" ry="4" fill="#e7d2b8"/>' +
+        '<path d="M21 12 h22 l-3.5 41 a7.5 5 0 0 1 -15 0 Z" fill="#fbf1df" stroke="#dcc3a0" stroke-width="2"/>' +
+        '<path d="M23.6 26 h16.8 l-1.8 26.5 a5.4 4 0 0 1 -13.2 0 Z" fill="#ddba8e"/>' +
+        '<ellipse cx="32" cy="26" rx="8.4" ry="3.4" fill="#fff4de"/>' +
+        '<line x1="40" y1="8" x2="35.5" y2="28" stroke="#cf7a45" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="28" cy="36" r="1.3" fill="#8a5a34"/><circle cx="35" cy="43" r="1.3" fill="#8a5a34"/><circle cx="30" cy="49" r="1.2" fill="#8a5a34"/>';
+  } else if (id === 'strawberry_latte') {
+    g = '<ellipse cx="32" cy="57" rx="15" ry="4" fill="#e7d2b8"/>' +
+        '<path d="M21 12 h22 l-3.5 41 a7.5 5 0 0 1 -15 0 Z" fill="#fff2f4" stroke="#e8bfc6" stroke-width="2"/>' +
+        '<path d="M23.6 24 h16.8 l-1.8 28.5 a5.4 4 0 0 1 -13.2 0 Z" fill="#ffb3c7"/>' +
+        '<path d="M24.6 38 h14.8 l-1 14.5 a5.4 4 0 0 1 -12.8 0 Z" fill="#ff7f9f"/>' +
+        '<ellipse cx="32" cy="24" rx="8.4" ry="3.4" fill="#fff6f8"/>' +
+        '<circle cx="28" cy="33" r="2.2" fill="#e2415f"/><circle cx="35" cy="45" r="2.2" fill="#e2415f"/><circle cx="29" cy="49" r="1.8" fill="#e2415f"/>' +
+        '<line x1="41" y1="8" x2="36.5" y2="26" stroke="#f28aa2" stroke-width="3.4" stroke-linecap="round"/>';
+  } else if (id === 'matcha') {
+    g = '<ellipse cx="32" cy="56" rx="21" ry="4.5" fill="#e7d2b8"/>' +
+        '<path d="M49 31 q11 0 9 9 q-2 6 -9 5" fill="none" stroke="#cfd6c0" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M13 26 h38 v10 a19 16 0 0 1 -38 0 Z" fill="#f6f9ee" stroke="#cfd6c0" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="26" rx="19" ry="7" fill="#7fb35c"/>' +
+        '<circle cx="30" cy="27" r="5" fill="#fff8ea"/>' +
+        '<path d="M30 24 q4 -4 7 -2 q-2 4 -7 2 Z" fill="#5d9440"/>';
+  } else if (id === 'einspanner') {
+    g = '<ellipse cx="32" cy="57" rx="15" ry="4" fill="#e7d2b8"/>' +
+        '<path d="M21 14 h22 l-3.5 39 a7.5 5 0 0 1 -15 0 Z" fill="#f9efe2" stroke="#dcc3a0" stroke-width="2"/>' +
+        '<path d="M23.6 27 h16.8 l-1.8 25.5 a5.4 4 0 0 1 -13.2 0 Z" fill="#5b3523"/>' +
+        '<rect x="22.5" y="16" width="19" height="11" rx="4.5" fill="#fff7ea"/>' +
+        '<ellipse cx="32" cy="17.5" rx="9.5" ry="4.5" fill="#fff7ea"/>' +
+        '<circle cx="28" cy="19" r="1" fill="#b98a5e"/><circle cx="35" cy="21" r="1" fill="#b98a5e"/><circle cx="32" cy="15.5" r="1" fill="#b98a5e"/>';
+  } else if (id === 'croissant') {
+    g = '<ellipse cx="32" cy="52" rx="22" ry="4.5" fill="#e7d2b8"/>' +
+        '<path d="M7 42 Q9 21 32 16 Q55 21 57 42 Q46 32 32 32 Q18 32 7 42 Z" fill="#e3a34e" stroke="#c98434" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M21 25 q4 5 3 12 M32 20 q3 6 0 12 M43 25 q-4 5 -3 12" stroke="#c98434" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M24 22 q8 -4 16 0" stroke="#f7cf8a" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  } else if (id === 'macaron') {
+    g = '<ellipse cx="32" cy="54" rx="19" ry="4" fill="#e7d2b8"/>' +
+        '<ellipse cx="32" cy="44" rx="19" ry="10" fill="#f2a2bd"/>' +
+        '<rect x="13" y="34" width="38" height="9" rx="4.5" fill="#fff1dc"/>' +
+        '<ellipse cx="32" cy="32" rx="19" ry="11" fill="#f7b5cc"/>' +
+        '<ellipse cx="26" cy="28" rx="7" ry="3" fill="#ffd3e1" opacity=".8"/>';
+  } else if (id === 'tiramisu') {
+    g = '<ellipse cx="32" cy="56" rx="22" ry="4.5" fill="#e7d2b8"/>' +
+        '<rect x="12" y="24" width="40" height="30" rx="5" fill="#f3e0c2"/>' +
+        '<rect x="12" y="33" width="40" height="6" fill="#8a5a3a"/>' +
+        '<rect x="12" y="44" width="40" height="5" fill="#8a5a3a"/>' +
+        '<rect x="11" y="19" width="42" height="9" rx="4.5" fill="#684431"/>' +
+        '<circle cx="22" cy="23" r="1.1" fill="#8f6448"/><circle cx="32" cy="22" r="1.1" fill="#8f6448"/><circle cx="42" cy="23.5" r="1.1" fill="#8f6448"/>' +
+        '<circle cx="29" cy="36" r="2" fill="#ff8fa8"/>' +
+        '<path d="M32 37 q4 -5 8 -3 q-2 5 -8 3 Z" fill="#6ba04f"/>';
+  } else {
+    g = '<ellipse cx="32" cy="56" rx="22" ry="4.5" fill="#e7d2b8"/>' +
+        '<path d="M13 53 V30 Q32 22 51 30 V53 Z" fill="#fff2e2" stroke="#e6c9a2" stroke-width="2" stroke-linejoin="round"/>' +
+        '<rect x="15" y="39" width="34" height="5" fill="#ffb3c4"/>' +
+        '<rect x="15" y="46" width="34" height="4" fill="#ffd0da"/>' +
+        '<path d="M13 30 Q32 20 51 30 Q32 36 13 30 Z" fill="#fff9f0"/>' +
+        '<path d="M27 18 q5 -9 10 0 q1 8 -5 10 q-6 -2 -5 -10 Z" fill="#ff6f8e"/>' +
+        '<circle cx="30" cy="19" r="0.9" fill="#ffe0e6"/><circle cx="34" cy="21" r="0.9" fill="#ffe0e6"/><circle cx="31" cy="24" r="0.9" fill="#ffe0e6"/>' +
+        '<path d="M32 11 q3 -4 7 -2 q-2 4 -7 2 Z" fill="#5f9a52"/>';
+  }
+  return '<svg viewBox="0 0 64 64"' + s + ' aria-hidden="true" focusable="false">' + g + '</svg>';
+}
+
+function beanSvg(id){
+  var c = BEANS[id].color;
+  return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="20" cy="20" rx="11" ry="15" transform="rotate(24 20 20)" fill="' + c + '"/>' +
+    '<path d="M15 8 C22 16 18 24 25 32" stroke="#4f2f1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+}
+
+function tableSvg(){
+  return '<svg viewBox="0 0 72 36" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="36" cy="31" rx="13" ry="3.4" fill="rgba(60,35,20,.18)"/>' +
+    '<rect x="32.5" y="17" width="7" height="13" rx="2.5" fill="#7a4a2e"/>' +
+    '<ellipse cx="36" cy="18" rx="31" ry="8.5" fill="#a8693c"/>' +
+    '<ellipse cx="36" cy="14.6" rx="31" ry="8.5" fill="#cf9058"/>' +
+    '<ellipse cx="36" cy="14.2" rx="22" ry="5.6" fill="#dda26c" opacity=".7"/>' +
+    '<ellipse cx="49" cy="12.5" rx="6.5" ry="2.4" fill="#fff8ee"/>' +
+    '<path d="M44.6 7.9 h8.8 v3.2 a4.4 3.6 0 0 1 -8.8 0 Z" fill="#fff8ee" stroke="#d8b998" stroke-width="1"/>' +
+    '</svg>';
+}
+
+function machineSvg(lv){
+  var dots = '';
+  for (var i = 1; i <= lv; i++) dots += '<circle cx="' + (22 + i * 11) + '" cy="23" r="2.6" fill="#e8a83a"/>';
+  var star = lv >= 5 ? '<path d="M84 40 l3.2 6.4 7 .9 -5.1 4.9 1.3 6.9 -6.4 -3.4 -6.4 3.4 1.3 -6.9 -5.1 -4.9 7 -.9 Z" fill="#f2c14e" stroke="#b87714" stroke-width="1.2"/>' : '';
+  var extraCup = lv >= 3 ? '<rect x="30" y="62" width="13" height="9" rx="2" fill="#fff6ea" stroke="#d9b99a" stroke-width="1.4"/>' : '';
+  return '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ebee"/><stop offset="1" stop-color="#b3bcc3"/></linearGradient></defs>' +
+    '<ellipse cx="60" cy="93" rx="46" ry="5" fill="rgba(60,30,10,.16)"/>' +
+    '<rect x="16" y="16" width="88" height="68" rx="13" fill="url(#mgrad)" stroke="#8d959c" stroke-width="2"/>' +
+    '<rect x="16" y="16" width="88" height="15" rx="7.5" fill="#fbf2e4" stroke="#8d959c" stroke-width="2"/>' +
+    dots +
+    '<rect x="16" y="72" width="88" height="14" rx="7" fill="#8a5030"/>' +
+    '<circle cx="34" cy="47" r="8.5" fill="#fff8ec" stroke="#a86a3c" stroke-width="3"/>' +
+    '<line x1="34" y1="47" x2="38" y2="42.5" stroke="#b0452f" stroke-width="2" stroke-linecap="round"/>' +
+    '<rect x="52" y="42" width="22" height="12" rx="4" fill="#9aa3aa"/>' +
+    '<rect x="47" y="54" width="32" height="6" rx="3" fill="#5c646b"/>' +
+    '<rect x="59" y="60" width="8" height="11" rx="3" fill="#3f464c"/>' +
+    '<rect x="51" y="59" width="17" height="10" rx="2" fill="#fff6ea" stroke="#d9b99a" stroke-width="1.4"/>' +
+    extraCup +
+    '<path d="M95 34 L107 34 L107 64" stroke="#9aa3aa" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+    star +
+    '</svg>';
+}
+
+function showcaseSvg(lv){
+  var n = Math.min(8, 2 + lv);
+  var row1 = Math.ceil(n / 2), row2 = n - row1;
+  var pastries = '';
+  var kinds = ['macaron', 'croissant', 'cake'];
+  var idx = 0;
+  function place(count, yBottom){
+    for (var i = 0; i < count; i++) {
+      var x = count === 1 ? 50 : 24 + (52 * i / (count - 1));
+      var kind = kinds[idx % 3];
+      idx++;
+      if (kind === 'macaron') {
+        pastries += '<ellipse cx="' + x + '" cy="' + (yBottom - 2) + '" rx="5" ry="2.2" fill="#f2a2bd"/>' +
+                    '<rect x="' + (x - 5) + '" y="' + (yBottom - 5.4) + '" width="10" height="2.6" fill="#fff1dc"/>' +
+                    '<ellipse cx="' + x + '" cy="' + (yBottom - 7) + '" rx="5" ry="3.4" fill="#f7b5cc"/>';
+      } else if (kind === 'croissant') {
+        pastries += '<ellipse cx="' + x + '" cy="' + (yBottom - 3.4) + '" rx="6.2" ry="3.8" fill="#e3a34e"/>' +
+                    '<path d="M' + (x - 4) + ' ' + (yBottom - 3) + ' q4 3 8 0" stroke="#c98434" stroke-width="1.3" fill="none"/>';
+      } else {
+        pastries += '<rect x="' + (x - 4.5) + '" y="' + (yBottom - 8) + '" width="9" height="8" rx="1.6" fill="#fff1dc"/>' +
+                    '<rect x="' + (x - 4.5) + '" y="' + (yBottom - 5) + '" width="9" height="2" fill="#ffb3c4"/>' +
+                    '<circle cx="' + x + '" cy="' + (yBottom - 8.4) + '" r="2" fill="#ff6f8e"/>';
+      }
+    }
+  }
+  place(row1, 42);
+  place(row2, 60.5);
+  return '<svg viewBox="0 0 100 82" aria-hidden="true" focusable="false">' +
+    '<ellipse cx="50" cy="78" rx="44" ry="4" fill="rgba(60,30,10,.16)"/>' +
+    '<rect x="10" y="20" width="80" height="44" rx="4" fill="rgba(220,242,250,.55)" stroke="#eef7fa" stroke-width="3"/>' +
+    pastries +
+    '<line x1="10" y1="43" x2="90" y2="43" stroke="#eef7fa" stroke-width="3"/>' +
+    '<rect x="8" y="61" width="84" height="15" rx="4" fill="#a8673a" stroke="#8a512c" stroke-width="2"/>' +
+    '<rect x="7" y="12" width="86" height="10" rx="4" fill="#a8673a" stroke="#8a512c" stroke-width="2"/>' +
+    '</svg>';
+}
+
+function roasterSvg(active){
+  return '<svg viewBox="0 0 140 132" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="rgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#de9159"/><stop offset="1" stop-color="#a5552e"/></linearGradient></defs>' +
+    '<ellipse cx="70" cy="127" rx="42" ry="5" fill="rgba(60,30,10,.15)"/>' +
+    '<rect x="38" y="96" width="9" height="26" rx="3" fill="#6f4428"/><rect x="93" y="96" width="9" height="26" rx="3" fill="#6f4428"/>' +
+    '<rect x="30" y="118" width="80" height="8" rx="4" fill="#7a4a2e"/>' +
+    '<g class="flames"><path d="M70 100 C64 107 64 113 70 117 C76 113 76 107 70 100 Z" fill="#f6a13c"/><path d="M70 106 C67 110 67 113 70 115.5 C73 113 73 110 70 106 Z" fill="#ffe08a"/></g>' +
+    '<path d="M56 12 H84 L78 34 H62 Z" fill="#b3653a" stroke="#8a4a26" stroke-width="2" stroke-linejoin="round"/>' +
+    '<ellipse cx="70" cy="12" rx="14" ry="4" fill="#e2a26a"/>' +
+    '<rect x="24" y="32" width="92" height="66" rx="22" fill="url(#rgrad)" stroke="#8a4a26" stroke-width="2.5"/>' +
+    '<rect x="32" y="40" width="76" height="10" rx="5" fill="#f3c795" opacity=".45"/>' +
+    '<circle cx="70" cy="66" r="19" fill="#3f2618" stroke="#f0c090" stroke-width="4"/>' +
+    '<g class="beans"><circle cx="62" cy="62" r="4" fill="#c98a4a"/><circle cx="74" cy="60" r="4" fill="#b87a3c"/><circle cx="78" cy="70" r="4" fill="#d99a5a"/><circle cx="66" cy="72" r="4" fill="#a86a34"/><circle cx="70" cy="66" r="3.4" fill="#e0a468"/></g>' +
+    '<rect x="10" y="56" width="16" height="11" rx="5" fill="#8a4f2c"/><rect x="114" y="56" width="16" height="11" rx="5" fill="#8a4f2c"/>' +
+    '<circle cx="34" cy="48" r="5.5" fill="#fff3dc" stroke="#8a4a26" stroke-width="2"/>' +
+    '</svg>';
+}
+
+function decorArt(id){
+  if (id === 'monstera') {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="32" cy="60" rx="15" ry="3" fill="rgba(60,35,20,.15)"/>' +
+      '<path d="M32 46 C30 34 20 30 14 24 M32 46 C34 32 44 30 50 22 M32 46 C32 32 32 22 32 14" stroke="#4f7f45" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="13" cy="22" rx="10" ry="7" fill="#5f9450" transform="rotate(-35 13 22)"/>' +
+      '<ellipse cx="51" cy="20" rx="10" ry="7" fill="#6aa25a" transform="rotate(35 51 20)"/>' +
+      '<ellipse cx="32" cy="12" rx="8" ry="10" fill="#4f8447"/>' +
+      '<ellipse cx="32" cy="30" rx="9" ry="6.5" fill="#6aa25a" transform="rotate(8 32 30)"/>' +
+      '<path d="M32 6 v14 M14 22 l8 4 M50 20 l-8 4" stroke="#3c6636" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>' +
+      '<rect x="18" y="44" width="28" height="6" rx="3" fill="#d18a55"/>' +
+      '<path d="M21 50 h22 l-3 9 a5 4 0 0 1 -16 0 Z" fill="#c47a45"/>' +
+      '</svg>';
+  }
+  if (id === 'pendant') {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<line x1="32" y1="0" x2="32" y2="13" stroke="#7a5a3e" stroke-width="2.4"/>' +
+      '<path d="M20 31 L26 13 H38 L44 31 Z" fill="#d99a62" stroke="#b97845" stroke-width="2" stroke-linejoin="round"/>' +
+      '<ellipse cx="32" cy="31" rx="12" ry="3.4" fill="#ffe3a1"/>' +
+      '<circle cx="32" cy="40" r="13" fill="#ffe08a" opacity=".3"/>' +
+      '<circle cx="32" cy="37" r="5" fill="#fff3c4"/>' +
+      '</svg>';
+  }
+  if (id === 'catdoll') {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="32" cy="59" rx="14" ry="3" fill="rgba(60,35,20,.15)"/>' +
+      '<path d="M46 51 q9 3 6 -10" stroke="#e8caa6" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="32" cy="45" rx="14" ry="14" fill="#f2d7b6"/>' +
+      '<path d="M19 36 L21 22 L32 31 Z" fill="#f2d7b6"/><path d="M45 36 L43 22 L32 31 Z" fill="#f2d7b6"/>' +
+      '<path d="M22 34 L23 27 L28 32 Z" fill="#f6b8c4"/><path d="M42 34 L41 27 L36 32 Z" fill="#f6b8c4"/>' +
+      '<path d="M25 41 q3 -3.4 6 0 M33 41 q3 -3.4 6 0" stroke="#5a4034" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="32" cy="46" rx="2.2" ry="1.6" fill="#e58a8a"/>' +
+      '<path d="M32 47.5 q0 2 2 2.4 M32 47.5 q0 2 -2 2.4" stroke="#5a4034" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M26 51 h12 M27 55 h10" stroke="#e2b98d" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+  return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<rect x="5" y="17" width="54" height="30" rx="10" fill="rgba(46,24,54,.5)" stroke="#ff9fcb" stroke-width="2.6"/>' +
+    '<text x="32" y="38" text-anchor="middle" font-size="15" font-family="Jua, Pretendard, sans-serif" fill="#fff2dc" stroke="#ff8fc4" stroke-width="0.5">포근</text>' +
+    '<path d="M12 42 h4 M48 42 h4" stroke="#ffd0e6" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+}
+
+/* ================= 렌더링 ================= */
+function renderHeader(){
+  setText('v-gold', String(S.gold));
+  setText('v-beans', String(S.beans));
+  setText('v-lv', 'Lv.' + S.level);
+  var need = xpNeed(S.level);
+  var xpEl = document.getElementById('v-xp');
+  if (xpEl) xpEl.style.width = clamp((S.xp / need) * 100, 0, 100).toFixed(1) + '%';
+  var lvStat = document.getElementById('stat-lv');
+  if (lvStat) lvStat.title = '경험치 ' + S.xp + ' / ' + need;
+  var btn = document.getElementById('btn-sound');
+  if (btn) {
+    btn.textContent = S.sound ? '🔊' : '🔇';
+    btn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    btn.setAttribute('aria-label', S.sound ? '효과음 끄기' : '효과음 켜기');
+  }
+}
+
+function renderCombo(){
+  var c = document.getElementById('hud-combo');
+  if (c) {
+    if (combo >= 2) {
+      c.textContent = '🔥 콤보 x' + combo + ' (+' + Math.min(combo - 1, 5) * 10 + '%)';
+      c.classList.add('on');
+    } else {
+      c.textContent = '🔥 콤보 x1';
+      c.classList.remove('on');
+    }
+  }
+  var h = document.getElementById('hud-hearts');
+  if (h) h.textContent = '💛 하트 ' + S.hearts;
+}
+
+function renderScene(){
+  var scene = document.getElementById('scene');
+  if (!scene) return;
+  var cls = ['scene', 'theme-' + S.theme];
+  if (S.decor.indexOf('pendant') >= 0) cls.push('has-pendant');
+  if (S.decor.indexOf('neon') >= 0) cls.push('has-neon');
+  if (S.decor.indexOf('monstera') >= 0) cls.push('has-monstera');
+  if (S.decor.indexOf('catdoll') >= 0) cls.push('has-catdoll');
+  var anyBrew = false;
+  for (var i = 0; i < slots.length; i++) if (slots[i].state === 'brewing') anyBrew = true;
+  if (anyBrew) cls.push('brewing');
+  scene.className = cls.join(' ');
+  scene.dataset.theme = S.theme;
+
+  var m = document.getElementById('s-machine');
+  if (m) m.innerHTML = machineSvg(S.upgrades.machine);
+  var sc = document.getElementById('s-showcase');
+  if (sc) sc.innerHTML = showcaseSvg(S.upgrades.showcase);
+  var cat = document.getElementById('s-catdoll');
+  if (cat) cat.innerHTML = decorArt('catdoll');
+  var plant = document.getElementById('s-plant');
+  if (plant) plant.innerHTML = decorArt('monstera');
+}
+
+function customerHtml(c){
+  var r = RECIPES[c.recipeId];
+  var reg = c.regular ? '<span class="b-reg">⭐ ' + c.name + '</span>' : '';
+  var bubble;
+  if (c.st === 'waiting') {
+    bubble = '<button type="button" class="bubble b-wait" data-act="order" data-cid="' + c.id + '" aria-label="' + r.name + ' 주문 받기">' +
+      reg +
+      '<span class="b-art">' + recipeArt(r.id, 25) + '</span>' +
+      '<span class="b-name">' + r.name + '</span>' +
+      '<span class="b-pat"><i style="width:100%"></i></span>' +
+      '</button>';
+  } else if (c.st === 'brewing') {
+    bubble = '<button type="button" class="bubble b-brew" data-act="order" data-cid="' + c.id + '" aria-label="' + r.name + ' 만드는 중">' +
+      reg +
+      '<span class="b-art">' + recipeArt(r.id, 25) + '</span>' +
+      '<span class="b-name">' + r.name + '</span>' +
+      '<span class="b-mini">만드는 중…</span>' +
+      '</button>';
+  } else if (c.st === 'ready') {
+    bubble = '<button type="button" class="bubble b-ready" data-act="order" data-cid="' + c.id + '" aria-label="' + r.name + ' 완성! 서빙하기">' +
+      reg +
+      '<span class="b-art">' + recipeArt(r.id, 25) + '</span>' +
+      '<span class="b-name">' + r.name + '</span>' +
+      '<span class="b-go">완성! ✨</span>' +
+      '</button>';
+  } else {
+    bubble = '<div class="bubble b-happy">고마워요! 💛</div>';
+  }
+  return bubble + '<div class="c-av">' + avatarSvg(c.species, c.variant) + '</div>';
+}
+
+function renderSpots(){
+  var spotsEl = document.getElementById('s-spots');
+  if (!spotsEl) return;
+  var n = S.upgrades.tables;
+  var existing = spotsEl.querySelectorAll('.spot');
+  for (var i = 0; i < existing.length; i++) {
+    if (Number(existing[i].dataset.slot) >= n) existing[i].parentNode.removeChild(existing[i]);
+  }
+  for (var k = 0; k < n; k++) {
+    if (!spotsEl.querySelector('.spot[data-slot="' + k + '"]')) {
+      var sp = document.createElement('div');
+      sp.className = 'spot spot-' + k;
+      sp.dataset.slot = String(k);
+      sp.innerHTML = '<div class="spot-cust"></div><div class="spot-table">' + tableSvg() + '</div>';
+      spotsEl.appendChild(sp);
+    }
+  }
+  var bySlot = {};
+  for (var c = 0; c < customers.length; c++) bySlot[customers[c].slot] = customers[c];
+  var spots = spotsEl.querySelectorAll('.spot');
+  for (var j = 0; j < spots.length; j++) {
+    var spot = spots[j];
+    var idx = Number(spot.dataset.slot);
+    var zone = spot.querySelector('.spot-cust');
+    var cust = bySlot[idx];
+    var sig = cust ? [cust.id, cust.st, cust.recipeId, cust.happyUntil].join('|') : '';
+    if (zone.dataset.sig === sig) continue;
+    var prevId = zone.dataset.cid || '';
+    zone.dataset.sig = sig;
+    zone.dataset.cid = cust ? cust.id : '';
+    zone.dataset.st = cust ? cust.st : '';
+    if (!cust) { zone.innerHTML = ''; continue; }
+    zone.innerHTML = customerHtml(cust);
+    var av = zone.querySelector('.c-av');
+    if (av && prevId !== cust.id) av.classList.add('pop');
+    var bub = zone.querySelector('.bubble');
+    if (bub && prevId === cust.id) bub.classList.add('pop');
+  }
+}
+
+function renderSlots(){
+  var wrap = document.getElementById('brew-slots');
+  if (!wrap) return;
+  wrap.style.gridTemplateColumns = 'repeat(' + slots.length + ',minmax(0,1fr))';
+  var html = '';
+  var anyBrew = false;
+  for (var i = 0; i < slots.length; i++) {
+    var s = slots[i];
+    if (s.state === 'empty') {
+      html += '<button type="button" class="slot state-empty" data-act="slot" data-idx="' + i + '" aria-label="빈 제조 슬롯"><span class="slot-plus" aria-hidden="true">＋</span><span class="slot-lb">빈 슬롯</span></button>';
+    } else if (s.state === 'brewing') {
+      anyBrew = true;
+      var r = RECIPES[s.recipeId];
+      html += '<button type="button" class="slot state-brewing" data-act="slot" data-idx="' + i + '" aria-label="' + r.name + ' 만드는 중 · 톡톡 눌러 빠르게">' +
+        '<span class="slot-art">' + recipeArt(r.id, 36) + '</span>' +
+        '<span class="slot-name">' + r.name + '</span>' +
+        '<span class="slot-bar"><i style="width:0%"></i></span>' +
+        '<span class="slot-status">톡톡 눌러 빠르게!</span>' +
+        '</button>';
+    } else {
+      var r2 = RECIPES[s.recipeId];
+      html += '<button type="button" class="slot state-ready" data-act="slot" data-idx="' + i + '" aria-label="' + r2.name + ' 완성! 서빙하기">' +
+        '<span class="slot-art">' + recipeArt(r2.id, 36) + '</span>' +
+        '<span class="slot-name">' + r2.name + '</span>' +
+        '<span class="slot-go">완성! ✨</span>' +
+        '</button>';
+    }
+  }
+  wrap.innerHTML = html;
+  var hint = document.getElementById('brew-hint');
+  if (hint) {
+    var busy = false;
+    for (var b = 0; b < slots.length; b++) if (slots[b].state !== 'empty') busy = true;
+    hint.textContent = busy ? '슬롯을 톡톡 누르면 빨라져요' : '손님 말풍선을 톡 누르면 제조 시작!';
+  }
+  var scene = document.getElementById('scene');
+  if (scene) scene.classList.toggle('brewing', anyBrew);
+}
+
+function renderDaily(){
+  var wrap = document.getElementById('daily-list');
+  if (!wrap) return;
+  var html = '';
+  for (var i = 0; i < DAILY_DEFS.length; i++) {
+    var d = DAILY_DEFS[i];
+    var v = Math.min(d.target, S.daily[d.id] || 0);
+    var done = !!S.daily.claimed[d.id] || v >= d.target;
+    var pct = Math.round((v / d.target) * 100);
+    html += '<div class="goal' + (done ? ' done' : '') + '" data-goal="' + d.id + '">' +
+      '<div class="goal-top"><span class="goal-lb">' + (done ? '✅' : '🎯') + ' ' + d.label + '</span><span class="goal-rw">🪙 ' + d.reward + '</span></div>' +
+      '<div class="goal-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="goal-prog">' + v + ' / ' + d.target + (done ? ' · 완료!' : '') + '</div>' +
+      '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+function renderRoast(){
+  var body = document.getElementById('roast-body');
+  if (!body) return;
+  var r = S.roast;
+  if (r.active) {
+    var b = BEANS[r.beanId];
+    var now = Date.now();
+    var total = Math.max(1, r.endsAt - r.startedAt);
+    var p = clamp((now - r.startedAt) / total, 0, 1);
+    body.innerHTML = '<div class="roast-active">' +
+      '<div class="roaster-vis active">' + roasterSvg(true) + '</div>' +
+      '<div class="roast-info">' +
+        '<div class="roast-name">🔥 ' + b.name + '</div>' +
+        '<div class="roast-sub">' + roastTime(r.beanId) + '초 로스팅 중…</div>' +
+        '<div class="rbar"><i id="roast-bar" style="width:' + (p * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="roast-left" id="roast-left">' + Math.max(0, (r.endsAt - now) / 1000).toFixed(1) + '초 남음</div>' +
+        '<button type="button" class="btn btn-gold btn-fast" data-act="roastFast">⚡ 빠른 완성</button>' +
+      '</div>' +
+      '</div>';
+  } else {
+    body.innerHTML = '<div class="roast-idle">' +
+      '<div class="roaster-vis">' + roasterSvg(false) + '</div>' +
+      '<div class="roast-info">' +
+        '<div class="roast-name">로스터가 쉬고 있어요</div>' +
+        '<div class="roast-sub">아래 원두를 골라 로스팅을 시작해요</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  var list = document.getElementById('bean-list');
+  if (list) {
+    var html = '';
+    for (var i = 0; i < BEAN_ORDER.length; i++) {
+      var id = BEAN_ORDER[i];
+      var bean = BEANS[id];
+      var locked = S.level < bean.lv;
+      var isOn = r.active && r.beanId === id;
+      var btnCls = locked ? 'btn-off' : 'btn-primary';
+      var btnTxt = isOn ? '로스팅 중' : locked ? ('Lv.' + bean.lv + ' 🔒') : '로스팅';
+      html += '<div class="bean-card' + (locked ? ' locked' : '') + (isOn ? ' on' : '') + '" data-bean-card="' + id + '">' +
+        '<div class="bean-ico">' + beanSvg(id) + '</div>' +
+        '<div class="bean-main">' +
+          '<div class="bean-name">' + bean.name + '</div>' +
+          '<div class="bean-desc">' + (locked ? ('카페 Lv.' + bean.lv + '에 개방돼요') : bean.desc) + '</div>' +
+          '<div class="bean-meta"><span>🫘 +' + roastYield(id) + '개</span><span>⏱ ' + roastTime(id) + '초</span><span>✨ +' + bean.xp + ' XP</span></div>' +
+        '</div>' +
+        '<button type="button" class="btn ' + btnCls + ' btn-sm btn-bean" data-act="roastStart" data-bean="' + id + '"' + ((locked || r.active) ? ' disabled' : '') + '>' + btnTxt + '</button>' +
+        '</div>';
+    }
+    list.innerHTML = html;
+  }
+  var info = document.getElementById('roaster-info');
+  if (info) {
+    var lv = S.upgrades.roaster;
+    info.textContent = '🔥 로스터 Lv.' + lv + ' — 수확량 +' + (lv - 1) * 25 + '% · 시간 -' + (lv - 1) * 12 + '%';
+  }
+}
+
+function recipeCardHtml(id){
+  var r = RECIPES[id];
+  var unlocked = S.recipes.unlocked.indexOf(id) >= 0;
+  if (!unlocked) {
+    var canLv = S.level >= r.unlockLv;
+    var canGold = S.gold >= r.unlockGold;
+    var can = canLv && canGold;
+    var label = !canLv ? ('Lv.' + r.unlockLv + ' 필요') : !canGold ? '골드 부족' : ('해금 🪙' + r.unlockGold);
+    return '<div class="rcard locked" data-rcard="' + id + '">' +
+      '<div class="r-art">' + recipeArt(id, 58) + '</div>' +
+      '<div class="r-name">' + r.name + '</div>' +
+      '<div class="r-lock">' + r.desc + '</div>' +
+      '<div class="r-lock">🔒 카페 Lv.' + r.unlockLv + ' · 🪙 ' + r.unlockGold + '</div>' +
+      '<button type="button" class="btn btn-sm ' + (can ? 'btn-primary' : 'btn-off') + '" data-act="unlock" data-recipe="' + id + '">' + label + '</button>' +
+      '</div>';
+  }
+  var made = S.recipes.made[id] || 0;
+  var m = masteryLevel(made);
+  var pips = '';
+  for (var k = 1; k <= 5; k++) pips += '<span class="pip' + (k <= m ? ' on' : '') + '"></span>';
+  var nextTxt = m < 5 ? ('다음 Lv.까지 ' + (MASTERY_NEED[m] - made) + '잔') : '마스터리 MAX ✨';
+  var price = recipePrice(id, null);
+  return '<div class="rcard" data-rcard="' + id + '">' +
+    '<div class="r-art">' + recipeArt(id, 58) + '</div>' +
+    '<div class="r-name">' + r.name + '</div>' +
+    '<div class="r-price">🪙 ' + price + '</div>' +
+    '<div class="r-meta">' + (r.beans > 0 ? ('🫘 ' + r.beans) : '🫘 0') + ' · ⏱ ' + brewTimeSec(id) + '초</div>' +
+    '<div class="r-mastery">' +
+      '<div class="m-top"><span>마스터리 Lv.' + m + '</span><span>' + made + '잔</span></div>' +
+      '<div class="m-pips">' + pips + '</div>' +
+      '<div class="m-next">' + nextTxt + '</div>' +
+    '</div>' +
+    '</div>';
+}
+
+function renderRecipes(){
+  var count = S.recipes.unlocked.length;
+  setText('coll-count', count + ' / 10');
+  var bar = document.getElementById('coll-bar');
+  if (bar) bar.style.width = (count / 10 * 100) + '%';
+  var drinks = document.getElementById('drinks-grid');
+  if (drinks) {
+    var h = '';
+    for (var i = 0; i < DRINK_ORDER.length; i++) h += recipeCardHtml(DRINK_ORDER[i]);
+    drinks.innerHTML = h;
+  }
+  var desserts = document.getElementById('desserts-grid');
+  if (desserts) {
+    var h2 = '';
+    for (var j = 0; j < DESSERT_ORDER.length; j++) h2 += recipeCardHtml(DESSERT_ORDER[j]);
+    desserts.innerHTML = h2;
+  }
+}
+
+function renderDecor(){
+  var tg = document.getElementById('theme-grid');
+  if (tg) {
+    var html = '';
+    for (var i = 0; i < THEME_ORDER.length; i++) {
+      var id = THEME_ORDER[i];
+      var t = THEMES[id];
+      var owned = S.themesOwned.indexOf(id) >= 0;
+      var on = S.theme === id;
+      var st = on ? '✓ 사용 중' : owned ? '적용하기' : ('🪙 ' + t.price);
+      html += '<button type="button" class="theme-card' + (on ? ' on' : '') + (owned ? ' owned' : '') + '" data-act="theme" data-theme="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="theme-sw sw-' + id + '" aria-hidden="true"><i class="sw-win"></i><i class="sw-rug"></i></span>' +
+        '<span class="theme-nm">' + t.name + '</span>' +
+        '<span class="theme-st">' + st + '</span>' +
+        '</button>';
+    }
+    tg.innerHTML = html;
+  }
+
+  var ul = document.getElementById('upgrade-list');
+  if (ul) {
+    var uh = '';
+    for (var k = 0; k < UPGRADE_ORDER.length; k++) {
+      var key = UPGRADE_ORDER[k];
+      var def = UPGRADES[key];
+      var lv = S.upgrades[key];
+      var maxed = lv >= def.max;
+      var cost = maxed ? 0 : def.costs[lv];
+      var can = !maxed && S.gold >= cost;
+      var pips = '';
+      for (var p = 1; p <= def.max; p++) pips += '<span class="pip' + (p <= lv ? ' on' : '') + '"></span>';
+      var nextLine = maxed ? '최고 등급이에요 ✨' : ('→ ' + upgradeEffect(key, lv + 1));
+      uh += '<div class="up-row" data-up-row="' + key + '">' +
+        '<div class="up-ico" aria-hidden="true">' + def.icon + '</div>' +
+        '<div class="up-main">' +
+          '<div class="up-name">' + def.name + '<span class="up-lv">Lv.' + lv + '</span></div>' +
+          '<div class="up-pips">' + pips + '</div>' +
+          '<div class="up-effect">' + upgradeEffect(key, lv) + '</div>' +
+          '<div class="up-next">' + nextLine + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-sm ' + (can ? 'btn-primary' : 'btn-off') + '" data-act="upgrade" data-up="' + key + '"' + (maxed ? ' disabled' : '') + '>' + (maxed ? 'MAX' : ('🪙 ' + cost)) + '</button>' +
+        '</div>';
+    }
+    ul.innerHTML = uh;
+  }
+
+  var dg = document.getElementById('decor-grid');
+  if (dg) {
+    var dh = '';
+    for (var d = 0; d < DECOR_ORDER.length; d++) {
+      var did = DECOR_ORDER[d];
+      var dd = DECOR[did];
+      var has = S.decor.indexOf(did) >= 0;
+      dh += '<button type="button" class="decor-card' + (has ? ' owned' : '') + '" data-act="decor" data-decor="' + did + '" aria-pressed="' + (has ? 'true' : 'false') + '">' +
+        '<span class="decor-view" aria-hidden="true">' + decorArt(did) + '</span>' +
+        '<span class="decor-nm">' + dd.name + '</span>' +
+        '<span class="decor-desc">' + dd.desc + '</span>' +
+        '<span class="decor-st">' + (has ? '✓ 카페에 놓았어요' : ('놓기 🪙 ' + dd.price)) + '</span>' +
+        '</button>';
+    }
+    dg.innerHTML = dh;
+  }
+}
+
+function renderAll(){
+  renderHeader();
+  renderScene();
+  renderSpots();
+  renderSlots();
+  renderDaily();
+  renderRoast();
+  renderRecipes();
+  renderDecor();
+  renderCombo();
+}
+
+/* ================= 게임 로직 ================= */
+function ensureDaily(){
+  var dk = dateKey();
+  if (S.daily.date !== dk) resetDaily(dk);
+}
+function resetDaily(date){
+  S.daily = { date: date || dateKey(), drink: 0, dessert: 0, roast: 0, claimed: {} };
+  save('daily');
+  if (document.getElementById('daily-list')) renderDaily();
+}
+
+function checkDailyClaims(){
+  var claimedAny = false;
+  for (var i = 0; i < DAILY_DEFS.length; i++) {
+    var def = DAILY_DEFS[i];
+    if ((S.daily[def.id] || 0) >= def.target && !S.daily.claimed[def.id]) {
+      S.daily.claimed[def.id] = true;
+      S.gold += def.reward;
+      S.stats.earned += def.reward;
+      claimedAny = true;
+      toast('🎯 오늘의 목표 완료! +🪙' + def.reward);
+    }
+  }
+  if (claimedAny) save('daily', 'gold', 'stats');
+  return claimedAny;
+}
+
+function ensureSlots(){
+  var want = slotCount(S.upgrades.machine);
+  while (slots.length > want) slots.pop();
+  while (slots.length < want) slots.push(emptySlot());
+}
+function growSlotsIfNeeded(){
+  var want = slotCount(S.upgrades.machine);
+  while (slots.length < want) slots.push(emptySlot());
+}
+
+function spawnCustomer(){
+  var maxC = S.upgrades.tables;
+  if (customers.length >= maxC) return false;
+  var used = {};
+  for (var i = 0; i < customers.length; i++) used[customers[i].slot] = true;
+  var slot = -1;
+  for (var k = 0; k < maxC; k++) { if (!used[k]) { slot = k; break; } }
+  if (slot < 0) return false;
+  var now = Date.now();
+  var regular = Math.random() < 0.22;
+  var species, variant, name = '';
+  if (regular) {
+    var taken = {};
+    for (var c = 0; c < customers.length; c++) if (customers[c].name) taken[customers[c].name] = true;
+    var pool = REGULARS.filter(function(r){ return !taken[r.name]; });
+    if (!pool.length) pool = REGULARS;
+    var reg = pool[Math.floor(Math.random() * pool.length)];
+    species = reg.species; variant = reg.variant; name = reg.name;
+  } else {
+    species = SPECIES[Math.floor(Math.random() * SPECIES.length)];
+    variant = Math.floor(Math.random() * 3);
+  }
+  var unlocked = S.recipes.unlocked;
+  var recipeId = unlocked[Math.floor(Math.random() * unlocked.length)];
+  var patienceMs = Math.round((regular ? 48000 : 36000) + Math.random() * 8000);
+  customers.push({
+    id: 'c' + (++custSeq),
+    slot: slot,
+    species: species,
+    variant: variant,
+    name: name,
+    regular: regular,
+    recipeId: recipeId,
+    st: 'waiting',
+    bornAt: now,
+    patienceMs: patienceMs,
+    leaveAt: now + patienceMs,
+    slotIdx: -1,
+    happyUntil: 0
+  });
+  return true;
+}
+
+function onOrderTap(cid){
+  var c = null;
+  for (var i = 0; i < customers.length; i++) if (customers[i].id === cid) c = customers[i];
+  if (!c) return;
+  if (c.st === 'waiting') {
+    var idx = -1;
+    for (var s = 0; s < slots.length; s++) if (slots[s].state === 'empty') { idx = s; break; }
+    if (idx < 0) {
+      toast('제조 슬롯이 가득 찼어요! 완성된 음료를 먼저 서빙해요');
+      sfx('err');
+      return;
+    }
+    var r = RECIPES[c.recipeId];
+    if (S.beans < r.beans) {
+      toast('원두가 부족해요! 🫘 로스팅에서 충전해요');
+      sfx('err');
+      return;
+    }
+    S.beans -= r.beans;
+    save('beans');
+    var now = Date.now();
+    var durMs = Math.round(brewTimeSec(c.recipeId) * 1000);
+    slots[idx] = { state: 'brewing', recipeId: c.recipeId, customerId: c.id, startedAt: now, endsAt: now + durMs, duration: durMs };
+    c.st = 'brewing';
+    c.slotIdx = idx;
+    sfx('pop');
+    renderHeader();
+    renderSlots();
+    renderSpots();
+    renderScene();
+  } else if (c.st === 'brewing') {
+    tapSlot(c.slotIdx);
+  } else if (c.st === 'ready') {
+    serveSlot(c.slotIdx);
+  }
+}
+
+function tapSlot(idx){
+  var s = slots[idx];
+  if (!s || s.state === 'empty') {
+    toast('손님의 주문 말풍선을 누르면 제조가 시작돼요');
+    return;
+  }
+  if (s.state === 'brewing') {
+    var now = Date.now();
+    var rem = s.endsAt - now;
+    if (rem <= 0) { markReady(idx); return; }
+    s.endsAt = now + Math.max(0, rem - Math.max(220, s.duration * 0.35));
+    sfx('tap');
+    if (s.endsAt <= now) markReady(idx);
+    else updateTickUI(now);
+  } else if (s.state === 'ready') {
+    serveSlot(idx);
+  }
+}
+
+function markReady(idx){
+  var s = slots[idx];
+  if (!s || s.state !== 'brewing') return;
+  s.state = 'ready';
+  for (var i = 0; i < customers.length; i++) {
+    if (customers[i].id === s.customerId && customers[i].st === 'brewing') customers[i].st = 'ready';
+  }
+  sfx('ding');
+  renderSlots();
+  renderSpots();
+  renderScene();
+}
+
+function serveSlot(idx){
+  var s = slots[idx];
+  if (!s || s.state !== 'ready') return;
+  var c = null;
+  for (var i = 0; i < customers.length; i++) if (customers[i].id === s.customerId) c = customers[i];
+  if (!c || (c.st !== 'ready' && c.st !== 'brewing')) {
+    slots[idx] = emptySlot();
+    renderSlots();
+    renderSpots();
+    renderScene();
+    toast('손님이 먼저 떠났어요…');
+    return;
+  }
+  ensureDaily();
+  var r = RECIPES[s.recipeId];
+  var now = Date.now();
+  if (now - lastServeAt <= COMBO_WINDOW) combo += 1;
+  else combo = 1;
+  lastServeAt = now;
+
+  var base = recipePrice(r.id, c);
+  var bonus = Math.round(base * Math.min(combo - 1, 5) * 0.1);
+  var total = base + bonus;
+  var xpGain = Math.max(3, Math.round(r.price / 5)) + (c.regular ? 3 : 0);
+  var heartGain = (c.regular ? 2 : 1) + (combo >= 3 ? 1 : 0);
+
+  var madeBefore = S.recipes.made[r.id] || 0;
+  var mBefore = masteryLevel(madeBefore);
+  S.recipes.made[r.id] = madeBefore + 1;
+  var mAfter = masteryLevel(madeBefore + 1);
+
+  S.gold += total;
+  S.hearts += heartGain;
+  S.stats.served += 1;
+  S.stats.earned += total;
+  if (combo > S.stats.bestCombo) S.stats.bestCombo = combo;
+
+  if (r.type === 'drink') S.daily.drink += 1;
+  else S.daily.dessert += 1;
+
+  var lvBefore = S.level;
+  addXp(xpGain);
+
+  slots[idx] = emptySlot();
+  c.st = 'happy';
+  c.slotIdx = -1;
+  c.happyUntil = now + 900;
+
+  checkDailyClaims();
+  save('gold', 'hearts', 'xp', 'level', 'recipes', 'daily', 'stats');
+
+  var pos = SLOTS[c.slot] || SLOTS[0];
+  spawnFx('🪙 +' + total + '  💛 +' + heartGain, pos.left, pos.bottom + 24);
+
+  var msg = '🪙 +' + total + ' 골드 · 💛 +' + heartGain + ' 하트';
+  if (bonus > 0) msg += ' (콤보 +' + bonus + ')';
+  toast(msg);
+  if (mAfter > mBefore) toast('🥇 ' + r.name + ' 마스터리 Lv.' + mAfter + '! 판매가가 올라요');
+  if (S.level > lvBefore) {
+    toast('⭐ 카페 Lv.' + S.level + ' 달성!');
+    sfx('level');
+    var fresh = RECIPE_ORDER.filter(function(id){ return RECIPES[id].unlockLv === S.level && S.recipes.unlocked.indexOf(id) < 0; });
+    if (fresh.length) toast('📖 새 레시피 ' + RECIPES[fresh[0]].name + ' 해금 가능!');
+  } else {
+    sfx('serve');
+  }
+  renderAll();
+}
+
+function startRoast(beanId){
+  var b = BEANS[beanId];
+  if (!b) return;
+  if (S.roast.active) {
+    toast('이미 로스팅 중이에요! ⚡ 빠른 완성으로 마무리해요');
+    return;
+  }
+  if (S.level < b.lv) {
+    toast('카페 Lv.' + b.lv + '가 되면 로스팅할 수 있어요');
+    sfx('err');
+    return;
+  }
+  var now = Date.now();
+  var dur = Math.round(roastTime(beanId) * 1000);
+  S.roast = { active: true, beanId: beanId, startedAt: now, endsAt: now + dur, duration: dur };
+  save('roast');
+  sfx('roastStart');
+  renderRoast();
+}
+
+function finishRoast(auto){
+  var r = S.roast;
+  if (!r || !r.active) return;
+  var b = BEANS[r.beanId];
+  S.roast = { active: false, beanId: null, startedAt: 0, endsAt: 0, duration: 0 };
+  if (!b) {
+    save('roast');
+    renderRoast();
+    return;
+  }
+  var gain = roastYield(r.beanId);
+  var xpGain = b.xp;
+  S.beans += gain;
+  ensureDaily();
+  S.daily.roast += 1;
+  var lvBefore = S.level;
+  addXp(xpGain);
+  checkDailyClaims();
+  save('beans', 'xp', 'level', 'roast', 'daily', 'gold');
+  toast('🫘 ' + b.name + ' ' + gain + '개 완성! ✨ +' + xpGain + ' XP');
+  if (S.level > lvBefore) {
+    toast('⭐ 카페 Lv.' + S.level + ' 달성!');
+    sfx('level');
+  } else {
+    sfx('roast');
+  }
+  renderAll();
+}
+
+function tryUnlock(id){
+  var r = RECIPES[id];
+  if (!r || S.recipes.unlocked.indexOf(id) >= 0) return;
+  if (S.level < r.unlockLv) {
+    toast('카페 Lv.' + r.unlockLv + '가 되면 해금돼요');
+    sfx('err');
+    return;
+  }
+  if (S.gold < r.unlockGold) {
+    toast('골드가 부족해요 (🪙' + r.unlockGold + ' 필요)');
+    sfx('err');
+    return;
+  }
+  S.gold -= r.unlockGold;
+  S.recipes.unlocked.push(id);
+  save('gold', 'recipes');
+  toast('📖 ' + r.name + ' 레시피 해금! 🎉');
+  sfx('buy');
+  renderAll();
+}
+
+function onThemeTap(id){
+  var t = THEMES[id];
+  if (!t) return;
+  if (S.theme === id) { toast('이미 적용 중인 테마예요'); return; }
+  if (S.themesOwned.indexOf(id) < 0) {
+    if (S.gold < t.price) {
+      toast('골드가 부족해요 (🪙' + t.price + ' 필요)');
+      sfx('err');
+      return;
+    }
+    S.gold -= t.price;
+    S.themesOwned.push(id);
+    save('gold', 'themesOwned');
+    toast('🛋️ \'' + t.name + '\' 테마를 샀어요!');
+  }
+  S.theme = id;
+  save('theme');
+  sfx('buy');
+  renderAll();
+}
+
+function tryUpgrade(key){
+  var def = UPGRADES[key];
+  if (!def) return;
+  var lv = S.upgrades[key];
+  if (lv >= def.max) return;
+  var cost = def.costs[lv];
+  if (S.gold < cost) {
+    toast('골드가 부족해요 (🪙' + cost + ' 필요)');
+    sfx('err');
+    return;
+  }
+  S.gold -= cost;
+  S.upgrades[key] = lv + 1;
+  save('gold', 'upgrades');
+  if (key === 'machine') growSlotsIfNeeded();
+  toast(def.icon + ' ' + def.name + ' Lv.' + (lv + 1) + ' 업그레이드!');
+  sfx('buy');
+  renderAll();
+}
+
+function tryBuyDecor(id){
+  var d = DECOR[id];
+  if (!d || S.decor.indexOf(id) >= 0) return;
+  if (S.gold < d.price) {
+    toast('골드가 부족해요 (🪙' + d.price + ' 필요)');
+    sfx('err');
+    return;
+  }
+  S.gold -= d.price;
+  S.decor.push(id);
+  save('gold', 'decor');
+  toast('🛋️ ' + d.name + '을(를) 카페에 놓았어요!');
+  sfx('buy');
+  renderAll();
+}
+
+function toggleSound(){
+  S.sound = !S.sound;
+  save('sound');
+  renderHeader();
+  if (S.sound) sfx('pop');
+  toast(S.sound ? '🔊 효과음을 켰어요' : '🔇 효과음을 껐어요');
+}
+
+function switchTab(tab, silent){
+  if (TABS.indexOf(tab) < 0) tab = 'cafe';
+  currentTab = tab;
+  try { sessionStorage.setItem('cc:tab', tab); } catch (e) {}
+  var views = document.querySelectorAll('.view');
+  for (var i = 0; i < views.length; i++) views[i].classList.toggle('active', views[i].id === 'view-' + tab);
+  var tabs = document.querySelectorAll('.tab');
+  for (var k = 0; k < tabs.length; k++) {
+    var on = tabs[k].dataset.tab === tab;
+    tabs[k].classList.toggle('active', on);
+    tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  if (!silent) sfx('tap');
+  try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch (e) {}
+}
+
+/* ================= 틱 (타이머) ================= */
+function updateTickUI(now){
+  // 로스팅 진행률
+  if (S.roast.active) {
+    var bar = document.getElementById('roast-bar');
+    if (bar) {
+      var total = Math.max(1, S.roast.endsAt - S.roast.startedAt);
+      bar.style.width = (clamp((now - S.roast.startedAt) / total, 0, 1) * 100).toFixed(1) + '%';
+    }
+    var left = document.getElementById('roast-left');
+    if (left) left.textContent = Math.max(0, (S.roast.endsAt - now) / 1000).toFixed(1) + '초 남음';
+  }
+  // 제조 슬롯 진행률
+  for (var i = 0; i < slots.length; i++) {
+    var s = slots[i];
+    if (s.state !== 'brewing') continue;
+    var el = document.querySelector('.slot[data-idx="' + i + '"] .slot-bar i');
+    if (el) {
+      var t2 = Math.max(1, s.endsAt - s.startedAt);
+      el.style.width = (clamp((now - s.startedAt) / t2, 0, 1) * 100).toFixed(1) + '%';
+    }
+  }
+  // 손님 인내심 바
+  for (var c = 0; c < customers.length; c++) {
+    var cust = customers[c];
+    if (cust.st !== 'waiting') continue;
+    var barEl = document.querySelector('.spot[data-slot="' + cust.slot + '"] .b-pat i');
+    if (barEl) barEl.style.width = (clamp((cust.leaveAt - now) / cust.patienceMs, 0, 1) * 100).toFixed(1) + '%';
+  }
+}
+
+function tick(){
+  var now = Date.now();
+  ensureDaily();
+  // 로스팅 자동 완성
+  if (S.roast.active && now >= S.roast.endsAt) finishRoast(true);
+  // 제조 자동 완성
+  for (var i = 0; i < slots.length; i++) {
+    if (slots[i].state === 'brewing' && now >= slots[i].endsAt) markReady(i);
+  }
+  // 손님 퇴장 & 타임아웃
+  var removed = false;
+  for (var c = customers.length - 1; c >= 0; c--) {
+    var cust = customers[c];
+    if (cust.st === 'happy' && now >= cust.happyUntil) {
+      customers.splice(c, 1);
+      removed = true;
+    } else if (cust.st === 'waiting' && now >= cust.leaveAt) {
+      customers.splice(c, 1);
+      removed = true;
+      toast((cust.regular ? cust.name : '손님') + '이(가) 기다리다 돌아갔어요…');
+    }
+  }
+  if (removed) renderSpots();
+  // 새 손님
+  if (now >= nextSpawnAt) {
+    var ok = false;
+    var activeCount = 0;
+    for (var n = 0; n < customers.length; n++) if (customers[n].st !== 'happy') activeCount++;
+    if (activeCount < S.upgrades.tables) ok = spawnCustomer();
+    if (ok) renderSpots();
+    var interval = spawnIntervalMs();
+    nextSpawnAt = now + (ok ? interval : 1400);
+  }
+  // 콤보 시간 만료
+  if (combo > 1 && now - lastServeAt > COMBO_WINDOW) {
+    combo = 1;
+    renderCombo();
+  }
+  updateTickUI(now);
+}
+
+/* ================= 이벤트 ================= */
+document.addEventListener('click', function(e){
+  var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  var act = el.dataset.act;
+  if (act === 'tab') switchTab(el.dataset.tab, false);
+  else if (act === 'sound') toggleSound();
+  else if (act === 'order') onOrderTap(el.dataset.cid);
+  else if (act === 'slot') tapSlot(Number(el.dataset.idx));
+  else if (act === 'roastStart') startRoast(el.dataset.bean);
+  else if (act === 'roastFast') finishRoast(false);
+  else if (act === 'unlock') tryUnlock(el.dataset.recipe);
+  else if (act === 'theme') onThemeTap(el.dataset.theme);
+  else if (act === 'upgrade') tryUpgrade(el.dataset.up);
+  else if (act === 'decor') tryBuyDecor(el.dataset.decor);
+});
+
+/* ================= 시작 ================= */
+function init(){
+  loadState();
+  ensureSlots();
+  var dk = dateKey();
+  if (S.daily.date !== dk) resetDaily(dk);
+  var tab = 'cafe';
+  try {
+    var t = sessionStorage.getItem('cc:tab');
+    if (t && TABS.indexOf(t) >= 0) tab = t;
+  } catch (e) {}
+  switchTab(tab, true);
+  renderAll();
+  nextSpawnAt = Date.now() + 700;
+  if (S.roast.active && Date.now() >= S.roast.endsAt) finishRoast(true);
+  setInterval(tick, 100);
+}
+
+/* 테스트/디버그용 핸들 (게임 내부 상태) */
+window.ccApp = {
+  get state(){ return S; },
+  get customers(){ return customers; },
+  get slots(){ return slots; },
+  get combo(){ return combo; },
+  get toastQueue(){ return toastQ; },
+  tick: tick,
+  spawnCustomer: spawnCustomer,
+  finishRoast: finishRoast,
+  serveSlot: serveSlot,
+  markReady: markReady,
+  renderAll: renderAll,
+  RECIPES: RECIPES,
+  BEANS: BEANS,
+  THEMES: THEMES,
+  DECOR: DECOR,
+  UPGRADES: UPGRADES,
+  DAILY_DEFS: DAILY_DEFS
+};
+
+init();
+
+})();
+</script>
+</body>
+</html>
