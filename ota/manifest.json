@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.3",
-  "note": "다크 모드 리얼 블랙 배경 · 배경 스타일 3종 추가 🖤",
+  "version": "2027.01.02.4",
+  "note": "유튜브 자동 이어보기 지원 📺",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "7b31d034fdf48e60609d2809709019286ddb42347e645de59e62c985cf22e3a8"
+      "sha256": "e91b31a050847c048e05bec49f9ec42abc17983f16da0f55aa04cd60881ddd81"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",

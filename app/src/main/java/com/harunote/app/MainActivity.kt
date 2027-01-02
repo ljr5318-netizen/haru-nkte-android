@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         // 앱에 내장된(assets) 화면 번들의 기본 버전. ota/manifest.json 의 version 과 비교한다.
-        private const val OTA_BUILTIN_VERSION = "2027.01.02.2"
+        private const val OTA_BUILTIN_VERSION = "2027.01.02.4"
         private const val OTA_MANIFEST_URL = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/ota/manifest.json"
         private const val OTA_URL_PREFIX = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/"
         private const val OTA_PREFS = "harunote_ota"
@@ -78,6 +78,8 @@ class MainActivity : AppCompatActivity() {
         private val ASSET_REL_PATTERN = Regex("^[A-Za-z0-9_./-]+$")
         private val SHA256_PATTERN = Regex("^[0-9a-f]{64}$")
         private const val BACK_EXIT_WINDOW_MS = 2000L
+        // 유튜브 자동 이어보기: 영상별 마지막 재생 위치 (videoId -> JSON {sec, dur, updatedAt})
+        private const val YT_RESUME_PREFS = "yt_resume_prefs"
     }
 
     private lateinit var webView: WebView
@@ -98,6 +100,19 @@ class MainActivity : AppCompatActivity() {
     private var ytDialog: Dialog? = null
     private var ytOnConfigChanged: (() -> Unit)? = null
     private var ytExitFullscreen: (() -> Unit)? = null
+
+    // 유튜브 이어보기: 플레이어가 마지막으로 보고한 위치 (3초마다 · 일시정지 · 닫기·pause 시 저장)
+    @Volatile
+    private var ytResumeVideoId: String? = null
+    @Volatile
+    private var ytResumeLastSec: Int = -1
+    @Volatile
+    private var ytResumeLastDur: Int = 0
+
+    override fun onPause() {
+        persistYoutubePosition()
+        super.onPause()
+    }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -277,9 +292,141 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // ===== 2027-01-02: 유튜브 자동 이어보기 저장소 (SharedPreferences "yt_resume_prefs") =====
+
+    private fun ytResumePrefs() = getSharedPreferences(YT_RESUME_PREFS, Context.MODE_PRIVATE)
+
+    private fun isSafeYtVideoId(videoId: String): Boolean {
+        if (videoId.isEmpty() || videoId.length > 32) return false
+        for (c in videoId) {
+            if (!(c.isLetterOrDigit() || c == '-' || c == '_')) return false
+        }
+        return true
+    }
+
+    private fun formatYtTime(sec: Int): String {
+        val s = if (sec < 0) 0 else sec
+        return String.format(java.util.Locale.US, "%02d:%02d", s / 60, s % 60)
+    }
+
+    /** 저장된 위치를 이어보기 시작 초로 쓸 수 있으면 그 초를, 아니면 0 (5초 미만 · 끝 5초 이내는 제외) */
+    private fun savedYtResumeSec(videoId: String): Int {
+        if (!isSafeYtVideoId(videoId)) return 0
+        return try {
+            val raw = ytResumePrefs().getString(videoId, null) ?: return 0
+            val o = JSONObject(raw)
+            val sec = o.optInt("sec", 0)
+            val dur = o.optInt("dur", 0)
+            if (sec < 5) return 0
+            if (dur > 0 && sec >= dur - 5) return 0
+            sec
+        } catch (_: Exception) {
+            0
+        }
+    }
+
+    /** 재생 위치 저장. 완료(끝 5초 이내)면 삭제로 초기화, 5초 미만(0~4초)은 저장하지 않는다. */
+    private fun saveYtResume(videoId: String, currentSec: Int, durationSec: Int) {
+        if (!isSafeYtVideoId(videoId)) return
+        val sec = if (currentSec < 0) 0 else currentSec
+        val dur = if (durationSec > 0) durationSec else 0
+        if (dur > 0 && sec >= dur - 5) {
+            clearYtResume(videoId)
+            return
+        }
+        if (sec < 5) return
+        try {
+            val obj = JSONObject()
+                .put("sec", sec)
+                .put("dur", dur)
+                .put("updatedAt", System.currentTimeMillis())
+            ytResumePrefs().edit().putString(videoId, obj.toString()).apply()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun clearYtResume(videoId: String) {
+        if (!isSafeYtVideoId(videoId)) return
+        try {
+            ytResumePrefs().edit().remove(videoId).apply()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** renderYoutube() 용 이어보기 맵 JSON: {videoId: {sec, dur, updatedAt}} */
+    private fun ytResumeMapJson(): String {
+        return try {
+            val out = JSONObject()
+            val all = ytResumePrefs().all
+            for ((k, v) in all) {
+                if (!isSafeYtVideoId(k)) continue
+                val raw = v as? String ?: continue
+                try {
+                    val o = JSONObject(raw)
+                    val sec = o.optInt("sec", 0)
+                    val dur = o.optInt("dur", 0)
+                    if (sec < 5) continue
+                    if (dur > 0 && sec >= dur - 5) continue
+                    out.put(
+                        k,
+                        JSONObject()
+                            .put("sec", sec)
+                            .put("dur", dur)
+                            .put("updatedAt", o.optLong("updatedAt", 0L))
+                    )
+                } catch (_: Exception) {
+                }
+            }
+            out.toString()
+        } catch (_: Exception) {
+            "{}"
+        }
+    }
+
+    /** 다이얼로그가 닫히거나 앱이 pause 될 때 마지막으로 보고된 위치를 확실히 저장한다. */
+    private fun persistYoutubePosition() {
+        val vid = ytResumeVideoId ?: return
+        val sec = ytResumeLastSec
+        if (sec < 0) return
+        saveYtResume(vid, sec, ytResumeLastDur)
+    }
+
     // ===== 2027-01-02: 인앱 OTA — 가상 https origin 제공 + 레거시 저장소 1회 이전 =====
 
     private fun otaPrefs() = getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE)
+
+    private fun compareVersions(a: String, b: String): Int {
+        val pa = a.trim().split('.').mapNotNull { it.toIntOrNull() }
+        val pb = b.trim().split('.').mapNotNull { it.toIntOrNull() }
+        if (pa.isEmpty() || pb.isEmpty()) return 0
+        val n = maxOf(pa.size, pb.size)
+        for (i in 0 until n) {
+            val x = pa.getOrElse(i) { 0 }
+            val y = pb.getOrElse(i) { 0 }
+            if (x != y) return if (x > y) 1 else -1
+        }
+        return 0
+    }
+
+    /**
+     * 새 APK 의 내장 버전이 예전 OTA 번들보다 최신이면, 낡은 OTA 번들을 내려놓고
+     * 내장 assets 을 쓰게 한다. (기록은 localStorage 에 그대로 남는다)
+     */
+    private fun retireStaleOtaIfBuiltinNewer() {
+        try {
+            if (!hasOtaBundle()) return
+            val saved = otaPrefs().getString(OTA_KEY_VERSION, "") ?: ""
+            if (saved.isNotBlank() && compareVersions(OTA_BUILTIN_VERSION, saved) > 0) {
+                synchronized(otaLock) {
+                    deleteRecursively(otaDir())
+                    deleteRecursively(File(filesDir, "ota_tmp"))
+                    deleteRecursively(File(filesDir, "ota_old"))
+                    otaPrefs().edit().remove(OTA_KEY_VERSION).apply()
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
 
     private fun otaDir(): File = File(filesDir, "ota")
 
@@ -294,10 +441,13 @@ class MainActivity : AppCompatActivity() {
     private fun currentOtaVersion(): String {
         if (!hasOtaBundle()) return OTA_BUILTIN_VERSION
         val saved = otaPrefs().getString(OTA_KEY_VERSION, OTA_BUILTIN_VERSION) ?: OTA_BUILTIN_VERSION
-        return if (saved.isBlank()) OTA_BUILTIN_VERSION else saved
+        if (saved.isBlank()) return OTA_BUILTIN_VERSION
+        if (compareVersions(OTA_BUILTIN_VERSION, saved) > 0) return OTA_BUILTIN_VERSION
+        return saved
     }
 
     private fun startAppLoad() {
+        retireStaleOtaIfBuiltinNewer()
         if (otaPrefs().getBoolean(OTA_KEY_MIGRATED, false)) {
             webView.loadUrl(APP_INDEX_URL)
             return
@@ -574,16 +724,49 @@ class MainActivity : AppCompatActivity() {
         emitOtaEvent(JSONObject().put("status", "updated").put("version", version).put("note", note))
     }
 
-    private fun openYoutubeApp(videoId: String) {
-        val watchUrl = "https://www.youtube.com/watch?v=$videoId"
+    private fun openYoutubeApp(videoId: String, startSec: Int = 0) {
+        val t = if (startSec >= 5) startSec else 0
+        val watchUrl = if (t > 0) {
+            "https://m.youtube.com/watch?v=$videoId&t=${t}s"
+        } else {
+            "https://www.youtube.com/watch?v=$videoId"
+        }
         try {
             // Android App Links(https://www.youtube.com/watch...) → 유튜브 앱(없으면 브라우저)
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(watchUrl)))
         } catch (_: Exception) {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://m.youtube.com/watch?v=$videoId")))
+                val fallback = if (t > 0) "https://www.youtube.com/watch?v=$videoId&t=${t}s" else "https://m.youtube.com/watch?v=$videoId"
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(fallback)))
             } catch (_: Exception) {
                 // 열 수 있는 앱이 없으면 무시
+            }
+        }
+    }
+
+    /** 유튜브 플레이어 Dialog WebView 안의 IFrame Player API → 네이티브 저장소 브리지 */
+    private inner class YtPlayerBridge(private val dialogVideoId: String) {
+        @JavascriptInterface
+        fun savePosition(videoId: String, currentSec: Double, durationSec: Double) {
+            val vid = if (isSafeYtVideoId(videoId)) videoId else dialogVideoId
+            if (vid != dialogVideoId) return
+            val sec = if (currentSec.isFinite() && currentSec > 0) currentSec.toInt() else 0
+            val dur = if (durationSec.isFinite() && durationSec > 0) durationSec.toInt() else 0
+            if (ytResumeVideoId == vid) {
+                ytResumeLastSec = sec
+                ytResumeLastDur = dur
+            }
+            saveYtResume(vid, sec, dur)
+        }
+
+        @JavascriptInterface
+        fun clearPosition(videoId: String) {
+            val vid = if (isSafeYtVideoId(videoId)) videoId else dialogVideoId
+            if (vid != dialogVideoId) return
+            clearYtResume(vid)
+            if (ytResumeVideoId == vid) {
+                ytResumeLastSec = -1
+                ytResumeLastDur = 0
             }
         }
     }
@@ -615,6 +798,12 @@ class MainActivity : AppCompatActivity() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         ytDialog = dialog
+
+        // 이어보기: 저장된 위치(>=5초, 끝 5초 이내 제외)가 있으면 그 초부터 시작
+        val startSec = savedYtResumeSec(videoId)
+        ytResumeVideoId = videoId
+        ytResumeLastSec = -1
+        ytResumeLastDur = 0
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
 
@@ -667,7 +856,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val openAppBtn = barButton("유튜브 앱", 11f).apply {
-            setOnClickListener { openYoutubeApp(videoId) }
+            setOnClickListener {
+                val nowSec = if (ytResumeVideoId == videoId && ytResumeLastSec >= 5) ytResumeLastSec else startSec
+                openYoutubeApp(videoId, nowSec)
+            }
         }
         val rotateBtn = barButton("⟳ 회전", 12f)
         val closeBtn = barButton("닫기", 12f).apply {
@@ -678,6 +870,44 @@ class MainActivity : AppCompatActivity() {
         bar.addView(rotateBtn)
         bar.addView(closeBtn)
         content.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        // 이어보기 안내 줄: "⏱ 이어보기 MM:SS부터" + [처음부터]
+        val playerRef = arrayOfNulls<WebView>(1)
+        val resumeStrip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0xFF12161C.toInt())
+            setPadding(dp(12), dp(4), dp(8), dp(4))
+            visibility = if (startSec >= 5) View.VISIBLE else View.GONE
+        }
+        val resumeText = TextView(this).apply {
+            text = "⏱ 이어보기 " + formatYtTime(startSec) + "부터"
+            setTextColor(0xFFBFD8FF.toInt())
+            textSize = 12f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val restartBtn = barButton("처음부터", 11f).apply {
+            minimumHeight = dp(32)
+            setPadding(dp(10), 0, dp(10), 0)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(32))
+            setOnClickListener {
+                clearYtResume(videoId)
+                if (ytResumeVideoId == videoId) {
+                    ytResumeLastSec = -1
+                    ytResumeLastDur = 0
+                }
+                resumeStrip.visibility = View.GONE
+                try {
+                    playerRef[0]?.evaluateJavascript("window.__ytRestart && window.__ytRestart();", null)
+                } catch (_: Exception) {
+                }
+            }
+        }
+        resumeStrip.addView(resumeText)
+        resumeStrip.addView(restartBtn)
+        content.addView(resumeStrip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         // 현재 화면 방향에 맞춰 "다음에 눌러 바뀔 방향"을 라벨로 보여 준다
         fun updateRotateLabel() {
@@ -731,6 +961,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val playerWeb = WebView(this)
+        playerRef[0] = playerWeb
         playerWeb.setBackgroundColor(Color.BLACK)
         playerWeb.settings.apply {
             javaScriptEnabled = true
@@ -789,13 +1020,116 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        val embedUrl = "https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&rel=0&playsinline=1"
+        val embedUrl = "https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&rel=0&playsinline=1" +
+            (if (startSec >= 5) "&start=$startSec" else "")
+        val apiStart = if (startSec >= 5) startSec else 0
+        // YouTube IFrame Player API 기반 재생 (3초마다 위치 보고 · 일시정지/완료/닫기 시 저장·초기화).
+        // 스크립트 로드 실패·onReady 타임아웃 시에는 같은 위치(start=)의 단순 iframe 으로 폴백해 재생이 막히지 않는다.
         val embedHtml = """
             <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-            <style>html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
-            </head><body><iframe src="$embedUrl" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe></body></html>
+            <style>html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}#ytplayer{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#ytfallback{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}</style>
+            </head><body>
+            <div id="ytplayer"></div>
+            <iframe id="ytfallback" src="about:blank" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
+            <script>
+            (function(){
+              var VIDEO_ID = "__VIDEO_ID__";
+              var START_SEC = __START_SEC__;
+              var FALLBACK_BASE = "__FALLBACK_BASE__";
+              var FALLBACK_URL = "__FALLBACK_URL__";
+              var apiFailed = false, ready = false, player = null, tick = null;
+              var lastSec = START_SEC, lastDur = 0, playState = -1;
+              function br() { try { return window.HaruYtBridge || null; } catch (e) { return null; } }
+              function report() {
+                if (apiFailed || !player) return;
+                try {
+                  var t = Number(player.getCurrentTime());
+                  var d = Number(player.getDuration());
+                  if (isFinite(t) && t >= 0) lastSec = t;
+                  if (isFinite(d) && d > 0) lastDur = d;
+                  var b = br();
+                  if (b && typeof b.savePosition === 'function') b.savePosition(VIDEO_ID, lastSec, lastDur);
+                } catch (e) {}
+              }
+              function clearSaved() {
+                if (apiFailed) return;
+                lastSec = 0; lastDur = 0;
+                var b = br();
+                try { if (b && typeof b.clearPosition === 'function') b.clearPosition(VIDEO_ID); } catch (e) {}
+              }
+              function useFallback() {
+                if (apiFailed) return;
+                apiFailed = true;
+                try { if (tick) clearInterval(tick); } catch (e) {}
+                try { if (player && typeof player.destroy === 'function') player.destroy(); } catch (e) {}
+                player = null;
+                var host = document.getElementById('ytplayer');
+                if (host) { host.style.display = 'none'; host.innerHTML = ''; }
+                var fb = document.getElementById('ytfallback');
+                if (fb) { fb.src = FALLBACK_URL; fb.style.display = 'block'; }
+              }
+              window.__ytSaveNow = function () { report(); };
+              window.__ytRestart = function () {
+                lastSec = 0; lastDur = 0;
+                var b = br();
+                try { if (b && typeof b.clearPosition === 'function') b.clearPosition(VIDEO_ID); } catch (e) {}
+                if (apiFailed) {
+                  var fb = document.getElementById('ytfallback');
+                  if (fb) fb.src = FALLBACK_BASE + '&r=' + Date.now();
+                  return;
+                }
+                try { if (player && typeof player.seekTo === 'function') player.seekTo(0, true); } catch (e) {}
+                try { if (player && playState !== 1 && typeof player.playVideo === 'function') player.playVideo(); } catch (e) {}
+              };
+              window.onYouTubeIframeAPIReady = function () {
+                try {
+                  player = new YT.Player('ytplayer', {
+                    width: '100%', height: '100%',
+                    videoId: VIDEO_ID,
+                    host: 'https://www.youtube-nocookie.com',
+                    playerVars: {
+                      autoplay: 1, rel: 0, playsinline: 1, enablejsapi: 1,
+                      origin: 'https://www.youtube-nocookie.com',
+                      start: START_SEC >= 5 ? START_SEC : 0
+                    },
+                    events: {
+                      onReady: function (ev) {
+                        ready = true;
+                        try { if (tick) clearInterval(tick); tick = setInterval(function () { if (playState === 1) report(); }, 3000); } catch (e) {}
+                        try { if (START_SEC >= 5 && typeof ev.target.seekTo === 'function') ev.target.seekTo(START_SEC, true); } catch (e) {}
+                        try { if (typeof ev.target.playVideo === 'function') ev.target.playVideo(); } catch (e) {}
+                      },
+                      onStateChange: function (ev) {
+                        playState = ev.data;
+                        try {
+                          if (ev.data === YT.PlayerState.ENDED) clearSaved();
+                          else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.BUFFERING || ev.data === YT.PlayerState.CUED || ev.data === YT.PlayerState.UNSTARTED) report();
+                        } catch (e) {}
+                      }
+                    }
+                  });
+                } catch (e) { useFallback(); }
+              };
+              (function loadApi() {
+                var s = document.createElement('script');
+                s.src = 'https://www.youtube.com/iframe_api';
+                s.async = true;
+                s.onerror = function () { useFallback(); };
+                document.head.appendChild(s);
+                setTimeout(function () { if (!ready) useFallback(); }, 8000);
+                document.addEventListener('visibilitychange', function () { if (document.hidden) report(); });
+                window.addEventListener('pagehide', function () { report(); });
+                window.addEventListener('beforeunload', function () { report(); });
+              })();
+            })();
+            </script></body></html>
         """.trimIndent()
+            .replace("__VIDEO_ID__", videoId)
+            .replace("__START_SEC__", apiStart.toString())
+            .replace("__FALLBACK_BASE__", "https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&rel=0&playsinline=1")
+            .replace("__FALLBACK_URL__", embedUrl)
+        playerWeb.addJavascriptInterface(YtPlayerBridge(videoId), "HaruYtBridge")
         playerWeb.loadDataWithBaseURL("https://www.youtube-nocookie.com", embedHtml, "text/html", "utf-8", null)
         playerWeb.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
 
@@ -819,6 +1153,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.setOnDismissListener {
+            // 마지막으로 보고된 재생 위치를 확실히 저장 (닫기·뒤로가기 공통)
+            try {
+                persistYoutubePosition()
+            } catch (_: Exception) {
+            }
+            if (ytResumeVideoId == videoId) {
+                ytResumeVideoId = null
+                ytResumeLastSec = -1
+                ytResumeLastDur = 0
+            }
             // 전체화면·가로 회전 중에 닫혀도 방향과 시스템 바를 반드시 원상 복구
             try {
                 exitFullscreen(false)
@@ -837,6 +1181,11 @@ class MainActivity : AppCompatActivity() {
                 playerWeb.stopLoading()
                 playerWeb.loadUrl("about:blank")
                 playerWeb.destroy()
+            } catch (_: Exception) {
+            }
+            // 메인 화면의 이어보기 배지 갱신 (다 봤어요/끝까지 봄 → 배지 사라짐)
+            try {
+                webView.evaluateJavascript("window.hnRefreshYoutubeResume && window.hnRefreshYoutubeResume();", null)
             } catch (_: Exception) {
             }
         }
@@ -884,6 +1233,20 @@ class MainActivity : AppCompatActivity() {
             val act = context as? MainActivity ?: return
             val safeTitle = title.take(120)
             act.runOnUiThread { act.showYoutubePlayerDialog(vid, safeTitle) }
+        }
+
+        /** 유튜브 이어보기 맵: {videoId: {sec, dur, updatedAt}} JSON */
+        @JavascriptInterface
+        fun getYoutubeResumeMap(): String {
+            val act = context as? MainActivity ?: return "{}"
+            return act.ytResumeMapJson()
+        }
+
+        /** 영상 하나의 저장된 이어보기 위치 삭제 (다 봤어요 ✓ · 영상 삭제 시) */
+        @JavascriptInterface
+        fun clearYoutubeResume(videoId: String) {
+            val act = context as? MainActivity ?: return
+            act.clearYtResume(videoId.trim())
         }
 
         // ===== 2027-01-02: 인앱 OTA =====

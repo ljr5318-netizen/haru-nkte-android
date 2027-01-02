@@ -3218,6 +3218,11 @@ html, body { font-family: var(--app-font); }
 .yt-player-bigplay { position: relative; z-index: 2; height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; box-shadow: 0 8px 26px rgb(var(--accent-rgb) / .45); }
 .yt-player-bigplay:active { transform: scale(.96); }
 
+/* ===== 2027-01-02: 유튜브 자동 이어보기 배지 (yt_resume_prefs) ===== */
+.yt-vid-resume { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
+.yt-player-resume { display: none; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; flex-shrink: 0; }
+.yt-player-resume.show { display: inline-flex; align-items: center; gap: 4px; }
+
 /* ===== 2027-01-02: ⚙️ 설정 — 🎨 화면 및 테마 · 🔄 앱 업데이트 · ☕ 식단 커피 ===== */
 .set-card { border: 1px solid var(--fill-strong); background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
 .set-card-title { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
@@ -5043,6 +5048,7 @@ html, body { font-family: var(--app-font); }
   <div class="sheet yt-player-sheet" role="dialog" aria-modal="true" aria-label="유튜브 영상 재생">
     <div class="sheet-head yt-player-head">
       <h2 class="sheet-title" id="yt-player-title">영상</h2>
+      <span class="yt-player-resume" id="yt-player-resume"></span>
       <button class="icon-btn" id="yt-player-close" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
     </div>
     <div class="yt-player-frame-wrap">
@@ -10600,6 +10606,7 @@ html, body { font-family: var(--app-font); }
   var ytVidDeleteConfirmId = null;
   var ytPlayerVidId = null;
   var ytPlayerDelArmed = false;
+  var ytPlayerResumeSec = 0;
   var ytFolderDeletingId = null;
   var ytDetailChId = null;
 
@@ -10651,6 +10658,7 @@ html, body { font-family: var(--app-font); }
     if (frame) frame.src = '';
     localStorage.removeItem(YT_VID_PREFIX + v.id);
     localStorage.setItem(YT_WATCHED_PREFIX + v.videoId, '1');
+    ytClearResume(v.videoId);
     renderYoutube();
     showToast('다 봤어요! 목록에서 지웠어요 ✓');
     return true;
@@ -10692,9 +10700,49 @@ html, body { font-family: var(--app-font); }
     return arr.sort((a, b) => String(b.savedAt || b.createdAt || '').localeCompare(String(a.savedAt || a.createdAt || '')) || String(a.id).localeCompare(String(b.id)));
   }
   function saveYtVideo(rec) { localStorage.setItem(YT_VID_PREFIX + rec.id, JSON.stringify(rec)); }
-  function ytEmbedUrl(id) { return `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`; }
+  function ytEmbedUrl(id, startSec) {
+    const s = Math.floor(Number(startSec) || 0);
+    return `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1` + (s >= 5 ? `&start=${s}` : '');
+  }
   function ytWatchUrl(id) { return `https://www.youtube.com/watch?v=${id}`; }
   function ytThumbUrl(id) { return `https://img.youtube.com/vi/${id}/mqdefault.jpg`; }
+  // ===== 2027-01-02: 유튜브 자동 이어보기 (APK AndroidBridge yt_resume_prefs) =====
+  function ytFmtSec(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function ytResumeMap() {
+    try {
+      const ab = window.AndroidBridge;
+      if (ab && typeof ab.getYoutubeResumeMap === 'function') {
+        const raw = ab.getYoutubeResumeMap();
+        const obj = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
+        if (obj && typeof obj === 'object') return obj;
+      }
+    } catch (_) {}
+    return {};
+  }
+  function ytResumeSecOf(map, videoId) {
+    try {
+      const e = map && map[videoId];
+      if (!e) return 0;
+      const sec = Math.floor(Number(e.sec) || 0);
+      const dur = Math.floor(Number(e.dur) || 0);
+      if (sec < 5) return 0;
+      if (dur > 0 && sec >= dur - 5) return 0;
+      return sec;
+    } catch (_) { return 0; }
+  }
+  function ytResumeBadgeHtml(videoId, map) {
+    const sec = ytResumeSecOf(map, videoId);
+    return sec >= 5 ? `<span class="yt-vid-resume">⏱ 이어보기 ${ytFmtSec(sec)}</span>` : '';
+  }
+  function ytClearResume(videoId) {
+    try {
+      const ab = window.AndroidBridge;
+      if (ab && typeof ab.clearYoutubeResume === 'function') ab.clearYoutubeResume(String(videoId || ''));
+    } catch (_) {}
+  }
   // watch?v= / youtu.be/ / youtube.com/shorts/ / youtube.com/embed/ 에서 11자리 VIDEO_ID 추출
   function parseYoutubeId(input) {
     const raw = String(input || '').trim();
@@ -10740,7 +10788,7 @@ html, body { font-family: var(--app-font); }
         </span>
       </div>`;
   }
-  function ytVideoRowHtml(v, channels, folders) {
+  function ytVideoRowHtml(v, channels, folders, resumeMap) {
     const ch = channels.find(c => c.id === v.channelId);
     const folderName = ch ? ytFolderNameOf(ch.folderId, folders) : '';
     const memoTag = v.memo ? String(v.memo) : '';
@@ -10752,7 +10800,7 @@ html, body { font-family: var(--app-font); }
         <span class="yt-vid-thumb"><span class="yt-vid-thumb-fallback" aria-hidden="true">▶️</span><img class="yt-vid-thumb-img" src="${esc(ytThumbUrl(v.videoId))}" alt="" loading="lazy"></span>
         <span class="yt-vid-main">
           <span class="yt-vid-title">${esc(v.title || '유튜브 영상')}</span>
-          <span class="yt-vid-meta">${tags}<span class="yt-vid-ch">${esc(chName)}</span></span>
+          <span class="yt-vid-meta">${ytResumeBadgeHtml(v.videoId, resumeMap)}${tags}<span class="yt-vid-ch">${esc(chName)}</span></span>
         </span>
         <button type="button" class="yt-vid-watched-btn" data-ytvid-watched="${esc(v.id)}" aria-label="다 봤어요 — 목록에서 삭제">다 봤어요 ✓</button>
       </div>`;
@@ -10785,8 +10833,9 @@ html, body { font-family: var(--app-font); }
     });
     document.getElementById('yt-vid-count').textContent = shownVideos.length ? `${shownVideos.length}개` : '';
     const vidsEl = document.getElementById('yt-recent-videos');
+    const resumeMap = ytResumeMap();
     vidsEl.innerHTML = shownVideos.length
-      ? shownVideos.map(v => ytVideoRowHtml(v, channels, folders)).join('')
+      ? shownVideos.map(v => ytVideoRowHtml(v, channels, folders, resumeMap)).join('')
       : `<div class="card yt-empty">아직 저장한 영상이 없어요. + 버튼으로 유튜브 링크를 저장해 보세요.</div>`;
     vidsEl.querySelectorAll('.yt-vid-thumb img').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }));
     const detailSheet = document.getElementById('sheet-ytch-detail');
@@ -10961,8 +11010,9 @@ html, body { font-family: var(--app-font); }
       `<button type="button" class="btn small danger" id="ytch-detail-del">${ytChDeleteConfirmId === ch.id ? '정말 삭제?' : '삭제'}</button>`;
     document.getElementById('ytch-detail-videos-title').textContent = `저장한 영상 ${videos.length}개`;
     const list = document.getElementById('ytch-detail-videos');
+    const resumeMap = ytResumeMap();
     list.innerHTML = videos.length
-      ? videos.map(v => ytVideoRowHtml(v, channels, folders)).join('')
+      ? videos.map(v => ytVideoRowHtml(v, channels, folders, resumeMap)).join('')
       : `<div class="card yt-empty">이 채널에 저장한 영상이 아직 없어요.</div>`;
     list.querySelectorAll('.yt-vid-thumb img').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }));
   }
@@ -11024,7 +11074,7 @@ html, body { font-family: var(--app-font); }
   function ytPlayerPlayInFrame(vidId) {
     const frame = document.getElementById('yt-player-frame');
     const poster = document.getElementById('yt-player-poster');
-    if (frame) frame.src = ytEmbedUrl(vidId) + '&autoplay=1';
+    if (frame) frame.src = ytEmbedUrl(vidId, ytPlayerResumeSec) + '&autoplay=1';
     if (poster) poster.classList.add('is-hidden');
   }
   function openYtPlayer(vidId) {
@@ -11037,7 +11087,20 @@ html, body { font-family: var(--app-font); }
     document.getElementById('yt-player-title').textContent = v.title || '유튜브 영상';
     document.getElementById('yt-player-ch').textContent = ch ? ch.name + (ch.handle ? ' · ' + ch.handle : '') : '채널 없음';
     document.getElementById('yt-player-memo').textContent = v.memo ? '메모 · ' + v.memo : '';
-    document.getElementById('yt-player-open').setAttribute('href', ytWatchUrl(v.videoId));
+    const resumeMap = ytResumeMap();
+    const resumeSec = ytResumeSecOf(resumeMap, v.videoId);
+    ytPlayerResumeSec = resumeSec;
+    const resumeBadge = document.getElementById('yt-player-resume');
+    if (resumeBadge) {
+      if (resumeSec >= 5) {
+        resumeBadge.textContent = '⏱ 이어보기 ' + ytFmtSec(resumeSec);
+        resumeBadge.classList.add('show');
+      } else {
+        resumeBadge.textContent = '';
+        resumeBadge.classList.remove('show');
+      }
+    }
+    document.getElementById('yt-player-open').setAttribute('href', resumeSec >= 5 ? `https://m.youtube.com/watch?v=${v.videoId}&t=${resumeSec}s` : ytWatchUrl(v.videoId));
     const frame = document.getElementById('yt-player-frame');
     ytPlayerShowPoster(v);
     if (isAndroidYtBridge()) {
@@ -11048,7 +11111,7 @@ html, body { font-family: var(--app-font); }
       try { window.AndroidBridge.openYoutubePlayer(String(v.videoId || ''), String(v.title || '유튜브 영상')); } catch (_) {}
     } else {
       // 일반 브라우저/미니앱: 썸네일 포스터 뒤에 embed iframe 준비, ▶ 바로 재생 시 autoplay로 재생
-      frame.src = ytEmbedUrl(v.videoId);
+      frame.src = ytEmbedUrl(v.videoId, resumeSec);
       openSheet('sheet-yt-player');
     }
     const del = document.getElementById('yt-player-del');
@@ -11062,6 +11125,7 @@ html, body { font-family: var(--app-font); }
     if (poster) poster.classList.remove('is-hidden');
     ytPlayerVidId = null;
     ytPlayerDelArmed = false;
+    ytPlayerResumeSec = 0;
     closeSheet('sheet-yt-player');
   }
 
@@ -11193,6 +11257,8 @@ html, body { font-family: var(--app-font); }
           del.textContent = '정말 삭제?';
           return;
         }
+        const delRec = getYtVideos().find(x => x.id === editingYtVidId);
+        if (delRec) ytClearResume(delRec.videoId);
         localStorage.removeItem(YT_VID_PREFIX + editingYtVidId);
         closeSheet('sheet-ytvid');
         renderYoutube();
@@ -11248,12 +11314,17 @@ html, body { font-family: var(--app-font); }
         const btn = document.getElementById('yt-player-del');
         if (!ytPlayerDelArmed) { ytPlayerDelArmed = true; btn.textContent = '정말 삭제?'; return; }
         const id = ytPlayerVidId;
+        const delV = getYtVideos().find(x => x.id === id);
+        if (delV) ytClearResume(delV.videoId);
         localStorage.removeItem(YT_VID_PREFIX + id);
         closeYtPlayer();
         renderYoutube();
       }
     });
   })();
+
+  // APK 네이티브 유튜브 플레이어가 닫힐 때 이어보기 배지 갱신용
+  window.hnRefreshYoutubeResume = function () { try { renderYoutube(); } catch (_) {} };
 
   function renderAll() {
     if (window.hmReady) renderHome();
