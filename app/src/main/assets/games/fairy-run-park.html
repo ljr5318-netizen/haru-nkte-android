@@ -1,0 +1,3601 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>동화런 공원</title>
+  <style>
+    :root {
+      --bg: #f7f3e6;
+      --bg2: #eef7ea;
+      --surface: #fffdf7;
+      --surface-soft: #f5f0e2;
+      --line: #e4dcc8;
+      --text: #34443a;
+      --muted: #5f6f63;
+      --green: #4f9d68;
+      --green-dark: #2f744a;
+      --green-soft: #e2f3e4;
+      --pink: #ef7ea3;
+      --gold: #f0b23c;
+      --gold-dark: #8a5a05;
+      --danger: #c94258;
+      --shadow: 0 10px 26px rgba(84, 102, 78, .12);
+      --shadow-sm: 0 3px 10px rgba(84, 102, 78, .1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c2620;
+        --bg2: #18211b;
+        --surface: #26322a;
+        --surface-soft: #303d34;
+        --line: #425247;
+        --text: #eef5ec;
+        --muted: #a9baad;
+        --green: #6fc288;
+        --green-dark: #9bd9ad;
+        --green-soft: #2c4234;
+        --pink: #f08faf;
+        --gold-dark: #f0c05a;
+        --danger: #f08a9a;
+        --shadow: 0 10px 26px rgba(0, 0, 0, .32);
+        --shadow-sm: 0 3px 10px rgba(0, 0, 0, .25);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; }
+    html { background: var(--bg); }
+    body {
+      background: linear-gradient(180deg, var(--bg2) 0, var(--bg) 280px);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: none; background: none; padding: 0; touch-action: manipulation; }
+    button:disabled { cursor: default; }
+    button:focus-visible, .reel-bar:focus-visible { outline: 3px solid #5b9ad8; outline-offset: 2px; }
+    h1, h2, h3, p { margin: 0; }
+    .ov-desc, .hint-line, .char-perk, .char-desc, .item-desc, .dex-desc, .catch-desc, .pond-tip, .section-sub, .dex-hint { word-break: keep-all; }
+    .app { width: 100%; max-width: 480px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 12px 14px; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 4px 6px;
+      margin-bottom: 9px;
+    }
+    .brand { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .brand-mark { font-size: 17px; line-height: 1; }
+    .brand-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+    .top-chips { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      min-height: 32px; padding: 3px 7px; border-radius: 999px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--text); box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .chip .chip-ic { font-size: 13px; line-height: 1; }
+    .coin-chip b { color: var(--gold-dark); font-size: 12.5px; }
+    .level-chip { gap: 3px; padding-right: 8px; }
+    .level-chip b { font-size: 11.5px; }
+    .exp-bar { width: 24px; height: 6px; border-radius: 999px; background: var(--green-soft); overflow: hidden; display: inline-block; }
+    .exp-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6fc288, #f3c14a); transition: width .3s ease; }
+    .exp-txt { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .sound-btn {
+      width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%;
+      background: var(--surface); border: 1.5px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 19px; box-shadow: var(--shadow-sm);
+      transition: transform .08s ease;
+    }
+    .sound-btn:active { transform: scale(.93); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: viewIn .18s ease; }
+    @keyframes viewIn { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Shared buttons */
+    .primary-btn {
+      width: 100%; min-height: 54px; padding: 11px 16px; border-radius: 18px;
+      background: linear-gradient(180deg, #367f52, #286342);
+      color: #fff; font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 18px; letter-spacing: .01em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 5px 0 #1f4f34, 0 9px 18px rgba(35, 85, 55, .22);
+      transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+    }
+    .primary-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 3px 0 #1f4f34, 0 5px 10px rgba(35, 85, 55, .2); }
+    .primary-btn:disabled { opacity: .58; box-shadow: 0 3px 0 #6c8b77; filter: saturate(.75); }
+    .ghost-btn {
+      width: 100%; min-height: 46px; padding: 9px 14px; border-radius: 16px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      color: var(--text); font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform .08s ease;
+    }
+    .ghost-btn:active { transform: scale(.98); }
+
+    /* Runner stage */
+    .stage-wrap {
+      position: relative; border-radius: 24px; overflow: hidden;
+      background: #cdeeff; border: 2px solid rgba(255, 255, 255, .8);
+      box-shadow: var(--shadow); touch-action: manipulation;
+    }
+    #run-canvas { display: block; width: 100%; height: clamp(380px, 60vh, 540px); touch-action: manipulation; }
+    .run-hud {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none; opacity: 0; transition: opacity .2s ease;
+    }
+    .run-wrap.live .run-hud { opacity: 1; }
+    .hearts {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: rgba(255, 253, 247, .86); border-radius: 999px;
+      padding: 4px 9px; font-size: 16px; line-height: 1;
+      box-shadow: 0 2px 8px rgba(60, 80, 60, .14);
+    }
+    .hearts span { display: inline-block; }
+    .hearts span.lost { filter: grayscale(1); opacity: .35; }
+    .fever-pill {
+      display: none; align-items: center; gap: 4px;
+      background: linear-gradient(90deg, #ffe07a, #ff9ec4, #9ec9ff);
+      color: #47294f; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 14px;
+      padding: 5px 12px; border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(120, 80, 140, .25);
+      animation: feverPulse .55s ease-in-out infinite alternate;
+    }
+    .run-wrap.fever .fever-pill { display: inline-flex; }
+    @keyframes feverPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    .run-progress {
+      position: absolute; top: 48px; left: 12px; right: 12px; z-index: 3;
+      pointer-events: none; opacity: 0; transition: opacity .2s ease;
+    }
+    .run-wrap.live .run-progress { opacity: 1; }
+    .rp-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: rgba(255, 253, 247, .78);
+      box-shadow: inset 0 1px 2px rgba(60, 80, 60, .2), 0 1px 3px rgba(60, 80, 60, .1);
+    }
+    .rp-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #79d296, #f5c453, #f38fb0); transition: width .1s linear; }
+    .rp-flag { position: absolute; right: -3px; top: -12px; font-size: 15px; line-height: 1; }
+    .rp-dot { position: absolute; top: -8px; left: 0%; transform: translateX(-50%); font-size: 15px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(50, 60, 50, .25)); }
+    .rp-text { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 800; color: #33463a; }
+    .rp-text span { background: rgba(255, 253, 247, .82); padding: 1px 8px; border-radius: 999px; }
+
+    .stage-overlay {
+      position: absolute; inset: 0; z-index: 5; display: none;
+      align-items: center; justify-content: center; padding: 14px;
+      background: linear-gradient(180deg, rgba(255, 252, 244, .52), rgba(255, 252, 244, .78));
+    }
+    .stage-overlay.show { display: flex; }
+    .ov-card {
+      width: 100%; max-width: 326px; max-height: 100%; overflow-y: auto;
+      background: rgba(255, 253, 247, .96); border: 1.5px solid #ecdcc2;
+      border-radius: 22px; padding: 15px 15px 14px; text-align: center;
+      color: #34443a; box-shadow: 0 14px 34px rgba(70, 85, 65, .2);
+      animation: popIn .24s cubic-bezier(.2, 1.35, .5, 1);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    .ov-emoji { font-size: 34px; line-height: 1.1; margin-bottom: 3px; }
+    .ov-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 25px; line-height: 1.15; color: #2e4034; margin-bottom: 4px; }
+    .ov-desc { font-size: 13px; line-height: 1.55; color: #526155; margin-bottom: 9px; }
+    .ov-desc b { color: #2f744a; }
+    .ov-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 11px; }
+    .ov-facts span { background: #f5efe1; border: 1px solid #e8dcc4; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 700; color: #5b6b5e; }
+    .ov-facts b { color: #2e4034; }
+    .ov-card .ghost-btn { background: #fffdf7; border-color: #e2d5bd; color: #34443a; }
+    .ov-actions { display: grid; gap: 8px; margin-top: 10px; }
+    .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .res-grid > div { background: #f6f0e2; border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; }
+    .res-grid span { font-size: 10.5px; font-weight: 700; color: #66766a; }
+    .res-grid b { font-size: 15px; color: #2e4034; font-variant-numeric: tabular-nums; }
+    .lvup-banner { background: linear-gradient(90deg, #fff0b8, #ffe09a); border: 1.5px solid #edc55a; color: #694600; font-size: 12px; font-weight: 800; border-radius: 12px; padding: 7px 8px; margin-bottom: 6px; line-height: 1.4; }
+    .newbest-badge { display: inline-block; background: #ffe3ec; border: 1.5px solid #f4a6bf; color: #9c3356; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 3px 10px; margin-bottom: 4px; }
+
+    .run-controls { display: grid; grid-template-columns: 1.3fr 1fr; gap: 9px; margin-top: 10px; }
+    .ctrl-btn {
+      position: relative; min-height: 62px; border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; line-height: 1.1;
+      transition: transform .07s ease, box-shadow .07s ease, filter .15s ease;
+    }
+    .ctrl-btn .sub { font-family: 'Pretendard', sans-serif; font-size: 10.5px; font-weight: 800; opacity: .78; }
+    .jump-btn { background: linear-gradient(180deg, #93daff, #61b9ee); color: #14384e; border: 1.5px solid rgba(255, 255, 255, .65); box-shadow: 0 5px 0 #3d8bc0, 0 8px 16px rgba(61, 139, 192, .22); }
+    .jump-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 3px 0 #3d8bc0, 0 4px 8px rgba(61, 139, 192, .2); }
+    .dash-btn { background: linear-gradient(180deg, #ffe88f, #f6c94b); color: #553800; border: 1.5px solid rgba(255, 255, 255, .6); box-shadow: 0 5px 0 #cb9822, 0 8px 16px rgba(190, 140, 30, .2); }
+    .dash-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 3px 0 #cb9822; }
+    .dash-btn .gauge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(90, 61, 0, .16); }
+    .dash-btn .gauge i { display: block; height: 100%; width: 0%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, #ff9b45, #f0507c); transition: width .1s linear; }
+    .dash-btn.ready { animation: dashReady .8s ease-in-out infinite alternate; }
+    @keyframes dashReady { from { filter: brightness(1); } to { filter: brightness(1.12); box-shadow: 0 5px 0 #cb9822, 0 0 0 4px rgba(255, 224, 120, .5); } }
+    .dash-btn.fever, .dash-btn.fever:disabled { background: linear-gradient(90deg, #ffe07a, #ff9ec4, #9ec9ff); color: #47294f; box-shadow: 0 5px 0 #b384b8; opacity: 1; filter: none; animation: none; }
+    .ctrl-btn:disabled { opacity: .56; filter: saturate(.62); box-shadow: 0 3px 0 rgba(80, 90, 80, .32); animation: none; }
+    .hint-line { margin: 8px 2px 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+
+    /* Fishing */
+    #fish-canvas { display: block; width: 100%; aspect-ratio: 420 / 290; touch-action: manipulation; }
+    .fish-status {
+      position: absolute; top: 9px; left: 9px; z-index: 3;
+      max-width: calc(100% - 18px);
+      background: rgba(255, 253, 247, .9); color: #34463b;
+      border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 999px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(60, 80, 60, .14);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fish-tok {
+      position: absolute; left: 63%; top: 47%; z-index: 4;
+      transform: translate(-50%, -100%) rotate(-4deg);
+      background: #fffdf7; color: #b76112; border: 2px solid #ffd58a;
+      border-radius: 14px 14px 14px 4px; padding: 2px 9px;
+      font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; line-height: 1.25;
+      box-shadow: 0 4px 10px rgba(160, 110, 30, .22);
+      display: none; white-space: nowrap;
+    }
+    .fish-tok.show { display: block; animation: tokBob .42s ease-in-out infinite alternate; }
+    @keyframes tokBob { from { transform: translate(-50%, -100%) rotate(-5deg); } to { transform: translate(-50%, -112%) rotate(2deg); } }
+    .bite-flash {
+      position: absolute; left: 50%; top: 30%; z-index: 5;
+      transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none;
+      background: linear-gradient(180deg, #ff7182, #dd3a54);
+      color: #fff; border: 3px solid #fff3b0; border-radius: 999px;
+      padding: 5px 18px; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 26px; line-height: 1.15;
+      box-shadow: 0 6px 0 rgba(150, 25, 45, .48), 0 0 0 6px rgba(255, 240, 150, .55);
+      white-space: nowrap;
+    }
+    .bite-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: bitePulse .34s ease-in-out infinite alternate; }
+    @keyframes bitePulse { from { transform: translate(-50%, -50%) scale(.96) rotate(-1.5deg); } to { transform: translate(-50%, -50%) scale(1.08) rotate(1.5deg); } }
+
+    .reel-panel {
+      margin-top: 10px; background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 18px; padding: 10px 12px 12px; box-shadow: var(--shadow-sm);
+    }
+    .reel-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 11.5px; font-weight: 800; color: var(--text); }
+    .reel-head .gold-note { color: var(--gold-dark); white-space: nowrap; }
+    .reel-bar {
+      position: relative; height: 46px; border-radius: 999px; overflow: hidden;
+      background: var(--surface-soft); border: 1.5px solid var(--line); touch-action: manipulation;
+    }
+    .reel-green { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(180deg, #a2e6af, #5cc278); }
+    .reel-gold { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(180deg, #fff094, #f5c03a); box-shadow: 0 0 8px rgba(246, 194, 63, .75); }
+    .reel-marker { position: absolute; top: -2px; bottom: -2px; width: 8px; margin-left: -4px; left: 0%; background: #e64866; border: 2px solid #fff; border-radius: 999px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+
+    .catch-card {
+      display: flex; align-items: center; gap: 10px; margin-top: 10px;
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px;
+      padding: 10px 12px; box-shadow: var(--shadow); animation: popIn .26s cubic-bezier(.2, 1.35, .5, 1);
+    }
+    .catch-art {
+      flex: 0 0 clamp(92px, 26vw, 114px); height: 78px; border-radius: 16px;
+      background: linear-gradient(180deg, #e7f7ff, #f7fbff);
+      border: 1.5px solid #d7e6ee; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .catch-art svg { width: 100%; height: auto; max-height: 74px; display: block; }
+    .catch-info { flex: 1; min-width: 0; }
+    .catch-top { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 3px; }
+    .catch-info h3 { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 19px; line-height: 1.15; margin-bottom: 1px; word-break: keep-all; }
+    .catch-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+    .catch-meta b { color: var(--text); }
+    .catch-reward { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .catch-desc { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .catch-card.miss { padding: 12px 13px; }
+    .miss-emoji { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+    .catch-card.miss h3 { font-size: 17px; }
+    .catch-card.miss p { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+
+    .tier-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; line-height: 1.35; white-space: nowrap; }
+    .tier-badge.tier-common { background: #d9efdd; color: #245c39; }
+    .tier-badge.tier-rare { background: #d6e8fb; color: #1d4f8a; }
+    .tier-badge.tier-heroic { background: #ffe9b3; color: #6e4700; }
+    .tier-badge.tier-legendary { background: #f3d6ff; color: #6e237f; }
+    .first-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #fff0c4; color: #7a5100; border: 1px solid #f0d182; white-space: nowrap; }
+    .perfect-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #ffe7ef; color: #9b3357; border: 1px solid #f3aac1; white-space: nowrap; }
+
+    .fish-main-btn { margin-top: 10px; min-height: 56px; }
+    .fish-main-btn.urgent { background: linear-gradient(180deg, #ff7687, #d93b55); box-shadow: 0 5px 0 #a3283d, 0 9px 18px rgba(180, 45, 70, .26); animation: urgentPulse .4s ease-in-out infinite alternate; }
+    @keyframes urgentPulse { from { transform: scale(1); } to { transform: scale(1.02); } }
+    .fish-main-btn.reel { background: linear-gradient(180deg, #f3a03e, #d97e1e); box-shadow: 0 5px 0 #a55f12, 0 9px 18px rgba(160, 95, 20, .24); }
+    .fish-main-btn:disabled { animation: none; }
+    .rod-info { margin: 8px 2px 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    .pond-guide {
+      margin-top: 11px; background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 20px; padding: 11px 12px 12px; box-shadow: var(--shadow-sm);
+    }
+    .pond-guide-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .pond-guide-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; line-height: 1.2; }
+    .pond-guide-count { font-size: 12px; font-weight: 800; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+    .pond-guide .dex-track { height: 10px; }
+    .pond-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .pond-stats { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: var(--text); line-height: 1.45; }
+    .pond-tip { margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .pond-tip b { color: var(--text); }
+    .pond-chances { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .pond-chances-label { font-size: 10.5px; font-weight: 800; color: var(--muted); margin-right: 1px; }
+
+    /* Section cards (dex & shop) */
+    .section-card {
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px;
+      padding: 13px 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .section-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; line-height: 1.2; flex-shrink: 0; white-space: nowrap; }
+    .section-sub { flex: 1; min-width: 0; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; }
+
+    /* Dex */
+    .dex-summary { background: linear-gradient(135deg, #fff8e4, #eff9ef); border: 1.5px solid var(--line); border-radius: 22px; padding: 13px 13px 12px; margin-bottom: 11px; box-shadow: var(--shadow-sm); }
+    @media (prefers-color-scheme: dark) {
+      .dex-summary { background: linear-gradient(135deg, #2c382f, #293a31); }
+    }
+    .dex-sum-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .dex-sum-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 19px; }
+    .dex-sum-count { font-size: 14px; font-weight: 800; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+    .dex-track { height: 12px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line); overflow: hidden; }
+    .dex-track i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #7ad398, #f2c24c, #f08fb1); transition: width .35s ease; }
+    .dex-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+    .tier-chip { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .tier-chip.tier-common { background: #d9efdd; color: #245c39; }
+    .tier-chip.tier-rare { background: #d6e8fb; color: #1d4f8a; }
+    .tier-chip.tier-heroic { background: #ffe9b3; color: #6e4700; }
+    .tier-chip.tier-legendary { background: #f3d6ff; color: #6e237f; }
+    .dex-hint { margin-top: 7px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .dex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 445px) { .dex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dex-card {
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .dex-art { position: relative; aspect-ratio: 120 / 70; display: flex; align-items: center; justify-content: center; padding: 9px 6px 3px; }
+    .dex-card.tier-common .dex-art { background: linear-gradient(180deg, #f0fbf1, #d9efdd); }
+    .dex-card.tier-rare .dex-art { background: linear-gradient(180deg, #eef7ff, #d8eafa); }
+    .dex-card.tier-heroic .dex-art { background: linear-gradient(180deg, #fff9e6, #ffebbe); }
+    .dex-card.tier-legendary .dex-art { background: linear-gradient(180deg, #fbf1ff, #efd8ff); }
+    .dex-art .tier-badge { position: absolute; top: 6px; left: 6px; }
+    .fish-art { width: 100%; display: flex; align-items: center; justify-content: center; }
+    .fish-art svg { width: 100%; height: auto; max-height: 86px; display: block; }
+    .dex-card.locked .fish-art svg { filter: brightness(0); opacity: .2; }
+    .dex-card.locked .fish-halo { display: none; }
+    .dex-body { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 1px; flex: 1; }
+    .dex-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15.5px; line-height: 1.2; color: var(--text); word-break: keep-all; }
+    .dex-card.locked .dex-name { color: var(--muted); letter-spacing: .08em; }
+    .dex-meta { font-size: 10.8px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+    .dex-meta b { color: var(--text); }
+    .dex-desc { font-size: 10.5px; color: var(--muted); line-height: 1.38; margin-top: 2px; }
+    .first-badge-mini { align-self: flex-start; margin-top: 4px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fff0c4; color: #7a5100; border: 1px solid #f0d182; }
+
+    /* Shop */
+    .char-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .char-card {
+      background: var(--surface-soft); border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 8px 8px 9px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    }
+    .char-card.equipped { border-color: var(--green); box-shadow: 0 0 0 2px rgba(79, 157, 104, .18); }
+    .char-art { background: linear-gradient(180deg, #eaf7ff, #fff4f8); border-radius: 14px; padding: 3px 6px 1px; }
+    .char-art svg { width: 100%; max-width: 112px; height: auto; display: block; margin: 0 auto; }
+    .char-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; line-height: 1.2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; }
+    .eq-tag { font-family: 'Pretendard', sans-serif; font-size: 9.5px; font-weight: 800; background: #2e744a; color: #fff; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .char-perk { font-size: 11px; font-weight: 800; color: var(--green-dark); line-height: 1.35; }
+    .char-desc { font-size: 10.5px; color: var(--muted); line-height: 1.38; }
+    .char-action { margin-top: auto; padding-top: 6px; }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--surface-soft); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 9px;
+    }
+    .item-row.equipped { border-color: var(--green); box-shadow: 0 0 0 2px rgba(79, 157, 104, .14); }
+    .item-ic { flex: 0 0 52px; height: 52px; border-radius: 14px; background: linear-gradient(180deg, #fff9ea, #f7efd8); display: flex; align-items: center; justify-content: center; }
+    .item-ic svg { width: 46px; height: 46px; display: block; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-name { font-size: 13.5px; font-weight: 800; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .item-desc { font-size: 11px; color: var(--muted); line-height: 1.38; margin-top: 1px; }
+    .item-row .shop-btn { width: auto; flex: 0 0 auto; min-width: 86px; padding: 6px 9px; }
+
+    .hat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .hat-card {
+      background: var(--surface-soft); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 6px 5px 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0;
+    }
+    .hat-card.equipped { border-color: var(--green); box-shadow: 0 0 0 2px rgba(79, 157, 104, .16); }
+    .hat-art { width: 100%; background: linear-gradient(180deg, #eef9ff, #fff3f8); border-radius: 11px; padding: 2px; line-height: 0; }
+    .hat-art svg { width: 100%; max-width: 62px; height: auto; display: inline-block; }
+    .hat-name { font-size: 11px; font-weight: 800; line-height: 1.25; min-height: 27px; display: flex; align-items: center; justify-content: center; word-break: keep-all; }
+    .hat-card .shop-btn { min-height: 44px; font-size: 10.5px; padding: 4px 1px; border-radius: 11px; line-height: 1.2; letter-spacing: -0.01em; }
+    .hat-price { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+
+    .shop-btn {
+      width: 100%; min-height: 44px; border-radius: 13px; padding: 6px 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+      transition: transform .07s ease, background .15s ease;
+    }
+    .shop-btn:active:not(:disabled) { transform: scale(.97); }
+    .shop-btn.buy { background: linear-gradient(180deg, #378353, #2a6847); color: #fff; box-shadow: 0 3px 0 #1f4f34; }
+    .shop-btn.buy:disabled { background: var(--surface-soft); color: var(--muted); border: 1.5px dashed var(--line); box-shadow: none; }
+    .shop-btn.equip { background: var(--green-soft); color: var(--green-dark); border: 1.5px solid var(--green); }
+    .shop-btn.equipped { background: var(--green-soft); color: var(--green-dark); border: 1.5px solid transparent; }
+
+    /* Bottom tabs */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--surface); border-top: 1.5px solid var(--line);
+      box-shadow: 0 -6px 20px rgba(70, 90, 75, .1);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tabbar-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 7px; }
+    .tab-btn {
+      min-height: 56px; border-radius: 16px; padding: 4px 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      color: var(--muted); font-size: 11.5px; font-weight: 800; line-height: 1.2;
+      transition: background .15s ease, color .15s ease, transform .08s ease;
+      min-width: 0;
+    }
+    .tab-btn .tab-ic { font-size: 20px; line-height: 1.1; transition: transform .15s ease; }
+    .tab-btn:active { transform: scale(.96); }
+    .tab-btn.active { color: var(--green-dark); background: var(--green-soft); }
+    .tab-btn.active .tab-ic { transform: translateY(-1px) scale(1.08); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 60;
+      transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+      max-width: calc(100vw - 36px); padding: 10px 16px; border-radius: 999px;
+      background: #2f4036; color: #fffdf7; font-size: 12.5px; font-weight: 700; text-align: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 360px) {
+      .brand-title { font-size: 18px; }
+      .app { padding-left: 9px; padding-right: 9px; }
+      .exp-bar { width: 22px; }
+      .hat-grid { gap: 5px; }
+      .hat-card { padding-left: 3px; padding-right: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .view.active, .ov-card, .catch-card { animation: none; }
+      .fever-pill, .bite-flash.show, .fish-tok.show, .dash-btn.ready, .fish-main-btn.urgent { animation: none; }
+    }
+  </style>
+
+<style>/* APK 오프라인 번들 폰트 */
+@font-face{font-family:'Jua';src:url('../fonts/Jua.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Pretendard';src:url('../fonts/Pretendard.woff2') format('woff2');font-display:swap;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🍃</span>
+      <span class="brand-title">동화런 공원</span>
+    </div>
+    <div class="top-chips">
+      <div class="chip coin-chip" id="coin-chip" title="코인" aria-label="코인">
+        <span class="chip-ic" aria-hidden="true">🪙</span><b id="coin-val">120</b>
+      </div>
+      <div class="chip level-chip" id="level-chip" title="레벨과 경험치" aria-label="레벨과 경험치">
+        <span class="chip-ic" aria-hidden="true">⭐</span><b id="level-val">Lv.1</b>
+        <span class="exp-bar" aria-hidden="true"><i id="exp-fill"></i></span>
+        <span class="exp-txt" id="exp-txt">0/60</span>
+      </div>
+      <button type="button" class="sound-btn" id="btn-sound" aria-label="효과음 끄기" aria-pressed="true">🔊</button>
+    </div>
+  </header>
+
+  <!-- 🏃 달리기 -->
+  <section class="view active" id="view-run" aria-label="동화 달리기">
+    <div class="stage-wrap run-wrap" id="run-wrap">
+      <canvas id="run-canvas" role="img" aria-label="동화 같은 공원 길을 달리는 장면"></canvas>
+      <div class="run-hud">
+        <div class="hearts" id="run-hearts" aria-label="체력"></div>
+        <div class="fever-pill" id="run-fever">✨ 피버 타임!</div>
+      </div>
+      <div class="run-progress">
+        <div class="rp-track">
+          <div class="rp-fill" id="run-progress-fill"></div>
+          <div class="rp-dot" id="run-progress-dot">🏃</div>
+          <span class="rp-flag" aria-hidden="true">🏁</span>
+        </div>
+        <div class="rp-text">
+          <span id="run-dist">0m</span>
+          <span id="run-goal">골인 500m</span>
+        </div>
+      </div>
+
+      <div class="stage-overlay show" id="run-overlay">
+        <div class="ov-card" id="run-idle-card">
+          <div class="ov-emoji" aria-hidden="true">🌳🏃</div>
+          <h2 class="ov-title">동화 달리기</h2>
+          <p class="ov-desc">파스텔 공원 길을 <b id="run-idle-goal-word">500m</b> 달려 골인해요!<br>통나무·가시덤불·울타리를 점프로 넘어 보세요.</p>
+          <div class="ov-facts">
+            <span>🏆 최고 <b id="run-best-idle">0m</b></span>
+            <span>⭐ Lv.<b id="run-lv-idle">1</b> · 코스 <b id="run-goal-idle">500m</b></span>
+          </div>
+          <button type="button" class="primary-btn" id="btn-run-start">🏃 달리기 시작</button>
+        </div>
+
+        <div class="ov-card" id="run-result-card" hidden>
+          <div class="ov-emoji" id="run-res-emoji" aria-hidden="true">🎉</div>
+          <h2 class="ov-title" id="run-res-title">골인!</h2>
+          <p class="ov-desc" id="run-res-sub">500m 코스를 완주했어요!</p>
+          <div class="res-grid">
+            <div><span>달린 거리</span><b id="run-res-dist">500m</b></div>
+            <div><span>모은 코인</span><b id="run-res-coins">+0</b></div>
+            <div><span>경험치</span><b id="run-res-exp">+0</b></div>
+            <div><span>최고 기록</span><b id="run-res-best">0m</b></div>
+          </div>
+          <div class="newbest-badge" id="run-res-newbest" hidden>🏅 최고 기록 갱신!</div>
+          <div class="lvup-banner" id="run-res-lvup" hidden></div>
+          <div class="ov-actions">
+            <button type="button" class="primary-btn" id="btn-run-again">🔁 다시 달리기</button>
+            <button type="button" class="ghost-btn" id="btn-run-tofish">🎣 공원 낚시 가기</button>
+          </div>
+        </div>
+
+        <div class="ov-card" id="run-pause-card" hidden>
+          <div class="ov-emoji" aria-hidden="true">⏸️</div>
+          <h2 class="ov-title">잠시 멈췄어요</h2>
+          <p class="ov-desc">다른 탭을 둘러보는 동안 달리기도 잠깐 쉬고 있어요.<br>준비되면 이어서 달려요!</p>
+          <button type="button" class="primary-btn" id="btn-run-resume">▶ 계속 달리기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="run-controls">
+      <button type="button" class="ctrl-btn jump-btn" id="btn-jump" disabled>
+        <span>⬆️ 점프</span>
+        <span class="sub">이단 점프 가능!</span>
+      </button>
+      <button type="button" class="ctrl-btn dash-btn" id="btn-dash" disabled>
+        <span>⚡ 대시</span>
+        <span class="sub" id="dash-label">충전 0%</span>
+        <span class="gauge" aria-hidden="true"><i id="dash-fill"></i></span>
+      </button>
+    </div>
+    <p class="hint-line">화면을 탭하거나 점프 버튼을 눌러요. 공중에서 한 번 더 누르면 이단 점프! ⚡ 대시가 가득 차면 무적 피버 타임이 열려요.</p>
+  </section>
+
+  <!-- 🎣 공원 낚시 -->
+  <section class="view" id="view-fish" aria-label="햇살 공원 낚시">
+    <div class="stage-wrap" id="fish-wrap">
+      <canvas id="fish-canvas" role="img" aria-label="햇살이 비치는 공원 연못과 낚시하는 모습"></canvas>
+      <div class="fish-status" id="fish-status" aria-live="polite">낚싯줄을 던져 보세요!</div>
+      <div class="fish-tok" id="fish-tok" aria-hidden="true">톡...!</div>
+      <div class="bite-flash" id="fish-bite-flash" aria-hidden="true">❗ 지금!</div>
+    </div>
+
+    <div class="reel-panel" id="reel-panel" hidden>
+      <div class="reel-head">
+        <span>🎯 마커를 초록 존에 맞춰 당기기!</span>
+        <span class="gold-note">금색 = 완벽!</span>
+      </div>
+      <div class="reel-bar" id="reel-bar" role="slider" tabindex="0" aria-label="당기기 타이밍 바" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="reel-green" id="reel-green"></div>
+        <div class="reel-gold" id="reel-gold"></div>
+        <div class="reel-marker" id="reel-marker"></div>
+      </div>
+    </div>
+
+    <div class="catch-card" id="catch-card" hidden>
+      <div class="catch-art" id="catch-art"></div>
+      <div class="catch-info">
+        <div class="catch-top">
+          <span class="tier-badge" id="catch-tier">일반</span>
+          <span class="first-badge" id="catch-first" hidden>🆕 첫 발견!</span>
+          <span class="perfect-badge" id="catch-perfect" hidden>✨ 완벽 타이밍!</span>
+        </div>
+        <h3 id="catch-name">붕어</h3>
+        <div class="catch-meta" id="catch-size"></div>
+        <div class="catch-reward" id="catch-reward"></div>
+        <div class="catch-desc" id="catch-desc"></div>
+      </div>
+    </div>
+
+    <div class="catch-card miss" id="miss-card" hidden>
+      <div class="miss-emoji" aria-hidden="true">💦</div>
+      <div>
+        <h3 id="miss-title">아쉽게 놓쳤어요!</h3>
+        <p id="miss-sub">마커가 초록 존에 있을 때 다시 탭해 보세요.</p>
+      </div>
+    </div>
+
+    <button type="button" class="primary-btn fish-main-btn" id="btn-fish-main">🎣 낚싯줄 던지기</button>
+    <p class="rod-info" id="fish-rod-info">🎋 대나무 낚싯대 · 느긋한 입질 · 기본 타이밍 존</p>
+
+    <div class="pond-guide" id="pond-guide">
+      <div class="pond-guide-top">
+        <span class="pond-guide-title">🌿 햇살 연못 안내</span>
+        <span class="pond-guide-count" id="pond-dex-count">도감 0 / 12</span>
+      </div>
+      <div class="dex-track" aria-hidden="true"><i id="pond-dex-fill"></i></div>
+      <div class="pond-chips" id="pond-chips"></div>
+      <div class="pond-stats" id="pond-stats">아직 잡은 물고기가 없어요 · 첫 물고기를 노려 보세요!</div>
+      <p class="pond-tip">💡 <b>톡...!</b> 힌트 뒤 <b>❗ 지금!</b> 이 뜨면 누르고, 움직이는 마커가 <b>초록 존</b>에 들어오면 당겨요. <b>금색 존</b>은 완벽 보너스!</p>
+      <div class="pond-chances" id="pond-chances"></div>
+    </div>
+  </section>
+
+  <!-- 🐟 도감 -->
+  <section class="view" id="view-dex" aria-label="물고기 도감">
+    <div class="dex-summary">
+      <div class="dex-sum-top">
+        <span class="dex-sum-title">🐟 물고기 도감</span>
+        <span class="dex-sum-count" id="dex-count">수집 0 / 12</span>
+      </div>
+      <div class="dex-track" aria-hidden="true"><i id="dex-fill"></i></div>
+      <div class="dex-chips" id="dex-tier-chips"></div>
+      <p class="dex-hint">낚싯대 등급이 높을수록 희귀한 물고기를 만날 확률이 커져요. 같은 물고기를 다시 잡으면 최고 크기와 횟수가 기록돼요!</p>
+    </div>
+    <div class="dex-grid" id="dex-grid"></div>
+  </section>
+
+  <!-- 🛍️ 상점 -->
+  <section class="view" id="view-shop" aria-label="공원 상점과 꾸미기">
+    <div class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">🐿️ 캐릭터</h2>
+        <span class="section-sub">달리기·낚시 모두 바로 반영!</span>
+      </div>
+      <div class="char-grid" id="char-grid"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">👟 운동화</h2>
+        <span class="section-sub">점프력 · 부스터 충전 UP</span>
+      </div>
+      <div class="item-list" id="shoe-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">🎣 낚싯대</h2>
+        <span class="section-sub">입질 속도 · 희귀 확률 · 타이밍 존 UP</span>
+      </div>
+      <div class="item-list" id="rod-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <h2 class="section-title">👒 모자 · 액세서리</h2>
+        <span class="section-sub">캐릭터 위에 실제로 씌워져요</span>
+      </div>
+      <div class="hat-grid" id="hat-grid"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" aria-label="게임 메뉴">
+  <div class="tabbar-inner">
+    <button type="button" class="tab-btn active" data-tab="run" aria-current="page"><span class="tab-ic" aria-hidden="true">🏃</span>달리기</button>
+    <button type="button" class="tab-btn" data-tab="fish"><span class="tab-ic" aria-hidden="true">🎣</span>공원 낚시</button>
+    <button type="button" class="tab-btn" data-tab="dex"><span class="tab-ic" aria-hidden="true">🐟</span>도감</button>
+    <button type="button" class="tab-btn" data-tab="shop"><span class="tab-ic" aria-hidden="true">🛍️</span>상점</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     Data
+     ============================================================ */
+  const TIERS = {
+    common:    { name: '일반', order: 0 },
+    rare:      { name: '희귀', order: 1 },
+    heroic:    { name: '영웅', order: 2 },
+    legendary: { name: '전설', order: 3 }
+  };
+  const TIER_ORDER = ['common', 'rare', 'heroic', 'legendary'];
+
+  const FISH = [
+    { id: 'bungeo',    name: '붕어',           tier: 'common',    min: 14,  max: 32,  price: 12,  exp: 8,  desc: '연못에서 가장 만나기 쉬운 통통한 친구' },
+    { id: 'pirami',    name: '피라미',         tier: 'common',    min: 7,   max: 16,  price: 10,  exp: 7,  desc: '줄무늬가 멋진 빠른 물고기' },
+    { id: 'songsa',    name: '송사리',         tier: 'common',    min: 4,   max: 8,   price: 8,   exp: 6,  desc: '손끝만 한 아기 물고기' },
+    { id: 'mikkuraji', name: '미꾸라지',       tier: 'common',    min: 10,  max: 20,  price: 14,  exp: 9,  desc: '수염이 귀여운 진흙 속 친구' },
+    { id: 'euningeo',  name: '은잉어',         tier: 'common',    min: 26,  max: 55,  price: 20,  exp: 11, desc: '은빛 비늘이 반짝이는 큰 잉어' },
+    { id: 'rainbow',   name: '무지개송어',     tier: 'rare',      min: 30,  max: 65,  price: 55,  exp: 20, desc: '몸을 따라 무지개빛 줄무늬가 흐르는 송어' },
+    { id: 'goldcarp',  name: '금잉어',         tier: 'rare',      min: 25,  max: 52,  price: 65,  exp: 22, desc: '햇살을 머금은 황금빛 잉어' },
+    { id: 'starlight', name: '별빛치어',       tier: 'rare',      min: 6,   max: 14,  price: 80,  exp: 25, desc: '밤하늘 별을 닮은 작은 물고기' },
+    { id: 'cherrydom', name: '벚꽃돔',         tier: 'rare',      min: 22,  max: 44,  price: 70,  exp: 23, desc: '벚꽃잎 같은 지느러미를 가진 돔' },
+    { id: 'mooncat',   name: '달빛메기',       tier: 'heroic',    min: 50,  max: 95,  price: 160, exp: 42, desc: '긴 수염으로 달빛을 낚는 메기' },
+    { id: 'fairyel',   name: '요정장어',       tier: 'heroic',    min: 70,  max: 130, price: 190, exp: 46, desc: '반짝이는 리본 지느러미의 장어' },
+    { id: 'dragonkoi', name: '무지개 용왕잉어', tier: 'legendary', min: 120, max: 220, price: 520, exp: 95, desc: '무지개 비늘을 두른 연못의 전설' }
+  ];
+
+  const CHARS = [
+    {
+      id: 'squirrel', name: '다람이', price: 0, jump: 1, charge: 1, hearts: 3,
+      perk: '공원의 기본 친구 · 균형 잡힌 달리기',
+      desc: '도토리를 주머니에 넣고 달리는 공원 지킴이',
+      palette: { body: '#c98552', dark: '#9f6038', belly: '#f9e6c8', accent: '#f3a85c', tail: '#c98552' }
+    },
+    {
+      id: 'bunny', name: '토끼 러너', price: 180, jump: 1.08, charge: 1, hearts: 3,
+      perk: '점프력 +8%',
+      desc: '폴짝폴짝! 긴 귀가 바람을 가르는 점프 대장',
+      palette: { body: '#f8f0ea', dark: '#d5beaf', belly: '#ffffff', accent: '#f492b0', tail: '#ffffff' }
+    },
+    {
+      id: 'cat', name: '고양이 러너', price: 320, jump: 1, charge: 1.15, hearts: 3,
+      perk: '대시 게이지 충전 +15%',
+      desc: '살금살금 달려도 대시 충전은 누구보다 빠르게!',
+      palette: { body: '#aaa5cf', dark: '#837eae', belly: '#f4f1fc', accent: '#f6c453', tail: '#aaa5cf' }
+    },
+    {
+      id: 'puppy', name: '강아지 러너', price: 450, jump: 1, charge: 1, hearts: 4,
+      perk: '체력 하트 +1칸 (최대 4칸!)',
+      desc: '든든한 마음씨! 하트 한 칸을 더 안고 달려요',
+      palette: { body: '#e4b16c', dark: '#b88142', belly: '#fff1d8', accent: '#6fa9de', tail: '#e4b16c' }
+    }
+  ];
+
+  const SHOES = [
+    { id: 'canvas', name: '기본 캔버스화', price: 0,   jump: 1.00, charge: 1.00, desc: '가볍고 편한 기본 운동화' },
+    { id: 'wing',   name: '날개 운동화',   price: 220, jump: 1.14, charge: 1.18, desc: '점프력 +14% · 부스터 충전 +18%' },
+    { id: 'star',   name: '별빛 부츠',     price: 520, jump: 1.30, charge: 1.38, desc: '점프력 +30% · 부스터 충전 +38%' }
+  ];
+
+  const RODS = [
+    { id: 'bamboo', name: '대나무 낚싯대',   price: 0,   icon: '🎋', bite: 1.00, zone: 1.00, rare: 1.0, desc: '느긋한 입질 · 기본 타이밍 존' },
+    { id: 'cherry', name: '벚꽃 낚싯대',     price: 260, icon: '🌸', bite: 0.82, zone: 1.28, rare: 1.5, desc: '입질 18% 빠름 · 타이밍 존 +28% · 희귀 확률 ×1.5' },
+    { id: 'moon',   name: '달빛 황금 낚싯대', price: 620, icon: '🌙', bite: 0.68, zone: 1.55, rare: 2.3, desc: '입질 32% 빠름 · 타이밍 존 +55% · 희귀 확률 ×2.3' }
+  ];
+
+  const HATS = [
+    { id: 'none',   name: '없음',     price: 0,   desc: '민머리도 귀여워요' },
+    { id: 'straw',  name: '밀짚모자', price: 70,  desc: '햇살 가득 공원 산책 모자' },
+    { id: 'ribbon', name: '리본',     price: 110, desc: '사랑스러운 핑크 리본' },
+    { id: 'crown',  name: '별 왕관',  price: 280, desc: '반짝반짝 공원의 작은 왕관' }
+  ];
+
+  const SLOTS = {
+    char:  { list: CHARS,  ownedKey: 'chars', equipKey: 'char',  label: '캐릭터' },
+    shoes: { list: SHOES,  ownedKey: 'shoes', equipKey: 'shoes', label: '운동화' },
+    rod:   { list: RODS,   ownedKey: 'rods',  equipKey: 'rod',   label: '낚싯대' },
+    hat:   { list: HATS,   ownedKey: 'hats',  equipKey: 'hat',   label: '모자' }
+  };
+
+  const KEYS = {
+    coins: 'frp:coins',
+    level: 'frp:level',
+    exp: 'frp:exp',
+    best: 'frp:best',
+    dex: 'frp:fish_dex',
+    owned: 'frp:owned',
+    equip: 'frp:equip',
+    sound: 'frp:sound'
+  };
+
+  const DEFAULT_OWNED = { chars: ['squirrel'], shoes: ['canvas'], rods: ['bamboo'], hats: ['none'] };
+  const DEFAULT_EQUIP = { char: 'squirrel', shoes: 'canvas', rod: 'bamboo', hat: 'none' };
+  const PPM = 24;              // design pixels per meter (distance pacing)
+  const FEVER_DURATION = 4.6;  // seconds of invincible dash
+  const MAX_HEALTH_BASE = 3;
+
+  /* ============================================================
+     Small helpers
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const itemById = (list, id) => list.find((x) => x.id === id) || list[0];
+  const setText = (node, txt) => { if (node && node.textContent !== txt) node.textContent = txt; };
+  function safeStorageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+  function safeStorageSet(key, val) { try { localStorage.setItem(key, String(val)); } catch {} }
+  function writeJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+  function readNumber(key, fb, integer) {
+    const raw = safeStorageGet(key);
+    if (raw === null || raw === '') return fb;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return fb;
+    return integer ? Math.floor(n) : n;
+  }
+  function readJson(key, fb) {
+    const raw = safeStorageGet(key);
+    if (raw === null) return fb;
+    try {
+      const v = JSON.parse(raw);
+      return (v && typeof v === 'object') ? v : fb;
+    } catch { return fb; }
+  }
+  function unique(arr) { return arr.filter((v, i) => arr.indexOf(v) === i); }
+  function expNeed(lv) { return 60 + (lv - 1) * 45; }
+  function goalFor(lv) { return 500 + (lv - 1) * 100; }
+  function nextTier(tier) {
+    const i = TIER_ORDER.indexOf(tier);
+    return TIER_ORDER[Math.min(TIER_ORDER.length - 1, i + 1)];
+  }
+  function vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
+
+  /* ============================================================
+     Persistent state (per-key, defaults never overwrite on load)
+     ============================================================ */
+  function loadState() {
+    const soundRaw = safeStorageGet(KEYS.sound);
+    const rawOwned = readJson(KEYS.owned, {}) || {};
+    const owned = {
+      chars: unique([...DEFAULT_OWNED.chars, ...(Array.isArray(rawOwned.chars) ? rawOwned.chars : []).filter((id) => CHARS.some((c) => c.id === id))]),
+      shoes: unique([...DEFAULT_OWNED.shoes, ...(Array.isArray(rawOwned.shoes) ? rawOwned.shoes : []).filter((id) => SHOES.some((c) => c.id === id))]),
+      rods:  unique([...DEFAULT_OWNED.rods,  ...(Array.isArray(rawOwned.rods)  ? rawOwned.rods  : []).filter((id) => RODS.some((c) => c.id === id))]),
+      hats:  unique([...DEFAULT_OWNED.hats,  ...(Array.isArray(rawOwned.hats)  ? rawOwned.hats  : []).filter((id) => HATS.some((c) => c.id === id))])
+    };
+    const rawEquip = readJson(KEYS.equip, {}) || {};
+    const equip = {
+      char:  (CHARS.some((c) => c.id === rawEquip.char)  && owned.chars.includes(rawEquip.char))  ? rawEquip.char  : DEFAULT_EQUIP.char,
+      shoes: (SHOES.some((c) => c.id === rawEquip.shoes) && owned.shoes.includes(rawEquip.shoes)) ? rawEquip.shoes : DEFAULT_EQUIP.shoes,
+      rod:   (RODS.some((c) => c.id === rawEquip.rod)    && owned.rods.includes(rawEquip.rod))    ? rawEquip.rod   : DEFAULT_EQUIP.rod,
+      hat:   (HATS.some((c) => c.id === rawEquip.hat)    && owned.hats.includes(rawEquip.hat))    ? rawEquip.hat   : DEFAULT_EQUIP.hat
+    };
+    const rawDex = readJson(KEYS.dex, {}) || {};
+    const dex = {};
+    FISH.forEach((f) => {
+      const rec = rawDex[f.id];
+      if (rec && typeof rec === 'object') {
+        const cnt = Math.floor(Number(rec.count));
+        const mx = Number(rec.max);
+        if (Number.isFinite(cnt) && cnt > 0) {
+          dex[f.id] = { max: Number.isFinite(mx) && mx > 0 ? mx : 0, count: cnt };
+        }
+      }
+    });
+    return {
+      coins: readNumber(KEYS.coins, 120, true),
+      level: Math.max(1, readNumber(KEYS.level, 1, true)),
+      exp: readNumber(KEYS.exp, 0, true),
+      best: readNumber(KEYS.best, 0, true),
+      sound: soundRaw === null ? true : soundRaw !== '0',
+      owned,
+      equip,
+      dex
+    };
+  }
+
+  const state = loadState();
+
+  function saveCoins() { safeStorageSet(KEYS.coins, state.coins); }
+  function saveLevelExp() {
+    safeStorageSet(KEYS.exp, state.exp);
+    safeStorageSet(KEYS.level, state.level);
+  }
+  function saveBest() { safeStorageSet(KEYS.best, state.best); }
+  function saveDex() { writeJson(KEYS.dex, state.dex); }
+  function saveOwned() { writeJson(KEYS.owned, state.owned); }
+  function saveEquip() { writeJson(KEYS.equip, state.equip); }
+
+  function gainExp(amount) {
+    const add = Math.max(0, Math.round(amount));
+    state.exp += add;
+    let ups = 0;
+    while (state.exp >= expNeed(state.level)) {
+      state.exp -= expNeed(state.level);
+      state.level += 1;
+      ups += 1;
+    }
+    saveLevelExp();
+    return ups;
+  }
+
+  const charDef = () => itemById(CHARS, state.equip.char);
+  const shoesDef = () => itemById(SHOES, state.equip.shoes);
+  const rodDef = () => itemById(RODS, state.equip.rod);
+  const hatDef = () => itemById(HATS, state.equip.hat);
+  const dexCount = () => FISH.filter((f) => state.dex[f.id] && state.dex[f.id].count > 0).length;
+
+  /* ============================================================
+     SVG art — characters, items, fish (100% original)
+     ============================================================ */
+  let svgUid = 0;
+  function svgWrap(viewBox, label, inner, extra) {
+    return `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}"${extra || ''}>${inner}</svg>`;
+  }
+  function shoeShapeSVG(sh, cx, cy) {
+    if (sh === 'star') {
+      return `<g transform="translate(${cx} ${cy})"><rect x="-9" y="-9" width="18" height="14" rx="6" fill="#6c58b8" stroke="#4a3a8c" stroke-width="2"/><rect x="-10" y="1" width="20" height="5" rx="2.5" fill="#f6d36b"/><path d="M0 -5 l1.4 3 3.2 .3 -2.4 2.1 .8 3.1 -3 -1.7 -3 1.7 .8 -3.1 -2.4 -2.1 3.2 -.3z" fill="#ffe784"/></g>`;
+    }
+    if (sh === 'wing') {
+      return `<g transform="translate(${cx} ${cy})"><path d="M-14 -2 Q-25 -13 -18 -17 Q-10 -13 -8 -4 Z" fill="#eef8ff" stroke="#7fb8e0" stroke-width="1.5"/><rect x="-9" y="-8" width="18" height="13" rx="6" fill="#f7fcff" stroke="#7fb8e0" stroke-width="2"/><rect x="-10" y="1" width="20" height="5" rx="2.5" fill="#7fc2ee"/><circle cx="3" cy="-2" r="2" fill="#f6c94c"/></g>`;
+    }
+    return `<g transform="translate(${cx} ${cy})"><rect x="-9" y="-8" width="18" height="13" rx="6" fill="#ffffff" stroke="#9fb4c6" stroke-width="2"/><rect x="-10" y="1" width="20" height="5" rx="2.5" fill="#b8cbd9"/><path d="M-3 -7 L3 0" stroke="#68a8e0" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  }
+  function hatSVG(hat) {
+    if (hat === 'straw') {
+      return `<ellipse cx="60" cy="29" rx="38" ry="9" fill="#f3d88f" stroke="#c59d52" stroke-width="2.5"/><path d="M41 29 Q42 8 60 8 Q78 8 79 29 Z" fill="#f5dc99" stroke="#c59d52" stroke-width="2.5"/><rect x="40" y="22" width="40" height="6" rx="3" fill="#e57d7d"/><circle cx="80" cy="24" r="4.5" fill="#f7a8bd"/><circle cx="80" cy="24" r="1.8" fill="#fff3b0"/>`;
+    }
+    if (hat === 'ribbon') {
+      return `<g transform="translate(76 25)"><path d="M0 0 C-12 -13 -22 -8 -16 1 C-22 9 -12 15 0 0 Z" fill="#f47fa8" stroke="#dd5d8a" stroke-width="2"/><path d="M0 0 C10 -14 21 -8 15 1 C21 9 10 14 0 0 Z" fill="#f47fa8" stroke="#dd5d8a" stroke-width="2"/><circle cx="0" cy="0" r="5" fill="#e85f90" stroke="#c94a7a" stroke-width="1.5"/><circle cx="-1.2" cy="-1.2" r="1.4" fill="#ffd6e4"/></g>`;
+    }
+    if (hat === 'crown') {
+      return `<path d="M38 30 L34 12 L49 21 L60 8 L71 21 L86 12 L82 30 Z" fill="#f6c847" stroke="#d2991c" stroke-width="2.5" stroke-linejoin="round"/><rect x="38" y="26" width="44" height="6" rx="3" fill="#f9d96c" stroke="#d2991c" stroke-width="1.5"/><circle cx="49" cy="24.5" r="2.5" fill="#f47fa8"/><circle cx="60" cy="22.5" r="3" fill="#78c9f2"/><circle cx="71" cy="24.5" r="2.5" fill="#f47fa8"/>`;
+    }
+    return '';
+  }
+  function characterSVG(charId, hatId, shoesId, opts) {
+    const headOnly = !!(opts && opts.head);
+    const c = itemById(CHARS, charId);
+    const pal = c.palette;
+    const hat = HATS.some((h) => h.id === hatId) ? hatId : 'none';
+    const sh = SHOES.some((s) => s.id === shoesId) ? shoesId : 'canvas';
+    let tail = '';
+    if (c.id === 'squirrel') {
+      tail = `<path d="M46 88 C18 92 14 56 34 38 C28 58 38 68 50 64 Z" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 74 C30 66 32 52 38 46" fill="none" stroke="${pal.accent}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
+    } else if (c.id === 'bunny') {
+      tail = `<circle cx="42" cy="90" r="9" fill="${pal.tail}" stroke="${pal.dark}" stroke-width="2"/>`;
+    } else if (c.id === 'cat') {
+      tail = `<path d="M45 92 C26 94 24 74 32 62" fill="none" stroke="${pal.body}" stroke-width="8" stroke-linecap="round"/><path d="M45 92 C26 94 24 74 32 62" fill="none" stroke="${pal.dark}" stroke-width="1.5" stroke-linecap="round" opacity=".22"/>`;
+    } else {
+      tail = `<path d="M46 90 Q32 88 34 76" fill="none" stroke="${pal.body}" stroke-width="8" stroke-linecap="round"/>`;
+    }
+    let ears = '';
+    if (c.id === 'squirrel') {
+      ears = `<circle cx="43" cy="32" r="10" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/><circle cx="44" cy="33" r="5" fill="#f6c9a3"/><circle cx="77" cy="32" r="10" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/><circle cx="76" cy="33" r="5" fill="#f6c9a3"/>`;
+    } else if (c.id === 'bunny') {
+      ears = `<ellipse cx="48" cy="19" rx="7.5" ry="20" transform="rotate(-8 48 19)" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/><ellipse cx="48" cy="21" rx="3.6" ry="13" transform="rotate(-8 48 21)" fill="#f7c5d2"/><ellipse cx="72" cy="19" rx="7.5" ry="20" transform="rotate(8 72 19)" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/><ellipse cx="72" cy="21" rx="3.6" ry="13" transform="rotate(8 72 21)" fill="#f7c5d2"/>`;
+    } else if (c.id === 'cat') {
+      ears = `<path d="M34 34 L44 12 L56 30 Z" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2" stroke-linejoin="round"/><path d="M40 29 L45 19 L51 28 Z" fill="#f6b7cb"/><path d="M86 34 L76 12 L64 30 Z" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2" stroke-linejoin="round"/><path d="M80 29 L75 19 L69 28 Z" fill="#f6b7cb"/>`;
+    }
+    const floppy = c.id === 'puppy'
+      ? `<ellipse cx="35" cy="52" rx="8.5" ry="16" transform="rotate(16 35 52)" fill="${pal.dark}" opacity=".95"/><ellipse cx="85" cy="52" rx="8.5" ry="16" transform="rotate(-16 85 52)" fill="${pal.dark}" opacity=".95"/>`
+      : '';
+    const whiskers = c.id === 'cat'
+      ? `<path d="M36 55 L25 52 M36 59 L25 61 M86 55 L97 52 M86 59 L97 61" stroke="${pal.dark}" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>`
+      : '';
+    const inner = `
+      <ellipse cx="60" cy="109" rx="25" ry="5.5" fill="rgba(70,60,50,.14)"/>
+      ${tail}${ears}
+      <ellipse cx="43" cy="82" rx="5.5" ry="11" transform="rotate(18 43 82)" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/>
+      <ellipse cx="77" cy="82" rx="5.5" ry="11" transform="rotate(-18 77 82)" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2"/>
+      <ellipse cx="60" cy="82" rx="19" ry="21" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2.2"/>
+      <ellipse cx="61" cy="87" rx="12" ry="14" fill="${pal.belly}"/>
+      ${shoeShapeSVG(sh, 47, 102)}${shoeShapeSVG(sh, 73, 102)}
+      <circle cx="60" cy="50" r="26" fill="${pal.body}" stroke="${pal.dark}" stroke-width="2.2"/>
+      ${floppy}
+      <ellipse cx="61" cy="57" rx="${c.id === 'puppy' ? 13 : 11}" ry="${c.id === 'puppy' ? 9 : 7.5}" fill="${pal.belly}"/>
+      ${whiskers}
+      <circle cx="50" cy="48" r="3.4" fill="#3b3134"/><circle cx="51" cy="46.8" r="1.1" fill="#fff"/>
+      <circle cx="70" cy="48" r="3.4" fill="#3b3134"/><circle cx="71" cy="46.8" r="1.1" fill="#fff"/>
+      <ellipse cx="42" cy="56" rx="5" ry="3" fill="#f47c9a" opacity=".35"/>
+      <ellipse cx="78" cy="56" rx="5" ry="3" fill="#f47c9a" opacity=".35"/>
+      <ellipse cx="60" cy="54.5" rx="2.6" ry="2" fill="#d97a86"/>
+      <path d="M60 56.5 Q58 60 54.5 58.5 M60 56.5 Q62 60 65.5 58.5" fill="none" stroke="#6b4a45" stroke-width="1.6" stroke-linecap="round"/>
+      ${hatSVG(hat)}
+    `;
+    return svgWrap(headOnly ? '16 -4 88 88' : '0 0 120 120', c.name, inner);
+  }
+  function shoeSVG(shoesId) {
+    if (shoesId === 'star') {
+      return svgWrap('0 0 64 44', '별빛 부츠', `<ellipse cx="32" cy="38" rx="22" ry="4" fill="rgba(80,70,50,.12)"/><path d="M10 15 Q10 8 20 8 L30 8 Q36 8 40 15 L50 22 Q56 26 54 32 L12 32 Q8 28 10 22 Z" fill="#6c58b8" stroke="#4a3a8c" stroke-width="2"/><rect x="8" y="29" width="50" height="6" rx="3" fill="#f6d36b" stroke="#c99a24" stroke-width="1.5"/><path d="M34 18 l2 4.5 4.8 .4 -3.6 3.1 1.1 4.7 -4.3 -2.6 -4.3 2.6 1.1 -4.7 -3.6 -3.1 4.8 -.4z" fill="#ffe784" stroke="#c99a24" stroke-width="1"/><path d="M50 8 l1.4 3 3.2 .3 -2.4 2.1 .8 3.2 -3 -1.7 -3 1.7 .8 -3.2 -2.4 -2.1 3.2 -.3z" fill="#ffe784"/>`);
+    }
+    if (shoesId === 'wing') {
+      return svgWrap('0 0 64 44', '날개 운동화', `<ellipse cx="32" cy="38" rx="22" ry="4" fill="rgba(80,70,50,.12)"/><path d="M20 18 Q6 8 9 1 Q19 4 26 15 Z" fill="#eef9ff" stroke="#7fb8e0" stroke-width="1.8"/><path d="M10 16 Q14 22 12 27 L21 27 Z" fill="#ffffff" stroke="#7fb8e0" stroke-width="1.6"/><path d="M12 16 Q12 9 22 9 L32 9 Q39 9 43 16 L52 23 Q58 27 55 33 L14 33 Q10 29 12 23 Z" fill="#f8fdff" stroke="#7fb8e0" stroke-width="2"/><rect x="10" y="30" width="48" height="6" rx="3" fill="#7fc2ee"/><path d="M24 13 L30 20 M31 13 L37 20" stroke="#9ecdee" stroke-width="2" stroke-linecap="round"/><circle cx="46" cy="23" r="2.6" fill="#f6c94c"/>`);
+    }
+    return svgWrap('0 0 64 44', '기본 캔버스화', `<ellipse cx="32" cy="38" rx="22" ry="4" fill="rgba(80,70,50,.12)"/><path d="M12 16 Q12 9 22 9 L32 9 Q39 9 43 16 L52 23 Q58 27 55 33 L14 33 Q10 29 12 23 Z" fill="#ffffff" stroke="#9fb4c6" stroke-width="2"/><rect x="10" y="30" width="48" height="6" rx="3" fill="#b8cbd9"/><path d="M25 13 L31 21 M32 13 L38 21" stroke="#68a8e0" stroke-width="2.2" stroke-linecap="round"/><path d="M14 33 Q32 36 55 32" fill="none" stroke="#8ea5b7" stroke-width="1.5"/>`);
+  }
+  function rodSVG(rodId) {
+    if (rodId === 'moon') {
+      return svgWrap('0 0 64 64', '달빛 황금 낚싯대', `<path d="M10 56 Q34 36 53 9" fill="none" stroke="#d9a62a" stroke-width="5" stroke-linecap="round"/><path d="M10 56 L19 46" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M53 9 Q59 22 49 29" fill="none" stroke="#c99a24" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="49" cy="30" r="3.4" fill="#ffe784" stroke="#c99a24" stroke-width="1.2"/><path d="M47 13 A8 8 0 1 0 57 22 A6.5 6.5 0 1 1 47 13Z" fill="#fff0a8"/><path d="M18 16 l1.3 2.7 2.8 .3 -2.1 1.9 .6 2.8 -2.6 -1.5 -2.6 1.5 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#ffe784"/>`);
+    }
+    if (rodId === 'cherry') {
+      return svgWrap('0 0 64 64', '벚꽃 낚싯대', `<path d="M10 56 Q32 38 52 11" fill="none" stroke="#a86a4d" stroke-width="4.5" stroke-linecap="round"/><path d="M10 56 L18 47" stroke="#7a4c35" stroke-width="7" stroke-linecap="round"/><path d="M52 11 Q58 24 48 30" fill="none" stroke="#d98aa0" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="48" cy="31" r="3.2" fill="#ffc4d7" stroke="#d97797" stroke-width="1.2"/><g fill="#ffc4d7" stroke="#de7e9d" stroke-width="1"><circle cx="40" cy="21" r="4"/><circle cx="46" cy="16" r="4"/><circle cx="35" cy="15" r="3.4"/><circle cx="43" cy="14" r="2.4" fill="#fff2b8"/></g>`);
+    }
+    return svgWrap('0 0 64 64', '대나무 낚싯대', `<path d="M10 56 Q32 38 52 11" fill="none" stroke="#6cae6c" stroke-width="4.5" stroke-linecap="round"/><path d="M23 43 L28 46 M36 31 L41 33" stroke="#3f7f4a" stroke-width="2.4" stroke-linecap="round"/><path d="M10 56 L18 47" stroke="#9a6a3c" stroke-width="7" stroke-linecap="round"/><path d="M52 11 Q58 24 48 30" fill="none" stroke="#8a9a7a" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="48" cy="31" r="3.2" fill="#f27878" stroke="#c94c4c" stroke-width="1.2"/><path d="M46 15 q7 -9 11 -3 q-6 7 -11 3z" fill="#8ecf8e" stroke="#4f8f57" stroke-width="1.2"/>`);
+  }
+
+  function fishSVG(f) {
+    const uid = ++svgUid;
+    const gid = 'fg' + uid;
+    const eye = (x, y, r = 3.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#34303a"/><circle cx="${x + 0.9}" cy="${y - 0.9}" r="${r * 0.36}" fill="#fff"/><circle cx="${x - 0.9}" cy="${y + 0.6}" r="${r * 0.16}" fill="#fff" opacity=".8"/>`;
+    const blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="2.4" fill="#f47c9a" opacity=".32"/>`;
+    const spark = (x, y, s = 3, fill = '#fff7b0') => `<path d="M${x} ${y - s} L${x + s * 0.45} ${y - s * 0.3} L${x + s} ${y} L${x + s * 0.45} ${y + s * 0.3} L${x} ${y + s} L${x - s * 0.45} ${y + s * 0.3} L${x - s} ${y} L${x - s * 0.45} ${y - s * 0.3} Z" fill="${fill}"/>`;
+    const halo = `<ellipse class="fish-halo" cx="60" cy="38" rx="52" ry="30" fill="#ffffff" opacity=".26"/>`;
+    let body = '';
+    switch (f.id) {
+      case 'bungeo':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58f"/><stop offset="1" stop-color="#ef9548"/></linearGradient></defs>
+          <path d="M32 38 C20 25 9 22 6 28 C13 33 13 43 6 48 C10 53 21 50 32 42 Z" fill="#f2a45a" stroke="#c97a39" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48 19 C52 8 68 8 74 19 C66 22 56 22 48 19 Z" fill="#ee9c54" stroke="#c97a39" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M55 55 C57 64 65 64 68 55 C64 57 59 57 55 55Z" fill="#f6b26b" stroke="#c97a39" stroke-width="1.8"/>
+          <ellipse cx="62" cy="38" rx="34" ry="22" fill="url(#${gid})" stroke="#c97a39" stroke-width="2.3"/>
+          <ellipse cx="64" cy="46" rx="19" ry="9" fill="#ffe4bd" opacity=".72"/>
+          <path d="M47 29 q5 5 0 10 M56 26 q5 5 0 10 M65 27 q5 5 0 10 M46 42 q5 5 0 10 M57 42 q5 5 0 10" fill="none" stroke="#d68a45" stroke-width="1.8" stroke-linecap="round" opacity=".62"/>
+          ${eye(84, 32, 3.5)}${blush(79, 42)}
+          <path d="M92 39 q4 1 5 -1" fill="none" stroke="#9b5428" stroke-width="2" stroke-linecap="round"/>`;
+        break;
+      case 'pirami':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcf0ff"/><stop offset="1" stop-color="#8fc0ed"/></linearGradient></defs>
+          <path d="M33 37 C23 25 13 21 10 27 C16 32 16 40 10 45 C14 50 24 47 33 40 Z" fill="#9bc8ee" stroke="#5f93c7" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M50 24 C56 15 68 15 73 24 C65 27 57 26 50 24 Z" fill="#a6d0f2" stroke="#5f93c7" stroke-width="1.8"/>
+          <ellipse cx="62" cy="37" rx="33" ry="15.5" fill="url(#${gid})" stroke="#5f93c7" stroke-width="2.2"/>
+          <path d="M34 37 Q60 31 94 36 Q60 43 34 37 Z" fill="#4c86cf" opacity=".72"/>
+          <ellipse cx="64" cy="44" rx="20" ry="5.5" fill="#ffffff" opacity=".45"/>
+          <path d="M56 51 q6 8 12 3 q-5 -1 -8 -5z" fill="#a6d0f2" stroke="#5f93c7" stroke-width="1.5"/>
+          ${eye(85, 34, 3.2)}${blush(81, 41)}
+          <path d="M93 39 q3 1 4 -1" fill="none" stroke="#3f6fa0" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(24, 18, 3, '#ffffff')}${spark(101, 24, 2.2, '#ffffff')}`;
+        break;
+      case 'songsa':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9d6"/><stop offset="1" stop-color="#ffe293"/></linearGradient></defs>
+          <path d="M48 38 C36 24 20 20 16 26 C26 32 26 42 16 48 C20 55 36 52 48 40 Z" fill="#ffe08a" stroke="#d9a63a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M62 25 C66 17 75 17 80 24 C74 26 68 26 62 25 Z" fill="#ffe08a" stroke="#d9a63a" stroke-width="1.8"/>
+          <ellipse cx="68" cy="38" rx="25" ry="14" fill="url(#${gid})" stroke="#d9a63a" stroke-width="2.2"/>
+          <ellipse cx="69" cy="44" rx="15" ry="5" fill="#ffffff" opacity=".55"/>
+          <circle cx="47" cy="40" r="3.2" fill="#f5a85a" opacity=".75"/>
+          <path d="M64 51 q5 6 10 2" fill="none" stroke="#d9a63a" stroke-width="1.6" stroke-linecap="round"/>
+          ${eye(84, 35, 4.1)}${blush(79, 44)}
+          <path d="M92 39 q3 1 4 -1" fill="none" stroke="#b07a22" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(24, 22, 2.7, '#fff8c8')}${spark(100, 22, 2.2, '#fff8c8')}`;
+        break;
+      case 'mikkuraji':
+        body = `
+          <path d="M22 46 C10 40 4 32 7 27 C12 33 17 36 24 40 Z" fill="#c99a63" stroke="#7b5632" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M65 29 q8 -7 13 -1 q-6 3 -13 1z" fill="#cf9f6b" stroke="#7b5632" stroke-width="1.6"/>
+          <path d="M22 46 C34 28 46 50 60 41 C72 33 82 40 94 38" fill="none" stroke="#ab7c49" stroke-width="22" stroke-linecap="round"/>
+          <path d="M22 46 C34 28 46 50 60 41 C72 33 82 40 94 38" fill="none" stroke="#cf9f6b" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+          <circle cx="36" cy="39" r="2.4" fill="#7b5632" opacity=".65"/><circle cx="50" cy="42" r="2.2" fill="#7b5632" opacity=".65"/><circle cx="65" cy="38" r="2.2" fill="#7b5632" opacity=".65"/><circle cx="77" cy="38" r="2" fill="#7b5632" opacity=".65"/>
+          <circle cx="95" cy="38" r="13.5" fill="#ab7c49" stroke="#7b5632" stroke-width="2"/>
+          <ellipse cx="94" cy="45" rx="8" ry="5" fill="#f0d3a8" opacity=".8"/>
+          <path d="M104 34 Q114 28 116 35 M104 42 Q114 47 116 41" fill="none" stroke="#7b5632" stroke-width="2" stroke-linecap="round"/>
+          ${eye(98, 34, 2.9)}${blush(92, 43)}
+          <path d="M105 39 q3 1 4 -1" fill="none" stroke="#5d3f23" stroke-width="1.8" stroke-linecap="round"/>`;
+        break;
+      case 'euningeo':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fcff"/><stop offset="1" stop-color="#c1d2e7"/></linearGradient></defs>
+          <path d="M30 38 C16 22 4 20 2 28 C10 33 10 43 2 50 C5 56 18 53 30 42 Z" fill="#d7e3f2" stroke="#8fa3bd" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48 20 q14 -12 28 -1 q-14 4 -28 1z" fill="#dce8f5" stroke="#8fa3bd" stroke-width="1.8"/>
+          <ellipse cx="60" cy="39" rx="38" ry="21" fill="url(#${gid})" stroke="#8fa3bd" stroke-width="2.4"/>
+          <ellipse cx="62" cy="47" rx="22" ry="8" fill="#ffffff" opacity=".6"/>
+          <path d="M42 31 q6 5 0 11 M53 28 q6 5 0 11 M64 28 q6 5 0 11 M45 43 q6 5 0 11 M57 43 q6 5 0 11" fill="none" stroke="#9db1ca" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+          <path d="M44 27 q14 -6 28 -2" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+          ${eye(86, 33, 3.3)}${blush(82, 43)}
+          <path d="M94 40 q3 1 5 -1" fill="none" stroke="#6f84a0" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(24, 18, 2.8, '#ffffff')}`;
+        break;
+      case 'rainbow':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset="1" stop-color="#9ed8e3"/></linearGradient></defs>
+          <path d="M32 38 C20 23 7 22 4 28 C12 33 12 43 4 49 C8 55 21 51 32 42 Z" fill="#8ecbd8" stroke="#4f97a8" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48 22 C54 12 68 13 74 23 C66 26 56 25 48 22 Z" fill="#8ecbd8" stroke="#4f97a8" stroke-width="1.8"/>
+          <ellipse cx="60" cy="38" rx="36" ry="16.5" fill="url(#${gid})" stroke="#4f97a8" stroke-width="2.2"/>
+          <path d="M29 34 Q60 28 92 34" fill="none" stroke="#ff7aa8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M29 38 Q60 33 93 38" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>
+          <path d="M30 42 Q60 38 92 43" fill="none" stroke="#ffe45e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 46 Q60 43 89 47" fill="none" stroke="#5fd3a6" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M35 50 Q60 48 84 51" fill="none" stroke="#6fb5ef" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="49" cy="29" r="1.6" fill="#4f7f8f" opacity=".6"/><circle cx="63" cy="28" r="1.5" fill="#4f7f8f" opacity=".6"/><circle cx="75" cy="30" r="1.4" fill="#4f7f8f" opacity=".6"/>
+          ${eye(85, 33, 3.3)}${blush(81, 44)}
+          <path d="M93 40 q3 1 5 -1" fill="none" stroke="#3f7b8c" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(23, 18, 2.6, '#ffffff')}`;
+        break;
+      case 'goldcarp':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#f7b32e"/></linearGradient></defs>
+          <path d="M31 40 C15 26 5 20 4 30 C12 35 10 44 4 52 C10 57 22 52 33 44 Z" fill="#ffd45e" stroke="#c98b16" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48 20 C52 6 62 8 64 18 C70 10 78 14 76 23 C68 26 58 24 48 20 Z" fill="#ffcf4d" stroke="#c98b16" stroke-width="1.8" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="38" rx="35" ry="22" fill="url(#${gid})" stroke="#c98b16" stroke-width="2.4"/>
+          <ellipse cx="64" cy="46" rx="18" ry="8" fill="#fff3c4" opacity=".6"/>
+          <path d="M46 30 q5 5 0 10 M55 27 q5 5 0 10 M65 28 q5 5 0 10 M45 42 q5 5 0 10 M56 42 q5 5 0 10" fill="none" stroke="#d7961c" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+          <path d="M82 22 q7 4 10 9" fill="none" stroke="#f07f3a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          ${eye(84, 32, 3.4)}${blush(80, 43)}
+          <path d="M92 40 q3 1 5 -1" fill="none" stroke="#96600c" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(23, 19, 3.2, '#fffbe0')}${spark(97, 17, 2.6, '#fffbe0')}${spark(104, 47, 2.2, '#fffbe0')}`;
+        break;
+      case 'starlight':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a57a8"/><stop offset="1" stop-color="#2c3477"/></linearGradient></defs>
+          <ellipse cx="64" cy="37" rx="45" ry="26" fill="#a493ff" opacity=".18"/>
+          <path d="M44 38 C34 24 22 20 18 26 C26 32 26 42 18 48 C22 54 34 50 44 41 Z" fill="#4d58ad" stroke="#2c3575" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M56 23 C62 12 74 14 80 23 C72 26 62 26 56 23 Z" fill="#4854a8" stroke="#2c3575" stroke-width="1.8"/>
+          <ellipse cx="64" cy="38" rx="28" ry="17" fill="url(#${gid})" stroke="#2b3373" stroke-width="2.2"/>
+          ${spark(51, 35, 4.4, '#ffe98a')}${spark(67, 44, 3.4, '#fff3b0')}${spark(76, 31, 3, '#ffe98a')}${spark(58, 28, 2.2, '#ffffff')}
+          <circle cx="84" cy="45" r="1.8" fill="#ffe98a"/><circle cx="46" cy="43" r="1.4" fill="#ffffff" opacity=".8"/>
+          ${eye(86, 35, 3.8)}${blush(80, 44)}
+          ${spark(73, 16, 5.2, '#fff0a0')}${spark(101, 22, 2.4, '#fff0a0')}`;
+        break;
+      case 'cherrydom':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2ee"/><stop offset="1" stop-color="#f58cb0"/></linearGradient></defs>
+          <path d="M34 38 C22 22 8 24 4 32 C12 35 12 42 5 48 C10 55 26 52 35 42 Z" fill="#ffc2d7" stroke="#d96a95" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 22 Q52 8 62 18 Q70 8 78 22 Q66 26 56 24 Q50 26 44 22 Z" fill="#ffb8d0" stroke="#d96a95" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M57 56 Q62 66 70 58 Q65 59 62 55 Z" fill="#ffc2d7" stroke="#d96a95" stroke-width="1.6"/>
+          <ellipse cx="60" cy="38" rx="31" ry="24" fill="url(#${gid})" stroke="#d96a95" stroke-width="2.4"/>
+          <ellipse cx="62" cy="49" rx="17" ry="8" fill="#ffffff" opacity=".58"/>
+          <g transform="translate(47 42)">
+            <circle cx="0" cy="-5.5" r="3" fill="#fff"/><circle cx="5.2" cy="-1.7" r="3" fill="#fff"/><circle cx="3.2" cy="4.4" r="3" fill="#fff"/><circle cx="-3.2" cy="4.4" r="3" fill="#fff"/><circle cx="-5.2" cy="-1.7" r="3" fill="#fff"/><circle cx="0" cy="0" r="2.6" fill="#ffe17a"/>
+          </g>
+          ${eye(83, 34, 3.4)}${blush(78, 45)}
+          <path d="M92 41 q3 1 5 -1" fill="none" stroke="#a94b71" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(103, 20, 2.6, '#ffffff')}${spark(24, 19, 2.2, '#ffffff')}`;
+        break;
+      case 'mooncat':
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8eda"/><stop offset="1" stop-color="#4c4b9c"/></linearGradient></defs>
+          <path d="M36 40 C22 28 10 26 6 34 C14 38 14 46 8 52 C14 56 26 52 36 44 Z" fill="#6364b8" stroke="#36357a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M55 22 C57 6 70 8 70 20 C75 12 81 16 79 25 C70 27 62 25 55 22 Z" fill="#6a6cc0" stroke="#36357a" stroke-width="1.8" stroke-linejoin="round"/>
+          <ellipse cx="64" cy="39" rx="33" ry="18" fill="url(#${gid})" stroke="#353478" stroke-width="2.2"/>
+          <ellipse cx="92" cy="38" rx="17" ry="15" fill="#7375c7" stroke="#353478" stroke-width="2.2"/>
+          <ellipse cx="66" cy="48" rx="20" ry="7" fill="#c9caff" opacity=".42"/>
+          <path d="M43 32 A9 9 0 1 0 51 46 A7.5 7.5 0 1 1 43 32 Z" fill="#ffe98a"/>
+          <path d="M105 32 Q117 42 108 58 M103 42 Q119 52 113 62 M95 25 Q106 14 114 20" fill="none" stroke="#3d3c86" stroke-width="2.2" stroke-linecap="round"/>
+          ${eye(90, 34, 3.2)}${blush(83, 44)}
+          <path d="M101 42 q4 2 6 -1" fill="none" stroke="#2f2e70" stroke-width="1.9" stroke-linecap="round"/>
+          ${spark(25, 18, 3.2, '#fff3b0')}${spark(72, 58, 2.2, '#fff3b0')}${spark(112, 26, 2.4, '#fff3b0')}`;
+        break;
+      case 'fairyel':
+        body = `
+          <path d="M21 48 C9 43 2 34 6 28 C12 34 17 38 24 41 Z" fill="#ffc4dd" stroke="#d77ea7" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M21 50 C10 51 3 57 7 62 C13 57 18 54 25 53 Z" fill="#ffe6a3" stroke="#d7a63a" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 47 C32 27 44 50 58 39 C70 30 82 44 100 35" fill="none" stroke="#8fe4c8" stroke-width="18" stroke-linecap="round"/>
+          <path d="M20 47 C32 27 44 50 58 39 C70 30 82 44 100 35" fill="none" stroke="#d5fbec" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+          <path d="M48 32 Q52 21 59 32 Z" fill="#ffc4dd" stroke="#d77ea7" stroke-width="1.6"/>
+          <path d="M73 34 Q79 25 84 39 Z" fill="#ffe6a3" stroke="#d7a63a" stroke-width="1.6"/>
+          <circle cx="36" cy="40" r="2.2" fill="#fff3b0"/><circle cx="64" cy="40" r="2" fill="#fff3b0"/><circle cx="82" cy="39" r="1.8" fill="#fff3b0"/>
+          <circle cx="100" cy="34" r="13" fill="#9deacf" stroke="#4bae91" stroke-width="2"/>
+          <path d="M109 27 Q118 20 116 28 M108 42 Q118 46 115 39" fill="none" stroke="#4bae91" stroke-width="2" stroke-linecap="round"/>
+          ${eye(103, 32, 3.1)}${blush(97, 40)}
+          <path d="M109 37 q3 1 5 -1" fill="none" stroke="#33896f" stroke-width="1.8" stroke-linecap="round"/>
+          ${spark(24, 20, 3, '#ffffff')}${spark(112, 18, 2.6, '#fff3b0')}${spark(60, 21, 2.2, '#ffffff')}`;
+        break;
+      case 'dragonkoi':
+      default:
+        body = `
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9fb8"/><stop offset="0.25" stop-color="#ffcf7a"/><stop offset="0.5" stop-color="#a7e6ae"/><stop offset="0.75" stop-color="#93ccff"/><stop offset="1" stop-color="#c3a4ff"/></linearGradient></defs>
+          <ellipse cx="60" cy="38" rx="55" ry="31" fill="#fff3a8" opacity=".22"/>
+          <path d="M34 40 C18 20 4 18 2 28 C11 34 8 44 2 52 C8 58 24 54 36 44 Z" fill="#b8d8ff" stroke="#7e9fd0" stroke-width="2" stroke-linejoin="round" opacity=".9"/>
+          <path d="M33 39 C21 26 11 24 8 31 C16 36 14 43 8 49 C14 53 24 50 34 43 Z" fill="#ffc1d6" stroke="#d77aa9" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M42 22 C44 4 60 4 62 16 C68 6 82 10 78 22 C68 27 52 26 42 22 Z" fill="#ffe48a" stroke="#d7a22d" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M54 55 C48 68 76 69 84 56 C74 59 66 57 54 55 Z" fill="#b8d8ff" stroke="#7e9fd0" stroke-width="1.8" stroke-linejoin="round"/>
+          <ellipse cx="62" cy="39" rx="37" ry="21" fill="url(#${gid})" stroke="#a36f93" stroke-width="2.3"/>
+          <ellipse cx="64" cy="48" rx="21" ry="7" fill="#ffffff" opacity=".42"/>
+          <path d="M46 30 q6 6 0 12 M56 27 q6 6 0 12 M66 28 q6 6 0 12 M47 44 q6 6 0 11 M58 44 q6 6 0 11" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".58"/>
+          <path d="M77 22 L72 9 L85 19 Z M89 21 L96 9 L99 23 Z" fill="#f6d36b" stroke="#b57f1c" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M98 38 Q113 34 117 26 M98 45 Q114 48 116 58" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M80 29 q6 -4 12 0" fill="none" stroke="#7a4a66" stroke-width="2" stroke-linecap="round"/>
+          ${eye(88, 35, 3.4)}${blush(82, 45)}
+          <path d="M100 43 q4 2 6 -1" fill="none" stroke="#8a4f77" stroke-width="1.9" stroke-linecap="round"/>
+          ${spark(23, 18, 3.4, '#fff7b0')}${spark(35, 60, 2.4, '#fff7b0')}${spark(108, 16, 2.8, '#fff7b0')}${spark(72, 62, 2.2, '#ffffff')}`;
+        break;
+    }
+    return svgWrap('0 0 120 70', f.name, halo + body);
+  }
+
+  /* ============================================================
+     Audio — fully guarded, works without AudioContext
+     ============================================================ */
+  let audioCtx = null;
+  function getAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+        const p = audioCtx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      return audioCtx;
+    } catch { return null; }
+  }
+  function tone(freq, dur = 0.08, type = 'sine', vol = 0.05, delay = 0, slideTo = null) {
+    if (!state.sound) return;
+    try {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      if (osc.frequency && osc.frequency.setValueAtTime) {
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      } else {
+        osc.frequency.value = freq;
+      }
+      if (gain.gain && gain.gain.setValueAtTime) {
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      } else {
+        gain.gain.value = vol;
+      }
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    } catch {}
+  }
+  function playSfx(name) {
+    if (!state.sound) return;
+    try {
+      switch (name) {
+        case 'click': tone(520, 0.05, 'triangle', 0.04); break;
+        case 'jump': tone(420, 0.12, 'sine', 0.05, 0, 720); break;
+        case 'jump2': tone(620, 0.12, 'sine', 0.05, 0, 1020); break;
+        case 'coin': tone(880, 0.07, 'sine', 0.04); tone(1320, 0.09, 'sine', 0.035, 0.055); break;
+        case 'star': [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.09, 'triangle', 0.04, i * 0.055)); break;
+        case 'heart': tone(680, 0.1, 'sine', 0.05); tone(900, 0.14, 'sine', 0.045, 0.09); break;
+        case 'hit': tone(180, 0.18, 'sawtooth', 0.05, 0, 90); break;
+        case 'dash': tone(300, 0.28, 'triangle', 0.05, 0, 1200); tone(900, 0.18, 'sine', 0.04, 0.08, 1500); break;
+        case 'start': [523, 659, 784].forEach((f, i) => tone(f, 0.1, 'triangle', 0.045, i * 0.07)); break;
+        case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.05, i * 0.1)); break;
+        case 'over': [494, 440, 392, 330].forEach((f, i) => tone(f, 0.16, 'sine', 0.045, i * 0.1)); break;
+        case 'cast': tone(300, 0.16, 'sine', 0.04, 0, 620); tone(760, 0.08, 'sine', 0.03, 0.2); break;
+        case 'tok': tone(700, 0.06, 'sine', 0.045); break;
+        case 'bite': tone(1040, 0.09, 'square', 0.035); tone(1040, 0.09, 'square', 0.035, 0.13); tone(1300, 0.12, 'square', 0.035, 0.26); break;
+        case 'reel': tone(500, 0.09, 'triangle', 0.04, 0, 760); break;
+        case 'catch': [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.14, 'triangle', 0.045, i * 0.08)); break;
+        case 'perfect': [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, 0.14, 'triangle', 0.045, i * 0.065)); tone(1760, 0.25, 'sine', 0.035, 0.35); break;
+        case 'miss': tone(380, 0.14, 'sine', 0.04, 0, 240); tone(240, 0.2, 'sine', 0.035, 0.12, 160); break;
+        case 'buy': [740, 988, 1240].forEach((f, i) => tone(f, 0.1, 'triangle', 0.045, i * 0.06)); break;
+        case 'equip': tone(620, 0.08, 'sine', 0.04, 0, 880); break;
+        case 'deny': tone(220, 0.12, 'square', 0.03); break;
+        case 'levelup': [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'triangle', 0.045, i * 0.08)); break;
+      }
+    } catch {}
+  }
+
+  /* ============================================================
+     DOM references & canvas setup
+     ============================================================ */
+  const runCanvas = $('run-canvas');
+  const fishCanvas = $('fish-canvas');
+  let runCtx = null;
+  let fishCtx = null;
+  try { runCtx = runCanvas.getContext('2d'); } catch { runCtx = null; }
+  try { fishCtx = fishCanvas.getContext('2d'); } catch { fishCtx = null; }
+
+  let runView = { w: 420, h: 470, dpr: 1 };
+  let fishView = { w: 420, h: 290, dpr: 1 };
+
+  function measureCanvas(canvas, ctx, fallbackW, fallbackH) {
+    let cw = 0, ch = 0;
+    try {
+      const r = canvas.getBoundingClientRect();
+      cw = r.width; ch = r.height;
+    } catch {}
+    if (!cw || !ch) {
+      cw = canvas.clientWidth || 0;
+      ch = canvas.clientHeight || 0;
+    }
+    if (!cw || !ch) return { w: fallbackW, h: fallbackH, dpr: 1 };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.max(1, Math.round(cw * dpr));
+    const ph = Math.max(1, Math.round(ch * dpr));
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+    if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: cw, h: ch, dpr };
+  }
+  function measureAll() {
+    runView = measureCanvas(runCanvas, runCtx, 420, 470);
+    fishView = measureCanvas(fishCanvas, fishCtx, 420, 290);
+  }
+
+  /* ============================================================
+     Palette + canvas helpers
+     ============================================================ */
+  const PALETTES = [
+    { skyTop: [164, 221, 250], skyMid: [211, 240, 255], skyBot: [255, 245, 224], hillFar: [182, 226, 186], hillNear: [142, 209, 153], grass: [157, 217, 137], path: [255, 242, 214], pathEdge: [235, 212, 177], tree: [112, 184, 128], treeLight: [171, 224, 168], cloud: [255, 255, 255], sun: [255, 245, 186] },
+    { skyTop: [255, 176, 148], skyMid: [255, 209, 183], skyBot: [255, 241, 214], hillFar: [214, 172, 200], hillNear: [176, 174, 154], grass: [190, 188, 130], path: [255, 229, 198], pathEdge: [224, 184, 150], tree: [170, 132, 128], treeLight: [236, 184, 172], cloud: [255, 242, 234], sun: [255, 220, 148] },
+    { skyTop: [190, 220, 255], skyMid: [233, 224, 255], skyBot: [255, 233, 243], hillFar: [208, 194, 236], hillNear: [159, 215, 181], grass: [166, 223, 163], path: [255, 236, 243], pathEdge: [238, 201, 216], tree: [241, 160, 190], treeLight: [255, 207, 222], cloud: [255, 255, 255], sun: [255, 246, 190] }
+  ];
+  function lerpColor(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  function lerpPal(a, b, t) {
+    const out = {};
+    Object.keys(a).forEach((k) => { out[k] = lerpColor(a[k], b[k], t); });
+    return out;
+  }
+  function paletteFor(prog) {
+    const p = clamp(prog, 0, 1);
+    if (p < 0.3) return PALETTES[0];
+    if (p < 0.55) return lerpPal(PALETTES[0], PALETTES[1], (p - 0.3) / 0.25);
+    if (p < 0.72) return PALETTES[1];
+    if (p < 0.92) return lerpPal(PALETTES[1], PALETTES[2], (p - 0.72) / 0.2);
+    return PALETTES[2];
+  }
+  function rgb(c, a) {
+    if (a === undefined) return `rgb(${c[0]},${c[1]},${c[2]})`;
+    return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  }
+  function rrPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+  function starPath(ctx, x, y, outer, inner, points, rot) {
+    const n = points || 5;
+    const r0 = rot || -Math.PI / 2;
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const ang = r0 + (i * Math.PI) / n;
+      const rad = i % 2 === 0 ? outer : inner;
+      const px = x + Math.cos(ang) * rad;
+      const py = y + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+  function heartPath(ctx, x, y, s) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.9);
+    ctx.bezierCurveTo(x - s * 1.25, y - s * 0.05, x - s * 0.6, y - s * 1.05, x, y - s * 0.35);
+    ctx.bezierCurveTo(x + s * 0.6, y - s * 1.05, x + s * 1.25, y - s * 0.05, x, y + s * 0.9);
+    ctx.closePath();
+  }
+
+  /* ============================================================
+     Canvas critter drawing (shared by runner + pond)
+     ============================================================ */
+  function drawCanvasShoe(ctx, shoesId) {
+    if (shoesId === 'star') {
+      ctx.fillStyle = '#6c58b8';
+      rrPath(ctx, -5.5, -7, 11, 8.5, 3.5); ctx.fill();
+      ctx.fillStyle = '#f6d36b';
+      rrPath(ctx, -6.5, -0.5, 13, 3.2, 1.6); ctx.fill();
+      ctx.fillStyle = '#ffe784';
+      starPath(ctx, 0, -3.2, 3.1, 1.35, 5, -Math.PI / 2); ctx.fill();
+    } else if (shoesId === 'wing') {
+      ctx.fillStyle = '#eef9ff';
+      ctx.beginPath(); ctx.moveTo(-5, -3); ctx.lineTo(-11, -9); ctx.lineTo(-7, -10); ctx.lineTo(-1, -4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f8fdff';
+      rrPath(ctx, -5.5, -6.5, 11, 7.5, 3.5); ctx.fill();
+      ctx.fillStyle = '#7fc2ee';
+      rrPath(ctx, -6.5, -0.6, 13, 3.2, 1.6); ctx.fill();
+      ctx.fillStyle = '#f6c94c';
+      ctx.beginPath(); ctx.arc(1.8, -3.2, 1.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#ffffff';
+      rrPath(ctx, -5.5, -6.2, 11, 7.2, 3.4); ctx.fill();
+      ctx.fillStyle = '#b8cbd9';
+      rrPath(ctx, -6.5, -0.6, 13, 3.2, 1.6); ctx.fill();
+      ctx.strokeStyle = '#68a8e0';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-1.5, -5); ctx.lineTo(2, -2); ctx.stroke();
+    }
+  }
+  function drawCanvasCritter(ctx, charId, hatId, shoesId, x, y, s, opts) {
+    const o = opts || {};
+    const c = itemById(CHARS, charId);
+    const pal = c.palette;
+    const phase = o.phase || 0;
+    const air = !!o.air;
+    const squash = o.squash || 0;
+    const blink = !!o.blink;
+    const run = o.run !== false;
+    const bob = o.bob || 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    if (squash > 0) ctx.scale(1 + 0.08 * squash, 1 - 0.12 * squash);
+    if (o.shadow !== false) {
+      ctx.fillStyle = 'rgba(55,75,55,.16)';
+      ctx.beginPath(); ctx.ellipse(0, 2, 21, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.translate(0, bob);
+
+    /* tail */
+    if (c.id === 'squirrel') {
+      const wag = Math.sin(phase * 0.9) * 1.2;
+      ctx.fillStyle = pal.body;
+      ctx.beginPath();
+      ctx.moveTo(-10, -14);
+      ctx.bezierCurveTo(-24, -14, -27 + wag, -38, -16 + wag, -48);
+      ctx.bezierCurveTo(-18 + wag, -36, -8, -29, -3, -30);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.moveTo(-14 + wag, -41); ctx.quadraticCurveTo(-20 + wag, -31, -12, -24);
+      ctx.quadraticCurveTo(-13, -33, -9, -39); ctx.closePath(); ctx.fill();
+    } else if (c.id === 'bunny') {
+      const wag = Math.sin(phase * 1.6) * 1;
+      ctx.fillStyle = pal.tail;
+      ctx.beginPath(); ctx.arc(-11 - wag * 0.3, -12, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = 1; ctx.stroke();
+    } else if (c.id === 'cat') {
+      const wag = Math.sin(phase * 1.2) * 2;
+      ctx.strokeStyle = pal.body; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-10, -13); ctx.quadraticCurveTo(-21, -18, -19 + wag, -31); ctx.stroke();
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-19 + wag * 0.6, -25); ctx.lineTo(-19 + wag, -30); ctx.stroke();
+    } else {
+      const wag = Math.sin(phase * 2.2) * 0.5;
+      ctx.strokeStyle = pal.body; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-10, -19); ctx.quadraticCurveTo(-18, -22 + wag * 4, -17, -29 + wag * 5); ctx.stroke();
+    }
+
+    /* ears behind head */
+    if (c.id === 'squirrel') {
+      ctx.fillStyle = pal.body;
+      ctx.beginPath(); ctx.arc(-7, -55, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -56, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6c9a3';
+      ctx.beginPath(); ctx.arc(-7, -55, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -56, 2.6, 0, Math.PI * 2); ctx.fill();
+    } else if (c.id === 'bunny') {
+      const tilt = air ? 0.22 : 0.06;
+      ctx.save(); ctx.translate(-5, -55); ctx.rotate(-tilt);
+      ctx.fillStyle = pal.body; ctx.beginPath(); ctx.ellipse(0, -12, 4.8, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7c5d2'; ctx.beginPath(); ctx.ellipse(0, -12, 2.3, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.translate(8, -56); ctx.rotate(tilt);
+      ctx.fillStyle = pal.body; ctx.beginPath(); ctx.ellipse(0, -12, 4.8, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7c5d2'; ctx.beginPath(); ctx.ellipse(0, -12, 2.3, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (c.id === 'cat') {
+      ctx.fillStyle = pal.body;
+      ctx.beginPath(); ctx.moveTo(-12, -51); ctx.lineTo(-7, -64); ctx.lineTo(-1, -52); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(5, -52); ctx.lineTo(11, -64); ctx.lineTo(16, -51); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f6b7cb';
+      ctx.beginPath(); ctx.moveTo(-9, -53); ctx.lineTo(-7, -59.5); ctx.lineTo(-4, -53); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(8, -53); ctx.lineTo(11, -59.5); ctx.lineTo(13, -53); ctx.closePath(); ctx.fill();
+    }
+
+    /* legs & shoes */
+    let dxA = 0, dxB = 0, liftA = 0, liftB = 0;
+    if (o.pose === 'fishing') {
+      dxA = 0; dxB = 0;
+    } else if (air) {
+      dxA = 4; dxB = -3; liftA = 4; liftB = 2;
+    } else if (run) {
+      const sw = Math.sin(phase);
+      dxA = sw * 5.5; dxB = -sw * 5.5;
+      liftA = Math.max(0, sw) * 4.5; liftB = Math.max(0, -sw) * 4.5;
+    }
+    ctx.save(); ctx.translate(-7 + dxA, -4 - liftA); drawCanvasShoe(ctx, shoesId); ctx.restore();
+    ctx.save(); ctx.translate(7 + dxB, -4 - liftB); drawCanvasShoe(ctx, shoesId); ctx.restore();
+
+    /* body */
+    ctx.fillStyle = pal.body;
+    ctx.beginPath(); ctx.ellipse(0, -21, 13.5, 15.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.belly;
+    ctx.beginPath(); ctx.ellipse(2.5, -19.5, 8.5, 11, 0, 0, Math.PI * 2); ctx.fill();
+    if (c.id === 'cat') {
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-10, -28); ctx.lineTo(-6, -27); ctx.moveTo(-11, -23); ctx.lineTo(-7, -22); ctx.stroke();
+    }
+
+    /* back/front arm (front drawn after head for fishing) */
+    if (o.pose !== 'fishing') {
+      const armSwing = air ? -7 : (run ? Math.sin(phase + Math.PI) * 3.5 : 0);
+      ctx.strokeStyle = pal.body; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(6, -26); ctx.quadraticCurveTo(10 + armSwing * 0.4, -22, 11 + armSwing, -18); ctx.stroke();
+    }
+
+    /* head */
+    ctx.fillStyle = pal.body;
+    ctx.beginPath(); ctx.arc(2, -42, 14.5, 0, Math.PI * 2); ctx.fill();
+    if (c.id === 'puppy') {
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath(); ctx.ellipse(-11, -42, 5.2, 11, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(15, -42, 5.2, 11, -0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    /* muzzle */
+    ctx.fillStyle = pal.belly;
+    ctx.beginPath(); ctx.ellipse(6, -37.5, c.id === 'puppy' ? 7.5 : 6.2, c.id === 'puppy' ? 5.6 : 4.6, 0, 0, Math.PI * 2); ctx.fill();
+    /* blush */
+    ctx.fillStyle = 'rgba(244,124,156,.35)';
+    ctx.beginPath(); ctx.arc(-6, -37, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(12.5, -37, 2.6, 0, Math.PI * 2); ctx.fill();
+    /* eyes */
+    ctx.fillStyle = '#3b3134';
+    if (blink) {
+      ctx.strokeStyle = '#3b3134'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4, -43); ctx.lineTo(0, -43); ctx.moveTo(6, -43); ctx.lineTo(10, -43); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-2, -43, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.8, -43, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-1.3, -43.8, 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8.5, -43.8, 0.85, 0, Math.PI * 2); ctx.fill();
+    }
+    /* nose + smile */
+    ctx.fillStyle = '#c56a7c';
+    ctx.beginPath(); ctx.ellipse(5.5, -38.4, 1.5, 1.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7a5148'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(5.5, -37); ctx.quadraticCurveTo(4.5, -35, 2.6, -35.8); ctx.moveTo(5.5, -37); ctx.quadraticCurveTo(6.5, -35, 8.4, -35.8); ctx.stroke();
+    if (c.id === 'cat') {
+      ctx.strokeStyle = 'rgba(90,80,110,.55)'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-4, -36.5); ctx.lineTo(-12, -38); ctx.moveTo(-4, -34.5); ctx.lineTo(-12, -33); ctx.moveTo(14, -36.5); ctx.lineTo(20, -38); ctx.moveTo(14, -34.5); ctx.lineTo(20, -33); ctx.stroke();
+    }
+
+    /* fishing arm (over body, toward rod handle) */
+    if (o.pose === 'fishing') {
+      ctx.strokeStyle = pal.body; ctx.lineWidth = 5.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(5, -26); ctx.quadraticCurveTo(11, -25, 17, -28); ctx.stroke();
+      ctx.fillStyle = pal.belly;
+      ctx.beginPath(); ctx.arc(17.5, -28, 2.9, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* hat / accessory */
+    if (hatId === 'straw') {
+      ctx.fillStyle = '#f3d88f';
+      ctx.beginPath(); ctx.ellipse(2, -53, 20, 5.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c59d52'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#f5dc99';
+      rrPath(ctx, -8, -63, 20, 11, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e57d7d';
+      ctx.fillRect(-8, -57.5, 20, 3.2);
+      ctx.fillStyle = '#f7a8bd';
+      ctx.beginPath(); ctx.arc(13, -56, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(13, -56, 1, 0, Math.PI * 2); ctx.fill();
+    } else if (hatId === 'ribbon') {
+      ctx.save(); ctx.translate(11, -54); ctx.rotate(0.15);
+      ctx.fillStyle = '#f47fa8';
+      ctx.beginPath(); ctx.ellipse(-5, 0, 5.5, 3.8, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(5, 0, 5.5, 3.8, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e85f90';
+      ctx.beginPath(); ctx.arc(0, 0, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd6e4';
+      ctx.beginPath(); ctx.arc(-0.7, -0.7, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (hatId === 'crown') {
+      ctx.fillStyle = '#f6c847';
+      ctx.beginPath();
+      ctx.moveTo(-10, -55); ctx.lineTo(-11, -67); ctx.lineTo(-3.5, -61);
+      ctx.lineTo(2, -70); ctx.lineTo(7.5, -61); ctx.lineTo(15, -67); ctx.lineTo(14, -55);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#d2991c'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#f47fa8'; ctx.beginPath(); ctx.arc(-4, -58.5, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78c9f2'; ctx.beginPath(); ctx.arc(2, -59.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f47fa8'; ctx.beginPath(); ctx.arc(8, -58.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     Runner game
+     ============================================================ */
+  const run = {
+    mode: 'idle', paused: false, t: 0,
+    distance: 0, goal: goalFor(state.level), speed: 0,
+    player: { x: 80, yOff: 0, vOff: 0, jumps: 0, onGround: true, inv: 0, squash: 0, runPhase: 0 },
+    hearts: 3, maxHearts: 3,
+    gauge: 0, fever: 0,
+    coins: 0, expBonus: 0,
+    obstacles: [], items: [], particles: [], floaters: [],
+    spawnObstacleIn: 1.4, spawnItemIn: 0.5, rippleIn: 0,
+    shake: 0, flash: 0, bgScroll: 0, lastResult: null,
+    lastCoinSfx: -1, lastHeartsKey: ''
+  };
+
+  function runU() { return clamp((runView.h || 470) / 520, 0.72, 1.25); }
+  function runGroundY() { return (runView.h || 470) * 0.80; }
+  function runPlayerX() { const W = runView.w || 420; return Math.max(58, Math.min(W * 0.21, 108)); }
+  function jumpPower() { return charDef().jump * shoesDef().jump; }
+  function chargePower() { return charDef().charge * shoesDef().charge; }
+
+  function resetRunIdle() {
+    run.mode = 'idle'; run.paused = false; run.t = 0;
+    run.distance = 0; run.goal = goalFor(state.level); run.speed = 0;
+    run.player = { x: runPlayerX(), yOff: 0, vOff: 0, jumps: 0, onGround: true, inv: 0, squash: 0, runPhase: 0 };
+    run.maxHearts = charDef().hearts;
+    run.hearts = run.maxHearts;
+    run.gauge = 0; run.fever = 0; run.coins = 0; run.expBonus = 0;
+    run.obstacles = []; run.items = []; run.particles = []; run.floaters = [];
+    run.shake = 0; run.flash = 0; run.lastResult = null;
+    setRunOverlay('idle');
+    updateRunHud(true);
+  }
+
+  function setRunOverlay(kind) {
+    const runWrap = $('run-wrap');
+    const overlay = $('run-overlay');
+    const idle = $('run-idle-card'), result = $('run-result-card'), pause = $('run-pause-card');
+    idle.hidden = kind !== 'idle';
+    result.hidden = kind !== 'result';
+    pause.hidden = kind !== 'pause';
+    overlay.classList.toggle('show', kind === 'idle' || kind === 'result' || kind === 'pause');
+    runWrap.classList.toggle('live', kind !== 'idle' && kind !== 'pause');
+    const running = run.mode === 'running' && !run.paused;
+    $('btn-jump').disabled = !running;
+    updateDashButton();
+  }
+
+  function setRunControls(running) {
+    $('btn-jump').disabled = !running;
+    updateDashButton();
+  }
+
+  function updateDashButton() {
+    const btn = $('btn-dash');
+    const running = run.mode === 'running' && !run.paused;
+    const fever = run.fever > 0;
+    const ready = running && !fever && run.gauge >= 100;
+    btn.disabled = !ready;
+    btn.classList.toggle('ready', ready);
+    btn.classList.toggle('fever', fever);
+    const fill = $('dash-fill');
+    const pct = fever ? (run.fever / FEVER_DURATION) * 100 : run.gauge;
+    if (fill) fill.style.width = `${clamp(pct, 0, 100)}%`;
+    setText($('dash-label'), fever ? '피버 타임!' : (run.gauge >= 100 ? '준비 완료!' : `충전 ${Math.floor(run.gauge)}%`));
+  }
+
+  function updateRunHearts(force) {
+    const key = `${run.hearts}/${run.maxHearts}`;
+    if (!force && key === run.lastHeartsKey) return;
+    run.lastHeartsKey = key;
+    const box = $('run-hearts');
+    if (!box) return;
+    let html = '';
+    for (let i = 0; i < run.maxHearts; i++) {
+      html += `<span class="${i < run.hearts ? '' : 'lost'}">${i < run.hearts ? '❤️' : '🤍'}</span>`;
+    }
+    box.innerHTML = html;
+    box.setAttribute('aria-label', `체력 ${run.hearts}/${run.maxHearts}`);
+  }
+
+  function updateRunHud(force) {
+    const prog = run.goal > 0 ? clamp(run.distance / run.goal, 0, 1) : 0;
+    const pct = Math.round(prog * 1000) / 10;
+    setText($('run-dist'), `${Math.floor(clamp(run.distance, 0, run.goal))}m`);
+    setText($('run-goal'), `골인 ${run.goal}m`);
+    const fill = $('run-progress-fill');
+    if (fill) fill.style.width = `${pct}%`;
+    const dot = $('run-progress-dot');
+    if (dot) dot.style.left = `${clamp(pct, 0, 100)}%`;
+    const wrap = $('run-wrap');
+    if (wrap) wrap.classList.toggle('fever', run.fever > 0 && run.mode === 'running');
+    updateRunHearts(force);
+    updateDashButton();
+    if (force) {
+      const idle = $('run-idle-card');
+      if (idle) idle.classList.toggle('show', run.mode === 'idle');
+    }
+  }
+
+  function renderRunIdleInfo() {
+    const goal = goalFor(state.level);
+    setText($('run-best-idle'), `${Math.floor(state.best)}m`);
+    setText($('run-lv-idle'), String(state.level));
+    setText($('run-goal-idle'), `${goal}m`);
+    setText($('run-idle-goal-word'), `${goal}m`);
+    $('run-goal').textContent = `골인 ${goal}m`;
+  }
+
+  function startRun() {
+    const char = charDef();
+    run.mode = 'running'; run.paused = false; run.t = 0;
+    run.distance = 0; run.goal = goalFor(state.level);
+    run.maxHearts = char.hearts; run.hearts = run.maxHearts;
+    run.gauge = 0; run.fever = 0; run.coins = 0; run.expBonus = 0;
+    run.obstacles = []; run.items = []; run.particles = []; run.floaters = [];
+    run.player = { x: runPlayerX(), yOff: 0, vOff: 0, jumps: 0, onGround: true, inv: 0, squash: 0, runPhase: 0 };
+    run.spawnObstacleIn = 1.5; run.spawnItemIn = 0.5;
+    run.shake = 0; run.flash = 0; run.lastResult = null; run.lastCoinSfx = -1;
+    setRunOverlay('running');
+    updateRunHud(true);
+    playSfx('start');
+  }
+
+  function jump() {
+    if (run.mode !== 'running' || run.paused) return;
+    const p = run.player;
+    if (p.jumps >= 2) return;
+    const U = runU();
+    const power = jumpPower();
+    if (p.jumps === 0) {
+      p.vOff = 980 * U * power;
+      p.jumps = 1;
+      p.squash = 0;
+      p.onGround = false;
+      addDust(p.x, runGroundY(), 4, U);
+      playSfx('jump');
+    } else {
+      p.vOff = 860 * U * power;
+      p.jumps = 2;
+      p.onGround = false;
+      const gy = runGroundY() - p.yOff;
+      addSparkBurst(p.x, gy - 8 * U, '#bfe9ff', 7, U);
+      playSfx('jump2');
+    }
+  }
+
+  function tryDash() {
+    if (run.mode !== 'running' || run.paused) return;
+    if (run.fever > 0 || run.gauge < 100) return;
+    const U = runU();
+    run.fever = FEVER_DURATION;
+    run.flash = 0.28;
+    playSfx('dash');
+    vibrate(45);
+    const gy = runGroundY() - run.player.yOff - 30 * U;
+    addSparkBurst(run.player.x, gy, '#ffe07a', 14, U);
+    updateDashButton();
+  }
+
+  function addDust(x, y, n, U) {
+    for (let i = 0; i < n; i++) {
+      run.particles.push({
+        x: x - 8 * U + rand(-6, 10) * U, y: y - 2 * U,
+        vx: -(run.speed || 60) * 0.12 + rand(-25, 10) * U, vy: rand(-55, -15) * U,
+        life: rand(0.35, 0.6), max: 0.6, size: rand(2.5, 4.5) * U,
+        color: 'rgba(255,250,235,.85)', kind: 'dot', rot: 0, vr: 0, grav: 90 * U
+      });
+    }
+  }
+  function addBurst(x, y, color, n, U) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), sp = rand(45, 165) * U;
+      run.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30 * U,
+        life: rand(0.35, 0.7), max: 0.7, size: rand(2.2, 4.2) * U,
+        color, kind: i % 3 === 0 ? 'star' : 'dot', rot: rand(0, 6), vr: rand(-4, 4), grav: 170 * U
+      });
+    }
+  }
+  function addSparkBurst(x, y, color, n, U) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), sp = rand(30, 120) * U;
+      run.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: rand(0.3, 0.55), max: 0.55, size: rand(1.8, 3.4) * U,
+        color, kind: 'spark', rot: rand(0, 6), vr: rand(-3, 3), grav: 60 * U
+      });
+    }
+  }
+  function addFloater(text, x, y, color) {
+    run.floaters.push({ text, x, y, life: 0.9, max: 0.9, color: color || '#a56b00' });
+  }
+
+  function spawnObstacle(U) {
+    const W = runView.w || 420;
+    const kinds = [
+      { type: 'log', w: 58, h: 34 },
+      { type: 'thorn', w: 58, h: 38 },
+      { type: 'fence', w: 66, h: 42 }
+    ];
+    const k = kinds[Math.floor(Math.random() * kinds.length)];
+    const prog = clamp(run.distance / run.goal, 0, 1);
+    run.obstacles.push({
+      type: k.type, x: W + 56 * U + rand(0, 26) * U,
+      w: k.w * U, h: k.h * U, seed: Math.random(), hit: false
+    });
+    run.spawnObstacleIn = (1.02 + Math.random() * 0.5) * Math.max(0.8, 1 - prog * 0.22);
+  }
+
+  function spawnItemPattern(U) {
+    const W = runView.w || 420;
+    const groundY = runGroundY();
+    const startX = W + 52 * U;
+    const roll = Math.random();
+    if (run.hearts < run.maxHearts && roll < 0.14) {
+      run.items.push({ type: 'heart', x: startX + 40 * U, y: groundY - rand(95, 130) * U, r: 13 * U, phase: rand(0, 6.28), taken: false });
+      return;
+    }
+    if (roll < 0.34) {
+      run.items.push({ type: 'star', x: startX + 26 * U, y: groundY - rand(102, 136) * U, r: 14 * U, phase: rand(0, 6.28), taken: false });
+      return;
+    }
+    if (Math.random() < 0.5) {
+      const n = 3 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) {
+        run.items.push({ type: 'coin', x: startX + i * 34 * U, y: groundY - 32 * U, r: 11 * U, phase: i * 0.7, taken: false });
+      }
+    } else {
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const h = (40 + Math.sin(t * Math.PI) * 92) * U;
+        run.items.push({ type: 'coin', x: startX + t * 152 * U, y: groundY - h, r: 11 * U, phase: i * 0.6, taken: false });
+      }
+    }
+  }
+
+  function collectItem(it, U, chargeMult) {
+    if (it.taken) return;
+    it.taken = true;
+    if (it.type === 'coin') {
+      run.coins += 1;
+      if (run.fever <= 0) run.gauge = Math.min(100, run.gauge + 1.6 * chargeMult);
+      if (run.t - run.lastCoinSfx > 0.045) { run.lastCoinSfx = run.t; playSfx('coin'); }
+      addSparkBurst(it.x, it.y, '#ffd45e', 4, U);
+    } else if (it.type === 'star') {
+      run.coins += 2;
+      run.expBonus += 4;
+      if (run.fever <= 0) run.gauge = Math.min(100, run.gauge + 8 * chargeMult);
+      playSfx('star');
+      addFloater('+2 코인', it.x, it.y - 8 * U, '#8a5a05');
+      addSparkBurst(it.x, it.y, '#ffe066', 10, U);
+    } else if (it.type === 'heart') {
+      if (run.hearts < run.maxHearts) {
+        run.hearts += 1;
+        addFloater('+하트', it.x, it.y - 8 * U, '#c94258');
+        updateRunHearts(true);
+      } else {
+        run.coins += 3;
+        addFloater('+3 코인', it.x, it.y - 8 * U, '#8a5a05');
+      }
+      playSfx('heart');
+      addBurst(it.x, it.y, '#ff9fb8', 8, U);
+    }
+  }
+
+  function updateRunParticles(dt) {
+    const U = runU();
+    for (let i = run.particles.length - 1; i >= 0; i--) {
+      const p = run.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { run.particles.splice(i, 1); continue; }
+      p.vy += (p.grav || 120 * U) * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += (p.vr || 0) * dt;
+    }
+    for (let i = run.floaters.length - 1; i >= 0; i--) {
+      const f = run.floaters[i];
+      f.life -= dt;
+      f.y -= 38 * dt;
+      if (f.life <= 0) run.floaters.splice(i, 1);
+    }
+  }
+
+  function updateRun(dt) {
+    const U = runU();
+    run.t += dt;
+    if (run.shake > 0) run.shake = Math.max(0, run.shake - dt * 2.2);
+    if (run.flash > 0) run.flash = Math.max(0, run.flash - dt * 2.4);
+    updateRunParticles(dt);
+
+    if (run.mode === 'idle') {
+      run.bgScroll += 26 * U * dt;
+      run.player.x = runPlayerX();
+      run.player.runPhase += dt * 6.5;
+      run.player.yOff = Math.max(0, run.player.yOff);
+      updateRunHud(false);
+      return;
+    }
+    if (run.mode === 'paused') return;
+    if (run.mode === 'finished' || run.mode === 'over') {
+      run.player.runPhase += dt * 2;
+      updateRunHud(false);
+      return;
+    }
+    if (run.mode !== 'running') return;
+    if (run.paused) return;
+
+    const p = run.player;
+    const groundY = runGroundY();
+    const chargeMult = chargePower();
+    const prog = clamp(run.distance / run.goal, 0, 1);
+
+    if (run.fever > 0) {
+      run.fever = Math.max(0, run.fever - dt);
+      run.gauge = Math.max(0, run.gauge - (100 / FEVER_DURATION) * dt);
+      if (run.fever <= 0) { run.fever = 0; run.gauge = 0; }
+    } else {
+      run.gauge = Math.min(100, run.gauge + 2.2 * chargeMult * dt);
+    }
+
+    const baseSpeed = (315 + 85 * prog) * U;
+    const sp = baseSpeed * (run.fever > 0 ? 1.45 : 1);
+    run.speed = sp;
+    run.bgScroll += sp * dt;
+    run.distance += (sp / (PPM * U)) * dt;
+
+    p.x = runPlayerX();
+    if (p.yOff > 0 || p.vOff > 0) {
+      p.vOff -= 2900 * U * dt;
+      p.yOff += p.vOff * dt;
+      if (p.yOff <= 0) {
+        p.yOff = 0; p.vOff = 0; p.onGround = true; p.jumps = 0; p.squash = 1;
+        addDust(p.x, groundY, 5, U);
+      }
+    } else {
+      p.onGround = true;
+    }
+    p.runPhase += dt * (11 + prog * 4);
+    if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 6);
+    if (p.inv > 0) p.inv = Math.max(0, p.inv - dt);
+
+    run.spawnObstacleIn -= dt;
+    while (run.spawnObstacleIn <= 0) {
+      spawnObstacle(U);
+      if (run.spawnObstacleIn <= 0) run.spawnObstacleIn += 0.6;
+    }
+    run.spawnItemIn -= dt;
+    while (run.spawnItemIn <= 0) {
+      spawnItemPattern(U);
+      run.spawnItemIn += 0.74 + Math.random() * 0.48;
+    }
+
+    for (let i = 0; i < run.obstacles.length; i++) run.obstacles[i].x -= sp * dt;
+    for (let i = 0; i < run.items.length; i++) run.items[i].x -= sp * dt;
+
+    if (run.distance >= run.goal) {
+      run.distance = run.goal;
+      endRun(true);
+      return;
+    }
+
+    /* collisions: player vs obstacles */
+    const pcx = p.x;
+    const pcy = groundY - 34 * U - p.yOff;
+    const pLeft = pcx - 15 * U, pRight = pcx + 15 * U;
+    const pTop = pcy - 25 * U, pBot = pcy + 25 * U;
+    for (let i = 0; i < run.obstacles.length; i++) {
+      const o = run.obstacles[i];
+      if (o.hit) continue;
+      const oLeft = o.x + o.w * 0.14, oRight = o.x + o.w * 0.86;
+      const oTop = groundY - o.h * 0.92, oBot = groundY;
+      if (pRight > oLeft && pLeft < oRight && pBot > oTop && pTop < oBot) {
+        if (run.fever > 0) {
+          o.hit = true;
+          addSparkBurst(o.x + o.w / 2, groundY - o.h / 2, '#ffe07a', 7, U);
+          continue;
+        }
+        if (p.inv <= 0) {
+          o.hit = true;
+          run.hearts = Math.max(0, run.hearts - 1);
+          p.inv = 1.35; run.shake = 0.4; run.flash = 0.22;
+          playSfx('hit'); vibrate(60);
+          addBurst(pcx, pcy, '#ff8fa3', 12, U);
+          updateRunHearts(true);
+          if (run.hearts <= 0) { endRun(false); return; }
+        }
+      }
+    }
+
+    /* items: magnet in fever, collect */
+    const reachBase = 26 * U;
+    for (let i = 0; i < run.items.length; i++) {
+      const it = run.items[i];
+      if (it.taken) continue;
+      if (run.fever > 0) {
+        const dx = pcx - it.x, dy = pcy - it.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 215 * U) {
+          const pull = Math.min(d, 660 * U * dt);
+          it.x += (dx / d) * pull;
+          it.y += (dy / d) * pull;
+        }
+      }
+      const dx = pcx - it.x, dy = pcy - it.y;
+      const rr = it.r + reachBase;
+      if (dx * dx + dy * dy <= rr * rr) collectItem(it, U, chargeMult);
+    }
+
+    run.obstacles = run.obstacles.filter((o) => o.x + o.w > -70 * U);
+    run.items = run.items.filter((it) => !it.taken && it.x > -70 * U);
+
+    updateRunHud(false);
+  }
+
+  function endRun(win) {
+    if (run.mode !== 'running') return;
+    run.mode = win ? 'finished' : 'over';
+    run.paused = false;
+    const dist = Math.floor(win ? run.goal : clamp(run.distance, 0, run.goal));
+    const bonusCoins = win ? Math.round(45 + run.goal * 0.1) : Math.floor(dist * 0.06);
+    const totalCoins = run.coins + bonusCoins;
+    const expTotal = (win ? Math.round(32 + run.goal * 0.05) : Math.floor(dist * 0.06)) + run.expBonus;
+
+    state.coins += totalCoins;
+    saveCoins();
+    const newBest = dist > state.best;
+    if (newBest) { state.best = dist; saveBest(); }
+    const lvUps = gainExp(expTotal);
+    let levelBonus = 0;
+    if (lvUps > 0) {
+      levelBonus = lvUps * 30;
+      state.coins += levelBonus;
+      saveCoins();
+      playSfx('levelup');
+    }
+    const shownCoins = totalCoins + levelBonus;
+
+    run.lastResult = { win, dist, totalCoins: shownCoins, expTotal, newBest, lvUps, level: state.level, best: state.best };
+    const U = runU();
+    if (win) {
+      playSfx('win');
+      vibrate(50);
+      const gy = runGroundY();
+      for (let i = 0; i < 26; i++) {
+        const a = rand(-Math.PI, 0), sp = rand(120, 320) * U;
+        run.particles.push({
+          x: runPlayerX() + rand(-30, 30) * U, y: gy - rand(20, 70) * U,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: rand(0.7, 1.3), max: 1.3, size: rand(3, 6) * U,
+          color: ['#ff9fb8', '#ffe07a', '#9ee2b0', '#9ec9ff', '#c8a8ff'][i % 5],
+          kind: i % 2 ? 'rect' : 'star', rot: rand(0, 6), vr: rand(-5, 5), grav: 260 * U
+        });
+      }
+    } else {
+      playSfx('over');
+    }
+
+    /* fill result overlay */
+    $('run-res-emoji').textContent = win ? '🎉' : '🌷';
+    $('run-res-title').textContent = win ? '골인!' : '오늘은 여기까지!';
+    $('run-res-sub').innerHTML = win
+      ? `동화 공원 <b>${run.goal}m</b> 코스를 멋지게 완주했어요!`
+      : `<b>${dist}m</b> 만큼 달렸어요. 모은 코인은 쏙쏙 챙겨 둘게요!`;
+    $('run-res-dist').textContent = `${dist}m`;
+    $('run-res-coins').textContent = `+${shownCoins}`;
+    $('run-res-exp').textContent = `+${expTotal}`;
+    $('run-res-best').textContent = `${Math.floor(state.best)}m`;
+    const nb = $('run-res-newbest');
+    nb.hidden = !newBest;
+    const lv = $('run-res-lvup');
+    if (lvUps > 0) {
+      lv.hidden = false;
+      lv.innerHTML = `🎊 레벨 업! Lv.${state.level} · 새 코스 <b>${goalFor(state.level)}m</b> 개방!<br>레벨업 보너스 🪙 +${levelBonus}`;
+    } else {
+      lv.hidden = true;
+    }
+
+    setRunOverlay('result');
+    updateRunHud(true);
+    renderTopbar();
+    renderRunIdleInfo();
+  }
+
+  /* ------ Runner drawing ------ */
+  function drawCloud(ctx, x, y, s, color) {
+    ctx.fillStyle = rgb(color, 0.9);
+    ctx.beginPath();
+    ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
+    ctx.arc(x + 18 * s, y - 7 * s, 20 * s, 0, Math.PI * 2);
+    ctx.arc(x + 40 * s, y, 15 * s, 0, Math.PI * 2);
+    ctx.fill();
+    rrPath(ctx, x - 6 * s, y - 2 * s, 54 * s, 17 * s, 8 * s);
+    ctx.fill();
+  }
+  function drawHillLayer(ctx, W, groundY, U, shift, offset, amp, wave, color) {
+    ctx.fillStyle = rgb(color);
+    ctx.beginPath();
+    ctx.moveTo(-10, groundY + 12 * U);
+    const step = Math.max(12, W / 28);
+    for (let x = -10; x <= W + step; x += step) {
+      const y = groundY - offset - amp * 0.5 - Math.sin((x + shift) / wave * Math.PI * 2) * amp * 0.5;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W + 10, groundY + 20 * U);
+    ctx.lineTo(-10, groundY + 20 * U);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function drawScenicTrees(ctx, W, groundY, U, scroll, pal) {
+    const gap = 184 * U;
+    const shift = ((scroll % gap) + gap) % gap;
+    const baseK = Math.floor(scroll / gap);
+    let i = 0;
+    for (let x = -shift - gap; x < W + gap; x += gap) {
+      const k = baseK + i;
+      const scale = (k % 2 === 0 ? 1.12 : 0.94) * U;
+      const tx = x + 30 * U;
+      const ty = groundY + 2 * U;
+      // trunk
+      ctx.fillStyle = '#a97b58';
+      rrPath(ctx, tx - 6 * scale, ty - 50 * scale, 12 * scale, 52 * scale, 5 * scale);
+      ctx.fill();
+      // canopy
+      ctx.fillStyle = rgb(pal.tree);
+      ctx.beginPath();
+      ctx.arc(tx, ty - 78 * scale, 28 * scale, 0, Math.PI * 2);
+      ctx.arc(tx - 23 * scale, ty - 61 * scale, 19 * scale, 0, Math.PI * 2);
+      ctx.arc(tx + 22 * scale, ty - 62 * scale, 21 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rgb(pal.treeLight);
+      ctx.beginPath();
+      ctx.arc(tx - 8 * scale, ty - 86 * scale, 15 * scale, 0, Math.PI * 2);
+      ctx.arc(tx + 12 * scale, ty - 75 * scale, 11 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      i++;
+    }
+  }
+  function drawBalloon(ctx, W, H, U, scroll, t) {
+    const span = W + 150 * U;
+    const bx = (((W * 0.4 - scroll * 0.045) % span) + span) % span - 62 * U;
+    const by = H * 0.25 + Math.sin(t * 0.9) * 5 * U;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(0.88 * U, 0.88 * U);
+    ctx.strokeStyle = 'rgba(120,100,80,.55)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-6, 14); ctx.lineTo(-4, 24); ctx.moveTo(6, 14); ctx.lineTo(4, 24); ctx.stroke();
+    ctx.fillStyle = '#c69362';
+    rrPath(ctx, -7, 23, 14, 9, 3); ctx.fill();
+    ctx.fillStyle = '#a87648';
+    rrPath(ctx, -8, 23, 16, 3.5, 1.75); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#ffb3c7'; ctx.fillRect(-20, -24, 40, 48);
+    ctx.fillStyle = '#ffe3a3'; ctx.fillRect(-6, -24, 12, 48);
+    ctx.fillStyle = '#a9d8ff'; ctx.fillRect(6, -24, 14, 48);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.ellipse(-6, -8, 4, 7, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawBirds(ctx, W, H, U, scroll, t) {
+    const birds = [[0.28, 0.19, 1.0], [0.35, 0.16, 0.8], [0.74, 0.31, 0.75]];
+    ctx.strokeStyle = 'rgba(88,112,120,.45)';
+    ctx.lineWidth = 2 * U; ctx.lineCap = 'round';
+    for (let i = 0; i < birds.length; i++) {
+      const b = birds[i];
+      const span = W + 130 * U;
+      const rawX = b[0] * W - scroll * 0.03 + i * 30 * U;
+      const x = ((rawX % span) + span) % span - 55 * U;
+      const y = b[1] * H + Math.sin(t * 1.3 + i * 2.1) * 4 * U;
+      const bs = b[2] * U;
+      const wing = (3.4 + Math.sin(t * 5 + i * 2.4) * 1.5) * bs;
+      ctx.beginPath();
+      ctx.moveTo(x - 8 * bs, y - wing * 0.3);
+      ctx.quadraticCurveTo(x - 3 * bs, y - wing, x, y);
+      ctx.quadraticCurveTo(x + 3 * bs, y - wing, x + 8 * bs, y - wing * 0.3);
+      ctx.stroke();
+    }
+  }
+  function drawBackground(ctx, W, H, groundY, U, prog, scroll, t) {
+    const pal = paletteFor(prog);
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY + 30 * U);
+    sky.addColorStop(0, rgb(pal.skyTop));
+    sky.addColorStop(0.55, rgb(pal.skyMid));
+    sky.addColorStop(1, rgb(pal.skyBot));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    /* sun glow */
+    const sx = W * 0.78, sy = H * 0.18;
+    const glow = ctx.createRadialGradient(sx, sy, 3, sx, sy, 86 * U);
+    glow.addColorStop(0, rgb(pal.sun, 0.95));
+    glow.addColorStop(0.4, rgb(pal.sun, 0.4));
+    glow.addColorStop(1, rgb(pal.sun, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sx, sy, 86 * U, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = rgb(pal.sun);
+    ctx.beginPath(); ctx.arc(sx, sy, 23 * U, 0, Math.PI * 2); ctx.fill();
+
+    /* clouds */
+    const clouds = [
+      { x: 0.02, y: 0.12, s: 1.08, v: 0.05 },
+      { x: 0.36, y: 0.06, s: 0.78, v: 0.032 },
+      { x: 0.62, y: 0.24, s: 0.92, v: 0.045 },
+      { x: 0.22, y: 0.3, s: 0.64, v: 0.03 },
+      { x: 0.84, y: 0.14, s: 0.7, v: 0.038 },
+      { x: 0.52, y: 0.36, s: 0.5, v: 0.025 }
+    ];
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      const span = W + 180 * U;
+      const raw = c.x * W + 30 * U - scroll * c.v;
+      const cx = ((raw % span) + span) % span - 80 * U;
+      drawCloud(ctx, cx, c.y * H, c.s * U, pal.cloud);
+    }
+
+    /* birds + drifting hot-air balloon */
+    if (prog < 0.72) {
+      drawBirds(ctx, W, H, U, scroll, t);
+      drawBalloon(ctx, W, H, U, scroll, t);
+    }
+
+    /* hills */
+    drawHillLayer(ctx, W, groundY, U, scroll * 0.09, 54 * U, 20 * U, 170 * U, pal.hillFar);
+    drawScenicTrees(ctx, W, groundY, U, scroll * 0.28, pal);
+    drawHillLayer(ctx, W, groundY, U, scroll * 0.18, 26 * U, 16 * U, 250 * U, pal.hillNear);
+
+    /* ground */
+    ctx.fillStyle = rgb(pal.grass);
+    ctx.fillRect(0, groundY, W, H - groundY);
+    const pathH = Math.min(48 * U, Math.max(30 * U, (H - groundY) * 0.72));
+    ctx.fillStyle = rgb(pal.path);
+    ctx.fillRect(0, groundY, W, pathH);
+    ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillRect(0, groundY, W, 3 * U);
+    ctx.fillStyle = rgb(pal.pathEdge);
+    ctx.fillRect(0, groundY + pathH - 3.5 * U, W, 3.5 * U);
+
+    /* dashed lane sparkle */
+    const off = ((scroll % (64 * U)) + 64 * U) % (64 * U);
+    ctx.strokeStyle = 'rgba(255,255,255,.78)';
+    ctx.lineWidth = 3.5 * U;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([13 * U, 21 * U]);
+    ctx.beginPath();
+    ctx.moveTo(-off - 20 * U, groundY + pathH * 0.52);
+    ctx.lineTo(W + 30 * U, groundY + pathH * 0.52);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* little twinkling stars on the path */
+    const tGap = 88 * U;
+    const tOff = ((scroll * 1.05) % tGap + tGap) % tGap;
+    ctx.strokeStyle = 'rgba(255,255,255,.82)';
+    ctx.lineWidth = 1.6 * U;
+    ctx.lineCap = 'round';
+    for (let x = -tOff; x < W + tGap; x += tGap) {
+      const sy = groundY + pathH * 0.26;
+      ctx.beginPath();
+      ctx.moveTo(x - 4 * U, sy); ctx.lineTo(x + 4 * U, sy);
+      ctx.moveTo(x, sy - 4 * U); ctx.lineTo(x, sy + 4 * U);
+      ctx.stroke();
+    }
+
+    /* little flowers on the grass below the path */
+    const gap = 120 * U;
+    const shift = ((scroll * 0.85) % gap + gap) % gap;
+    let fi = 0;
+    for (let x = -shift - gap; x < W + gap; x += gap) {
+      const fy = groundY + pathH + (9 + (fi % 2) * 8) * U;
+      if (fy < H - 3 * U) {
+        ctx.fillStyle = fi % 3 === 0 ? '#fff3b0' : (fi % 3 === 1 ? '#ffc1d6' : '#ffffff');
+        ctx.beginPath(); ctx.arc(x + 16 * U, fy, 3 * U, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.7)';
+        ctx.beginPath(); ctx.arc(x + 24 * U, fy - 5 * U, 1.8 * U, 0, Math.PI * 2); ctx.fill();
+      }
+      fi++;
+    }
+
+    /* floating petals / sparkles */
+    if (prog > 0.6) {
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const px = ((i * 97 + 31 + scroll * 0.32) % (W + 40)) - 20;
+        const py = ((i * 53 + t * (24 + (i % 4) * 8)) % (H * 0.82));
+        const rot = t * 1.6 + i;
+        ctx.save();
+        ctx.translate(px, py + Math.sin(t * 2 + i) * 8);
+        ctx.rotate(rot);
+        ctx.fillStyle = i % 2 ? 'rgba(255,183,208,.75)' : 'rgba(255,214,229,.7)';
+        ctx.beginPath(); ctx.ellipse(0, 0, 5 * U, 2.6 * U, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      for (let i = 0; i < 9; i++) {
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + i * 1.3));
+        const px = ((i * 83 + 45 - scroll * 0.2) % (W + 30) + (W + 30)) % (W + 30) - 15;
+        const py = H * (0.12 + (i % 5) * 0.13);
+        ctx.fillStyle = `rgba(255,255,255,${0.5 * tw})`;
+        ctx.beginPath(); ctx.arc(px, py, (1.4 + tw * 1.4) * U, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    return pal;
+  }
+
+  function drawObstacle(ctx, o, groundY, U) {
+    const x = o.x, w = o.w, h = o.h, y = groundY;
+    if (o.type === 'log') {
+      ctx.fillStyle = '#a9734a';
+      rrPath(ctx, x, y - h, w, h, h * 0.42); ctx.fill();
+      ctx.strokeStyle = '#7d5233'; ctx.lineWidth = 2 * U; ctx.stroke();
+      ctx.fillStyle = '#c99564';
+      ctx.beginPath(); ctx.ellipse(x + w * 0.16, y - h * 0.5, w * 0.09, h * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#8e603d'; ctx.lineWidth = 1.5 * U;
+      ctx.beginPath(); ctx.ellipse(x + w * 0.16, y - h * 0.5, w * 0.045, h * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#8ecf8e';
+      ctx.beginPath(); ctx.ellipse(x + w * 0.68, y - h - 2 * U, 8 * U, 4 * U, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6bb872';
+      ctx.beginPath(); ctx.ellipse(x + w * 0.78, y - h, 6 * U, 3 * U, 0.4, 0, Math.PI * 2); ctx.fill();
+    } else if (o.type === 'thorn') {
+      ctx.fillStyle = '#6fbf78';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.28, y - h * 0.42, h * 0.4, 0, Math.PI * 2);
+      ctx.arc(x + w * 0.55, y - h * 0.55, h * 0.45, 0, Math.PI * 2);
+      ctx.arc(x + w * 0.8, y - h * 0.36, h * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4f9f63';
+      for (let i = 0; i < 5; i++) {
+        const bx = x + w * (0.12 + i * 0.19);
+        const bh = h * (i % 2 === 0 ? 0.8 : 0.62);
+        ctx.beginPath();
+        ctx.moveTo(bx - 5 * U, y - h * 0.34);
+        ctx.lineTo(bx, y - bh);
+        ctx.lineTo(bx + 5 * U, y - h * 0.34);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#ff9fb8';
+      ctx.beginPath(); ctx.arc(x + w * 0.36, y - h * 0.55, 3 * U, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + w * 0.72, y - h * 0.44, 3 * U, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#f5e4c3';
+      ctx.strokeStyle = '#c8a878'; ctx.lineWidth = 2 * U;
+      rrPath(ctx, x + 4 * U, y - h, 8 * U, h, 3 * U); ctx.fill(); ctx.stroke();
+      rrPath(ctx, x + w - 12 * U, y - h, 8 * U, h, 3 * U); ctx.fill(); ctx.stroke();
+      rrPath(ctx, x, y - h * 0.8, w, 7 * U, 3 * U); ctx.fill(); ctx.stroke();
+      rrPath(ctx, x, y - h * 0.42, w, 7 * U, 3 * U); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f2a8c0';
+      ctx.beginPath(); ctx.arc(x + w * 0.5, y - h * 0.62, 3.2 * U, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawRunItem(ctx, it, U, t) {
+    ctx.save();
+    const bobY = it.type === 'coin' ? Math.sin(t * 3 + it.phase) * 2 * U : Math.sin(t * 2.6 + it.phase) * 2.6 * U;
+    ctx.translate(it.x, it.y + bobY);
+    if (it.type === 'coin') {
+      const spin = Math.abs(Math.cos(t * 4.2 + it.phase));
+      ctx.fillStyle = 'rgba(255,224,120,.28)';
+      ctx.beginPath(); ctx.arc(0, 0, it.r * 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd35a';
+      ctx.beginPath(); ctx.ellipse(0, 0, Math.max(2 * U, it.r * (0.45 + 0.55 * spin)), it.r, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d99a1f'; ctx.lineWidth = 2 * U; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.beginPath(); ctx.ellipse(-it.r * 0.14, -it.r * 0.24, Math.max(1 * U, it.r * 0.2 * spin), it.r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (it.type === 'star') {
+      const rot = t * 1.2 + it.phase;
+      ctx.fillStyle = 'rgba(255,240,140,.3)';
+      ctx.beginPath(); ctx.arc(0, 0, it.r * 1.6, 0, Math.PI * 2); ctx.fill();
+      starPath(ctx, 0, 0, it.r, it.r * 0.5, 5, rot);
+      ctx.fillStyle = '#ffe06a'; ctx.fill();
+      ctx.strokeStyle = '#d9a51f'; ctx.lineWidth = 2 * U; ctx.stroke();
+      ctx.fillStyle = '#6f5414';
+      ctx.beginPath(); ctx.arc(-it.r * 0.22, -it.r * 0.05, 1.5 * U, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(it.r * 0.22, -it.r * 0.05, 1.5 * U, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6f5414'; ctx.lineWidth = 1.1 * U; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, it.r * 0.1, it.r * 0.18, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    } else {
+      const pulse = 1 + Math.sin(t * 5 + it.phase) * 0.08;
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = 'rgba(255,150,180,.25)';
+      ctx.beginPath(); ctx.arc(0, 0, it.r * 1.55, 0, Math.PI * 2); ctx.fill();
+      heartPath(ctx, 0, 0, it.r * 0.9);
+      ctx.fillStyle = '#ff7f9f'; ctx.fill();
+      ctx.strokeStyle = '#d95472'; ctx.lineWidth = 2 * U; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.65)';
+      ctx.beginPath(); ctx.arc(-it.r * 0.28, -it.r * 0.28, it.r * 0.18, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRunnerPlayer(ctx, U, groundY) {
+    const p = run.player;
+    const feetY = groundY - p.yOff;
+    const hFactor = clamp(1 - p.yOff / (260 * U), 0.42, 1);
+    ctx.fillStyle = `rgba(70,90,65,${0.17 * hFactor})`;
+    ctx.beginPath(); ctx.ellipse(p.x, groundY - 1 * U, 23 * U * hFactor, 6.2 * U * hFactor, 0, 0, Math.PI * 2); ctx.fill();
+    if (p.inv > 0 && run.mode === 'running' && Math.floor(p.inv * 16) % 2 === 0) return;
+    if (run.fever > 0) {
+      const fy = feetY - 30 * U;
+      const aura = ctx.createRadialGradient(p.x, fy, 4 * U, p.x, fy, 58 * U);
+      aura.addColorStop(0, 'rgba(255,246,170,.58)');
+      aura.addColorStop(0.55, 'rgba(255,170,220,.3)');
+      aura.addColorStop(1, 'rgba(160,200,255,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(p.x, fy, 58 * U, 0, Math.PI * 2); ctx.fill();
+      const cols = ['rgba(255,140,170,.35)', 'rgba(255,205,120,.32)', 'rgba(150,225,170,.3)', 'rgba(150,190,255,.28)'];
+      for (let i = 1; i <= 4; i++) {
+        ctx.fillStyle = cols[i - 1];
+        ctx.beginPath();
+        ctx.arc(p.x - i * 14 * U, feetY - 28 * U + Math.sin(run.t * 10 + i) * 5 * U, (12 - i * 1.8) * U, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const air = p.yOff > 0.6;
+    const blink = (run.t % 3.6) < 0.11 && run.mode !== 'idle';
+    const bob = (run.mode === 'running' && !air) ? -Math.abs(Math.sin(p.runPhase)) * 1.6 : (air ? 0 : Math.sin(run.t * 2.4) * 0.8);
+    drawCanvasCritter(ctx, state.equip.char, state.equip.hat, state.equip.shoes, p.x, feetY, 1.16 * U, {
+      phase: p.runPhase, air, squash: p.squash, blink,
+      run: run.mode === 'running' || run.mode === 'idle', bob, shadow: false
+    });
+  }
+
+  function drawRun() {
+    const ctx = runCtx;
+    if (!ctx) return;
+    const W = runView.w || 420, H = runView.h || 470;
+    const U = runU();
+    const groundY = runGroundY();
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (run.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * 9 * run.shake * U, (Math.random() - 0.5) * 7 * run.shake * U);
+    }
+    const prog = run.mode === 'idle' ? 0 : clamp(run.distance / run.goal, 0, 1);
+    drawBackground(ctx, W, H, groundY, U, prog, run.bgScroll, run.t);
+
+    /* obstacles */
+    for (let i = 0; i < run.obstacles.length; i++) drawObstacle(ctx, run.obstacles[i], groundY, U);
+
+    /* items */
+    for (let i = 0; i < run.items.length; i++) drawRunItem(ctx, run.items[i], U, run.t);
+
+    /* fever speed lines */
+    if (run.fever > 0 && run.mode === 'running') {
+      ctx.strokeStyle = 'rgba(255,255,255,.55)';
+      ctx.lineWidth = 2.5 * U;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const yy = H * (0.18 + i * 0.12);
+        const xx = ((W * 1.2 - ((run.t * 900 + i * 97) % (W * 1.4))) + W * 1.4) % (W * 1.4) - 30;
+        ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 40 * U, yy); ctx.stroke();
+      }
+    }
+
+    drawRunnerPlayer(ctx, U, groundY);
+
+    /* particles */
+    for (let i = 0; i < run.particles.length; i++) {
+      const p = run.particles[i];
+      const a = clamp(p.life / p.max, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(p.x, p.y);
+      if (p.kind === 'star') {
+        ctx.rotate(p.rot || 0);
+        starPath(ctx, 0, 0, p.size * 1.4, p.size * 0.6, 5, -Math.PI / 2);
+        ctx.fillStyle = p.color; ctx.fill();
+      } else if (p.kind === 'spark') {
+        ctx.rotate((p.rot || 0));
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 1.8); ctx.lineTo(p.size * 0.55, 0); ctx.lineTo(0, p.size * 1.8); ctx.lineTo(-p.size * 0.55, 0);
+        ctx.closePath(); ctx.fill();
+      } else if (p.kind === 'rect') {
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 0.6, -p.size * 0.4, p.size * 1.2, p.size * 0.8);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* floating texts */
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < run.floaters.length; i++) {
+      const f = run.floaters[i];
+      const a = clamp(f.life / f.max, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = `800 ${Math.round(14 * U)}px 'Pretendard', 'Jua', sans-serif`;
+      ctx.lineWidth = 3.5 * U;
+      ctx.strokeStyle = 'rgba(255,253,247,.92)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (run.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${clamp(run.flash * 1.5, 0, 0.6)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* ============================================================
+     Fishing game
+     ============================================================ */
+  const fish = {
+    phase: 'idle', t: 0, time: 0,
+    castT: 0, waitDur: 1, waitLeft: 0, hint: false,
+    biteLeft: 0, biteWindow: 2.8,
+    reelTime: 0, marker: 0, dir: 1, markerSpeed: 1.15,
+    zoneCenter: 0.5, zoneW: 0.26, goldW: 0.09,
+    rippleIn: 0, bubbleIn: 0,
+    ripples: [], bubbles: [], bits: [],
+    flash: 0, last: null, lastFishId: null, splashIn: 0
+  };
+  const ROD_BASE_ZONE = 0.25;
+
+  function rodZoneWidths(rod) {
+    const w = clamp(ROD_BASE_ZONE * rod.zone, 0.18, 0.46);
+    return { w, g: w * 0.34 };
+  }
+  function fishFloatPos() {
+    const targetX = 265, targetY = 183;
+    if (fish.phase === 'casting') {
+      const k = clamp(fish.castT / 0.55, 0, 1);
+      const e = 1 - Math.pow(1 - k, 2);
+      return { x: 174 + (targetX - 174) * k, y: 110 + (targetY - 110) * k - Math.sin(k * Math.PI) * 58 };
+    }
+    if (fish.phase === 'idle' || fish.phase === 'caught' || fish.phase === 'missed') {
+      return { x: 206, y: 187 + Math.sin(fish.time * 2) * 1.6 };
+    }
+    let x = targetX, y = targetY + Math.sin(fish.time * 2.4) * 2.2;
+    if (fish.phase === 'bite') y += 5 + Math.sin(fish.time * 24) * 2;
+    if (fish.phase === 'reel') {
+      x += Math.sin(fish.time * 22) * 2.6;
+      y += Math.sin(fish.time * 17) * 1.2;
+    }
+    return { x, y };
+  }
+  function addRipple(x, y, maxR, life) {
+    fish.ripples.push({ x, y, r: 4, maxR: maxR || 26, age: 0, life: life || 1.1 });
+  }
+  function addBubble(x, y) {
+    fish.bubbles.push({ x: x + rand(-9, 9), y: y + rand(1, 7), r: rand(1.8, 3.6), age: 0, life: rand(0.55, 0.95) });
+  }
+  function addBits(x, y, n, colors, kind) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(-Math.PI * 0.95, -Math.PI * 0.05), sp = rand(55, 185);
+      fish.bits.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: rand(0.5, 1.0), max: 1.0, size: rand(2.4, 4.6),
+        color: colors[i % colors.length], kind: kind || 'dot', rot: rand(0, 6), vr: rand(-6, 6)
+      });
+    }
+  }
+
+  function fishStatusText() {
+    switch (fish.phase) {
+      case 'idle': return '낚싯줄을 던져 보세요!';
+      case 'casting': return '낚싯줄을 힘껏 던지는 중…';
+      case 'waiting': return fish.hint ? '뭔가 물속에서 움직여요… 톡...!' : '조용히 입질을 기다리는 중…';
+      case 'bite': return '입질이 왔어요! 지금 당겨요!';
+      case 'reel': return '초록·금색 존에 마커를 맞춰요!';
+      case 'caught': return '물고기를 낚았어요!';
+      case 'missed': return '아쉽게 놓쳤어요! 다시 도전!';
+      default: return '';
+    }
+  }
+  function updateFishUI() {
+    const ph = fish.phase;
+    const btn = $('btn-fish-main');
+    const status = $('fish-status');
+    setText(status, fishStatusText());
+
+    const tok = $('fish-tok');
+    tok.classList.toggle('show', ph === 'waiting' && fish.hint);
+    const flash = $('fish-bite-flash');
+    flash.classList.toggle('show', ph === 'bite');
+
+    const reel = $('reel-panel');
+    reel.hidden = ph !== 'reel';
+
+    const catchCard = $('catch-card');
+    catchCard.hidden = ph !== 'caught';
+    const missCard = $('miss-card');
+    missCard.hidden = ph !== 'missed';
+
+    btn.classList.remove('urgent', 'reel');
+    btn.disabled = false;
+    switch (ph) {
+      case 'idle': btn.textContent = '🎣 낚싯줄 던지기'; break;
+      case 'casting': btn.textContent = '… 던지는 중'; btn.disabled = true; break;
+      case 'waiting': btn.textContent = '… 입질을 기다리는 중'; btn.disabled = true; break;
+      case 'bite': btn.textContent = '❗ 지금! 당기기'; btn.classList.add('urgent'); break;
+      case 'reel': btn.textContent = '🎯 당기기!'; btn.classList.add('reel'); break;
+      case 'caught': btn.textContent = '🎣 한 번 더 던지기'; break;
+      case 'missed': btn.textContent = '🎣 다시 던지기'; break;
+    }
+  }
+
+  function renderFishInfo() {
+    const rod = rodDef();
+    setText($('fish-rod-info'), `${rod.icon} ${rod.name} · ${rod.desc}`);
+    renderPondGuide();
+  }
+  function renderPondGuide() {
+    const found = dexCount();
+    setText($('pond-dex-count'), `도감 ${found} / ${FISH.length}`);
+    const fill = $('pond-dex-fill');
+    if (fill) fill.style.width = `${(found / FISH.length) * 100}%`;
+    const chips = $('pond-chips');
+    if (chips) {
+      chips.innerHTML = TIER_ORDER.map((t) => {
+        const list = FISH.filter((f) => f.tier === t);
+        const got = list.filter((f) => state.dex[f.id] && state.dex[f.id].count > 0).length;
+        return `<span class="tier-chip tier-${t}">${TIERS[t].name} ${got}/${list.length}</span>`;
+      }).join('');
+    }
+    const stats = $('pond-stats');
+    if (stats) {
+      const recs = Object.keys(state.dex).map((id) => state.dex[id]).filter((r) => r && r.count > 0);
+      const total = recs.reduce((sum, r) => sum + r.count, 0);
+      const best = recs.reduce((m, r) => Math.max(m, r.max || 0), 0);
+      stats.innerHTML = total > 0
+        ? `총 포획 <b>${total}마리</b> · 최고 크기 <b>${best.toFixed(1)}cm</b>`
+        : '아직 잡은 물고기가 없어요 · 첫 물고기를 노려 보세요!';
+    }
+    const chances = $('pond-chances');
+    if (chances) {
+      const rod = rodDef();
+      const weights = { common: 65, rare: 26 * rod.rare, heroic: 7.5 * rod.rare, legendary: 1.5 * rod.rare };
+      const total = TIER_ORDER.reduce((sum, t) => sum + weights[t], 0);
+      chances.innerHTML = `<span class="pond-chances-label">${rod.icon} 입질 확률</span>` + TIER_ORDER.map((t) =>
+        `<span class="tier-chip tier-${t}">${TIERS[t].name} ${Math.round((weights[t] / total) * 100)}%</span>`
+      ).join('');
+    }
+  }
+  function resetFishingToIdle(clearResult) {
+    fish.phase = 'idle'; fish.t = 0; fish.castT = 0;
+    fish.waitLeft = 0; fish.hint = false; fish.biteLeft = 0;
+    fish.rippleIn = 0; fish.bubbleIn = 0;
+    if (clearResult) { fish.last = null; }
+    updateFishUI();
+  }
+  function startCast() {
+    if (!(fish.phase === 'idle' || fish.phase === 'caught' || fish.phase === 'missed')) return;
+    fish.phase = 'casting'; fish.t = 0; fish.castT = 0; fish.hint = false;
+    fish.waitLeft = 0; fish.rippleIn = 0; fish.bubbleIn = 0;
+    fish.last = null;
+    const f = fishFloatPos();
+    addRipple(206, 188, 22, 0.7);
+    playSfx('cast');
+    updateFishUI();
+  }
+  function enterBite() {
+    fish.phase = 'bite'; fish.t = 0; fish.biteLeft = 2.8;
+    fish.flash = 0.6;
+    const f = fishFloatPos();
+    addRipple(f.x, f.y + 2, 38, 0.8);
+    addRipple(f.x, f.y + 2, 24, 1.1);
+    addBits(f.x, f.y, 8, ['#dff6ff', '#ffffff', '#a9e3f2'], 'drop');
+    playSfx('bite');
+    vibrate(70);
+    updateFishUI();
+  }
+  function layoutReelZones() {
+    const c = fish.zoneCenter * 100, w = fish.zoneW * 100, g = fish.goldW * 100;
+    const green = $('reel-green'), gold = $('reel-gold'), marker = $('reel-marker');
+    if (green) { green.style.left = `${c - w / 2}%`; green.style.width = `${w}%`; }
+    if (gold) { gold.style.left = `${c - g / 2}%`; gold.style.width = `${g}%`; }
+    if (marker) marker.style.left = `${fish.marker * 100}%`;
+  }
+  function beginReel() {
+    if (fish.phase !== 'bite') return;
+    const rod = rodDef();
+    const zw = rodZoneWidths(rod);
+    fish.phase = 'reel'; fish.t = 0; fish.reelTime = 0;
+    fish.marker = 0; fish.dir = 1; fish.markerSpeed = 1.12 + Math.random() * 0.22;
+    fish.zoneCenter = 0.32 + Math.random() * 0.36;
+    fish.zoneW = zw.w; fish.goldW = zw.g;
+    layoutReelZones();
+    playSfx('reel');
+    updateFishUI();
+  }
+  function pickFishTier(rod, perfect) {
+    const weights = {
+      common: 65,
+      rare: 26 * rod.rare,
+      heroic: 7.5 * rod.rare,
+      legendary: 1.5 * rod.rare
+    };
+    let tier = 'common';
+    const total = TIER_ORDER.reduce((s, t) => s + weights[t], 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < TIER_ORDER.length; i++) {
+      r -= weights[TIER_ORDER[i]];
+      if (r <= 0) { tier = TIER_ORDER[i]; break; }
+    }
+    if (perfect && tier !== 'legendary' && Math.random() < 0.25) tier = nextTier(tier);
+    return tier;
+  }
+  function catchFish(perfect) {
+    const rod = rodDef();
+    const tier = pickFishTier(rod, perfect);
+    const pool = FISH.filter((f) => f.tier === tier);
+    const f = pool[Math.floor(Math.random() * pool.length)];
+    let size = f.min + Math.random() * (f.max - f.min);
+    if (perfect) size *= 1.12;
+    size = Math.round(Math.min(f.max * 1.15, size) * 10) / 10;
+
+    const prev = state.dex[f.id];
+    const first = !prev;
+    const prevMax = prev ? prev.max : 0;
+    const newMax = size > prevMax;
+    const ratio = clamp((size - f.min) / Math.max(0.1, f.max - f.min), 0, 1.15);
+    const value = Math.max(1, Math.round(f.price * (0.8 + 0.35 * ratio) * (perfect ? 1.2 : 1)));
+    const firstBonus = first ? (f.tier === 'common' ? 15 : f.tier === 'rare' ? 30 : f.tier === 'heroic' ? 60 : 150) : 0;
+    const coins = value + firstBonus;
+    const exp = f.exp + (first ? Math.round(f.exp * 0.5) : 0) + (perfect ? 3 : 0);
+
+    state.coins += coins;
+    saveCoins();
+    state.dex[f.id] = { max: Math.max(prevMax, size), count: (prev ? prev.count : 0) + 1 };
+    saveDex();
+    const lvUps = gainExp(exp);
+
+    fish.phase = 'caught'; fish.t = 0;
+    fish.last = { id: f.id, name: f.name, tier: f.tier, size, first, newMax, coins, value, firstBonus, exp, perfect };
+    fish.lastFishId = f.id;
+
+    /* result card */
+    $('catch-art').innerHTML = fishSVG(f);
+    const tb = $('catch-tier');
+    tb.className = `tier-badge tier-${f.tier}`;
+    tb.textContent = TIERS[f.tier].name;
+    $('catch-first').hidden = !first;
+    $('catch-perfect').hidden = !perfect;
+    $('catch-name').textContent = f.name;
+    const sizeBits = [`<b>${size.toFixed(1)}cm</b>`];
+    if (first) sizeBits.push(`첫 기록!`);
+    else if (newMax) sizeBits.push(`📏 최고 크기 갱신!`);
+    else sizeBits.push(`최고 ${Math.max(prevMax, size).toFixed(1)}cm`);
+    $('catch-size').innerHTML = sizeBits.join(' · ');
+    $('catch-reward').textContent = `🪙 +${coins}${first ? ` (첫 발견 보너스 +${firstBonus})` : ''} · ⭐ +${exp}`;
+    $('catch-desc').textContent = f.desc;
+
+    const fpos = fishFloatPos();
+    if (perfect) { playSfx('perfect'); addBits(fpos.x, fpos.y, 26, ['#ffe07a', '#ff9fc4', '#9ee2ff', '#b6f0c4', '#d6b8ff'], 'confetti'); }
+    else { playSfx('catch'); addBits(fpos.x, fpos.y, 16, ['#dff6ff', '#ffffff', '#ffe07a', '#ffc1d6'], 'confetti'); }
+    vibrate(perfect ? 70 : 40);
+    addRipple(fpos.x, fpos.y + 2, 46, 0.9);
+
+    if (lvUps > 0) {
+      playSfx('levelup');
+      showToast(`🎊 레벨 업! Lv.${state.level} · 새 달리기 코스 ${goalFor(state.level)}m`);
+      renderRunIdleInfo();
+    }
+    if (first && dexCount() === FISH.length) {
+      showToast('🏆 물고기 도감 12종을 모두 모았어요!');
+    }
+    renderTopbar();
+    renderDex();
+    updateFishUI();
+  }
+  function missFish(title, sub) {
+    fish.phase = 'missed'; fish.t = 0;
+    fish.last = null;
+    $('miss-title').textContent = title || '아쉽게 놓쳤어요!';
+    $('miss-sub').textContent = sub || '마커가 초록 존에 있을 때 다시 탭해 보세요.';
+    const fp = fishFloatPos();
+    addBits(fp.x, fp.y, 8, ['#dff6ff', '#ffffff', '#b7e8f7'], 'drop');
+    addRipple(fp.x, fp.y + 2, 24, 0.9);
+    playSfx('miss');
+    updateFishUI();
+  }
+  function attemptReel() {
+    if (fish.phase !== 'reel') return;
+    const dist = Math.abs(fish.marker - fish.zoneCenter);
+    if (dist <= fish.goldW / 2) {
+      catchFish(true);
+    } else if (dist <= fish.zoneW / 2) {
+      catchFish(false);
+    } else {
+      missFish('아깝다! 놓쳤어요!', '마커가 초록 존 안에 들어왔을 때 당겨야 해요.');
+    }
+  }
+  function fishMainAction() {
+    switch (fish.phase) {
+      case 'idle':
+      case 'caught':
+      case 'missed':
+        startCast(); break;
+      case 'bite':
+        beginReel(); break;
+      case 'reel':
+        attemptReel(); break;
+      default:
+        break;
+    }
+  }
+
+  function updateFish(dt) {
+    fish.time += dt;
+    fish.t += dt;
+    if (fish.flash > 0) fish.flash = Math.max(0, fish.flash - dt * 2.6);
+
+    /* particles */
+    for (let i = fish.ripples.length - 1; i >= 0; i--) {
+      fish.ripples[i].age += dt;
+      if (fish.ripples[i].age >= fish.ripples[i].life) fish.ripples.splice(i, 1);
+    }
+    for (let i = fish.bubbles.length - 1; i >= 0; i--) {
+      const b = fish.bubbles[i];
+      b.age += dt; b.y -= 18 * dt;
+      if (b.age >= b.life) fish.bubbles.splice(i, 1);
+    }
+    for (let i = fish.bits.length - 1; i >= 0; i--) {
+      const p = fish.bits[i];
+      p.life -= dt;
+      if (p.life <= 0) { fish.bits.splice(i, 1); continue; }
+      p.vy += 210 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+    }
+
+    if (fish.phase === 'casting') {
+      fish.castT += dt;
+      if (fish.castT >= 0.55) {
+        const rod = rodDef();
+        fish.phase = 'waiting'; fish.t = 0;
+        fish.waitDur = (0.95 + Math.random() * 1.45) * rod.bite;
+        fish.waitLeft = fish.waitDur;
+        fish.hint = false;
+        fish.rippleIn = 0.2; fish.bubbleIn = 999;
+        const fp = fishFloatPos();
+        addRipple(fp.x, fp.y + 2, 24, 0.9);
+        updateFishUI();
+      }
+    } else if (fish.phase === 'waiting') {
+      fish.waitLeft -= dt;
+      const hintAt = Math.min(0.7, fish.waitDur * 0.55);
+      if (!fish.hint && fish.waitLeft <= hintAt) {
+        fish.hint = true;
+        fish.bubbleIn = 0;
+        playSfx('tok');
+        updateFishUI();
+      }
+      const fp = fishFloatPos();
+      fish.rippleIn -= dt;
+      if (fish.rippleIn <= 0) {
+        addRipple(fp.x, fp.y + 2, fish.hint ? 22 : 18, fish.hint ? 0.7 : 1.1);
+        fish.rippleIn = fish.hint ? 0.34 : 1.05;
+      }
+      if (fish.hint) {
+        fish.bubbleIn -= dt;
+        if (fish.bubbleIn <= 0) {
+          addBubble(fp.x, fp.y + 2);
+          fish.bubbleIn = rand(0.08, 0.18);
+        }
+      }
+      if (fish.waitLeft <= 0) enterBite();
+    } else if (fish.phase === 'bite') {
+      fish.biteLeft -= dt;
+      const fp = fishFloatPos();
+      fish.rippleIn -= dt;
+      if (fish.rippleIn <= 0) {
+        addRipple(fp.x, fp.y + 2, 34, 0.75);
+        fish.rippleIn = 0.42;
+      }
+      if (fish.biteLeft <= 0) {
+        missFish('아쉽게 도망갔어요!', '❗ 지금! 이 뜬 순간 바로 당겨야 해요.');
+      }
+    } else if (fish.phase === 'reel') {
+      fish.reelTime += dt;
+      fish.marker += fish.dir * fish.markerSpeed * dt;
+      if (fish.marker >= 1) { fish.marker = 1; fish.dir = -1; }
+      if (fish.marker <= 0) { fish.marker = 0; fish.dir = 1; }
+      const markerEl = $('reel-marker');
+      if (markerEl) markerEl.style.left = `${fish.marker * 100}%`;
+      const bar = $('reel-bar');
+      if (bar) bar.setAttribute('aria-valuenow', String(Math.round(fish.marker * 100)));
+      const fp = fishFloatPos();
+      fish.rippleIn -= dt;
+      if (fish.rippleIn <= 0) {
+        addRipple(fp.x, fp.y + 2, 28, 0.65);
+        fish.rippleIn = 0.36;
+      }
+      if (fish.reelTime > 12) {
+        missFish('아쉽게 놓쳤어요!', '시간이 너무 오래 걸렸어요. 마커가 초록 존에 오면 바로 당겨요!');
+      }
+    } else if (fish.phase === 'idle') {
+      const fp = fishFloatPos();
+      fish.rippleIn -= dt;
+      if (fish.rippleIn <= 0) {
+        addRipple(fp.x, fp.y + 2, 16, 1.3);
+        fish.rippleIn = 1.8;
+      }
+    }
+  }
+
+  /* ------ Fishing scene drawing (fixed 420 x 290 design coords) ------ */
+  function drawPondTree(ctx, x, y, s, pink) {
+    ctx.fillStyle = '#a97b58';
+    rrPath(ctx, x - 5 * s, y - 46 * s, 10 * s, 48 * s, 4 * s); ctx.fill();
+    ctx.fillStyle = pink ? '#f2a8c0' : '#8bcc8c';
+    ctx.beginPath();
+    ctx.arc(x, y - 68 * s, 24 * s, 0, Math.PI * 2);
+    ctx.arc(x - 20 * s, y - 54 * s, 16 * s, 0, Math.PI * 2);
+    ctx.arc(x + 19 * s, y - 55 * s, 17 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pink ? '#ffc9da' : '#b7e6ad';
+    ctx.beginPath();
+    ctx.arc(x - 7 * s, y - 75 * s, 12 * s, 0, Math.PI * 2);
+    ctx.arc(x + 11 * s, y - 64 * s, 9 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawLily(ctx, x, y, s, flower, t, phase) {
+    const bob = Math.sin(t * 1.4 + phase) * 1.4;
+    ctx.save();
+    ctx.translate(x + Math.sin(t * 0.4 + phase) * 3, y + bob);
+    ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(20,80,110,.16)';
+    ctx.beginPath(); ctx.ellipse(0, 5, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7fcf8f';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 9, 0, 0.22, Math.PI * 2 - 0.22);
+    ctx.lineTo(0, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5bb575'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-12, -2); ctx.quadraticCurveTo(-4, -5, 4, -2); ctx.stroke();
+    if (flower) {
+      const petals = [-1.1, -0.55, 0, 0.55, 1.1];
+      for (let i = 0; i < petals.length; i++) {
+        ctx.save(); ctx.translate(0, -7); ctx.rotate(petals[i]);
+        ctx.fillStyle = i % 2 ? '#ffd2e2' : '#ffb6cf';
+        ctx.beginPath(); ctx.ellipse(0, -6, 3.6, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#ffe37a';
+      ctx.beginPath(); ctx.arc(0, -8, 3.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawReeds(ctx, x, baseY, h, s, t, phase) {
+    for (let i = 0; i < 3; i++) {
+      const sway = Math.sin(t * 1.1 + phase + i) * 4;
+      const rx = x + (i - 1) * 7 * s;
+      const topX = rx + sway, topY = baseY - h * (0.8 + i * 0.12);
+      ctx.strokeStyle = i === 1 ? '#6bb472' : '#86c98a';
+      ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(rx, baseY); ctx.quadraticCurveTo(rx + sway * 0.4, baseY - h * 0.5, topX, topY); ctx.stroke();
+      if (i === 1) {
+        ctx.fillStyle = '#a97b58';
+        ctx.beginPath(); ctx.ellipse(topX, topY + 5, 3.4 * s, 8 * s, sway * 0.02, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  function drawRodAndLine(ctx, t) {
+    const rod = rodDef();
+    const handX = 90, handY = 208;
+    const tipX = 174, tipY = 110;
+    const fp = fishFloatPos();
+    const lineAlpha = 0.8;
+
+    /* rod curve */
+    ctx.strokeStyle = rod.id === 'moon' ? '#d9a62a' : rod.id === 'cherry' ? '#a86a4d' : '#6cae6c';
+    ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(handX, handY); ctx.quadraticCurveTo(122, 160, tipX, tipY); ctx.stroke();
+    ctx.strokeStyle = rod.id === 'moon' ? '#fff0a8' : rod.id === 'cherry' ? '#e6a7b8' : '#b3e3b3';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(handX, handY); ctx.quadraticCurveTo(122, 160, tipX, tipY); ctx.stroke();
+    /* handle */
+    ctx.strokeStyle = rod.id === 'moon' ? '#8a5a2b' : '#8a5a3a';
+    ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(handX + 10, handY - 9); ctx.stroke();
+    if (rod.id === 'cherry') {
+      ctx.fillStyle = '#ffc4d7';
+      [[142, 146, 4.2], [151, 136, 4.2], [136, 138, 3.4]].forEach((p) => { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill(); });
+    } else if (rod.id === 'moon') {
+      ctx.fillStyle = 'rgba(255,232,120,.5)';
+      ctx.beginPath(); ctx.arc(tipX, tipY, 10 + Math.sin(t * 3) * 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff0a8';
+      ctx.beginPath(); ctx.arc(tipX, tipY, 4, 0, Math.PI * 2); ctx.fill();
+    } else if (rod.id === 'bamboo') {
+      ctx.strokeStyle = '#3f7f4a'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(124, 168); ctx.lineTo(128, 172); ctx.moveTo(146, 142); ctx.lineTo(150, 146); ctx.stroke();
+    }
+
+    /* fishing line */
+    ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    if (fish.phase === 'casting') {
+      ctx.lineTo(fp.x, fp.y);
+    } else {
+      const sag = fish.phase === 'waiting' || fish.phase === 'idle' ? 26 : (fish.phase === 'bite' ? 10 : 16);
+      ctx.quadraticCurveTo((tipX + fp.x) / 2 + 4, (tipY + fp.y) / 2 + sag, fp.x, fp.y);
+    }
+    ctx.stroke();
+
+    /* float / bobber */
+    let fx = fp.x, fy = fp.y;
+    if (fish.phase === 'reel') { fx += Math.sin(t * 26) * 1.5; fy += Math.sin(t * 21) * 0.8 + 1.5; }
+    ctx.fillStyle = 'rgba(255,255,255,.38)';
+    ctx.beginPath(); ctx.ellipse(fx, fy + 3, 11, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#b75d5d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fx, fy - 9); ctx.lineTo(fx, fy - 3); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(fx, fy + 1, 5.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f06464';
+    ctx.beginPath(); ctx.arc(fx, fy - 0.6, 5.4, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(140,60,60,.5)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(fx, fy + 1, 5.4, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.arc(fx - 1.8, fy + 1.6, 1.3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawFishing() {
+    const ctx = fishCtx;
+    if (!ctx) return;
+    const W = fishView.w || 420, H = fishView.h || 290;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.scale(W / 420, H / 290);
+    const t = fish.time;
+
+    /* sky */
+    const sky = ctx.createLinearGradient(0, 0, 0, 180);
+    sky.addColorStop(0, '#a9dcfb');
+    sky.addColorStop(0.58, '#d7f0ff');
+    sky.addColorStop(1, '#fff3dd');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 420, 290);
+
+    /* sun */
+    ctx.fillStyle = 'rgba(255,244,180,.4)';
+    ctx.beginPath(); ctx.arc(348, 50, 40 + Math.sin(t * 1.2) * 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,246,190,.85)';
+    ctx.beginPath(); ctx.arc(348, 50, 25, 0, Math.PI * 2); ctx.fill();
+
+    /* clouds */
+    const cloudDefs = [[110, 38, 0.8, 4], [250, 26, 0.6, 3], [420, 62, 0.68, 2.6]];
+    for (let i = 0; i < cloudDefs.length; i++) {
+      const cx = (((cloudDefs[i][0] - t * cloudDefs[i][3]) % 540) + 540) % 540 - 70;
+      const cy = cloudDefs[i][1], cs = cloudDefs[i][2];
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13 * cs, 0, Math.PI * 2);
+      ctx.arc(cx + 15 * cs, cy - 6 * cs, 16 * cs, 0, Math.PI * 2);
+      ctx.arc(cx + 32 * cs, cy, 12 * cs, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* far grass field */
+    ctx.fillStyle = '#bfe7a4';
+    ctx.beginPath();
+    ctx.moveTo(0, 118);
+    ctx.quadraticCurveTo(120, 100, 240, 112);
+    ctx.quadraticCurveTo(340, 121, 420, 104);
+    ctx.lineTo(420, 290); ctx.lineTo(0, 290);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a9dc95';
+    ctx.beginPath();
+    ctx.moveTo(0, 132);
+    ctx.quadraticCurveTo(150, 116, 300, 128);
+    ctx.quadraticCurveTo(370, 132, 420, 120);
+    ctx.lineTo(420, 290); ctx.lineTo(0, 290);
+    ctx.closePath(); ctx.fill();
+
+    /* background park trees */
+    drawPondTree(ctx, 34, 128, 1.05, true);
+    drawPondTree(ctx, 118, 118, 0.72, false);
+    drawPondTree(ctx, 214, 116, 0.56, false);
+    drawPondTree(ctx, 312, 118, 0.68, false);
+    drawPondTree(ctx, 388, 126, 0.96, true);
+
+    /* small bushes */
+    ctx.fillStyle = '#93d394';
+    [[160, 122, 14], [178, 120, 10], [284, 122, 12], [300, 121, 9]].forEach((b) => { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2); ctx.fill(); });
+
+    /* pond */
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(252, 206, 198, 86, 0, 0, Math.PI * 2);
+    const wg = ctx.createLinearGradient(0, 120, 0, 292);
+    wg.addColorStop(0, '#a8e5f4');
+    wg.addColorStop(0.55, '#7ccfe9');
+    wg.addColorStop(1, '#5fb5dd');
+    ctx.fillStyle = wg;
+    ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = '#8fd09a'; ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(252, 204, 189, 78, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+
+    /* water shimmer waves */
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const wx = 126 + i * 38 + Math.sin(t * 0.8 + i * 1.7) * 13;
+      const wy = 152 + (i % 3) * 36 + Math.sin(t * 1.2 + i) * 3;
+      ctx.beginPath();
+      ctx.moveTo(wx - 13, wy);
+      ctx.quadraticCurveTo(wx, wy - 5, wx + 13, wy);
+      ctx.stroke();
+    }
+    /* water sparkles */
+    for (let i = 0; i < 11; i++) {
+      const tw = 0.35 + 0.55 * Math.abs(Math.sin(t * 1.7 + i * 1.4));
+      const sx = 96 + ((i * 67) % 290);
+      const sy = 150 + ((i * 41) % 118);
+      ctx.fillStyle = `rgba(255,255,255,${0.75 * tw})`;
+      ctx.beginPath(); ctx.arc(sx, sy, 1.3 + tw * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* lily pads */
+    drawLily(ctx, 347, 206, 1.0, true, t, 0.3);
+    drawLily(ctx, 186, 243, 0.86, false, t, 1.7);
+    drawLily(ctx, 372, 250, 0.7, false, t, 2.9);
+    drawLily(ctx, 122, 176, 0.62, true, t, 4.1);
+    drawLily(ctx, 286, 266, 0.74, false, t, 5.2);
+
+    /* reeds foreground */
+    drawReeds(ctx, 398, 290, 78, 1.1, t, 0.4);
+    drawReeds(ctx, 384, 292, 60, 0.9, t, 2.1);
+    drawReeds(ctx, 22, 292, 56, 0.95, t, 1.2);
+
+    /* ripples */
+    for (let i = 0; i < fish.ripples.length; i++) {
+      const r = fish.ripples[i];
+      const k = clamp(r.age / r.life, 0, 1);
+      const rad = r.r + (r.maxR - r.r) * k;
+      ctx.strokeStyle = `rgba(255,255,255,${(1 - k) * 0.6})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    /* bubbles */
+    for (let i = 0; i < fish.bubbles.length; i++) {
+      const b = fish.bubbles[i];
+      const a = 1 - b.age / b.life;
+      ctx.strokeStyle = `rgba(255,255,255,${a * 0.85})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(255,255,255,${a * 0.35})`;
+      ctx.fill();
+    }
+
+    /* fish shadow under the water while tugging */
+    if (fish.phase === 'bite' || fish.phase === 'reel') {
+      const fp = fishFloatPos();
+      ctx.fillStyle = 'rgba(28,82,122,.24)';
+      ctx.beginPath();
+      ctx.ellipse(fp.x + Math.sin(t * 8) * 8, fp.y + 14, 24, 10, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fp.x + Math.sin(t * 8) * 8 - 23, fp.y + 14);
+      ctx.lineTo(fp.x + Math.sin(t * 8) * 8 - 33, fp.y + 8);
+      ctx.lineTo(fp.x + Math.sin(t * 8) * 8 - 33, fp.y + 20);
+      ctx.closePath(); ctx.fill();
+    }
+
+    /* rod, line, float */
+    drawRodAndLine(ctx, t);
+
+    /* character on the grassy bank */
+    const blink = (t % 3.6) < 0.12;
+    drawCanvasCritter(ctx, state.equip.char, state.equip.hat, state.equip.shoes, 68, 244, 1.06, {
+      pose: 'fishing', run: false, bob: Math.sin(t * 2.1) * 0.7, blink, shadow: true
+    });
+
+    /* splash / confetti bits */
+    for (let i = 0; i < fish.bits.length; i++) {
+      const p = fish.bits[i];
+      const a = clamp(p.life / p.max, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(p.x, p.y);
+      if (p.kind === 'confetti') {
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 0.7, -p.size * 0.4, p.size * 1.4, p.size * 0.8);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(0, 0, p.size * 0.75, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* bite flash tint on water */
+    if (fish.flash > 0) {
+      ctx.fillStyle = `rgba(255,250,200,${clamp(fish.flash * 0.4, 0, 0.35)})`;
+      ctx.fillRect(0, 0, 420, 290);
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     Top bar / tabs / toast
+     ============================================================ */
+  function renderTopbar() {
+    setText($('coin-val'), state.coins.toLocaleString('ko-KR'));
+    setText($('level-val'), `Lv.${state.level}`);
+    const need = expNeed(state.level);
+    const pct = clamp((state.exp / need) * 100, 0, 100);
+    const fill = $('exp-fill');
+    if (fill) fill.style.width = `${pct}%`;
+    setText($('exp-txt'), `${Math.floor(state.exp)}/${need}`);
+    const sb = $('btn-sound');
+    sb.textContent = state.sound ? '🔊' : '🔇';
+    sb.setAttribute('aria-label', state.sound ? '효과음 끄기' : '효과음 켜기');
+    sb.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+  }
+
+  let activeTab = 'run';
+  function switchTab(tab) {
+    const prev = activeTab;
+    if (prev === 'fish' && tab !== 'fish') {
+      if (fish.phase === 'casting' || fish.phase === 'waiting' || fish.phase === 'bite' || fish.phase === 'reel') {
+        resetFishingToIdle(true);
+      }
+    }
+    if (prev === 'run' && tab !== 'run' && run.mode === 'running' && !run.paused) {
+      run.paused = true;
+      setRunOverlay('pause');
+    }
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + tab));
+    measureAll();
+    if (tab === 'run') {
+      renderRunIdleInfo();
+      if (run.mode === 'running' && run.paused) setRunOverlay('pause');
+      else if (run.mode === 'idle') setRunOverlay('idle');
+      else if (run.mode === 'finished' || run.mode === 'over') setRunOverlay('result');
+    } else if (tab === 'fish') {
+      renderFishInfo();
+      updateFishUI();
+    } else if (tab === 'dex') {
+      renderDex();
+    } else if (tab === 'shop') {
+      renderShop();
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove('show'); toastTimer = null; }, 2300);
+  }
+
+  /* ============================================================
+     Dex rendering
+     ============================================================ */
+  function tierHint(tier) {
+    switch (tier) {
+      case 'common': return '공원 연못 어디서나 만날 수 있어요';
+      case 'rare': return '조금 더 좋은 낚싯대를 쓰면 확률이 올라가요';
+      case 'heroic': return '벚꽃·달빛 황금 낚싯대를 노려 보세요';
+      default: return '달빛 황금 낚싯대에서 만날 수 있는 전설!';
+    }
+  }
+  function renderDex() {
+    const found = dexCount();
+    setText($('dex-count'), `수집 ${found} / ${FISH.length}`);
+    const fill = $('dex-fill');
+    if (fill) fill.style.width = `${(found / FISH.length) * 100}%`;
+    const chips = $('dex-tier-chips');
+    if (chips) {
+      chips.innerHTML = TIER_ORDER.map((t) => {
+        const list = FISH.filter((f) => f.tier === t);
+        const got = list.filter((f) => state.dex[f.id] && state.dex[f.id].count > 0).length;
+        return `<span class="tier-chip tier-${t}">${TIERS[t].name} ${got}/${list.length}</span>`;
+      }).join('');
+    }
+    const grid = $('dex-grid');
+    if (!grid) return;
+    grid.innerHTML = FISH.map((f) => {
+      const rec = state.dex[f.id];
+      const got = !!(rec && rec.count > 0);
+      if (!got) {
+        return `<article class="dex-card locked tier-${f.tier}" data-fish="${f.id}">
+          <div class="dex-art">
+            <div class="fish-art">${fishSVG(f)}</div>
+            <span class="tier-badge tier-${f.tier}">${TIERS[f.tier].name}</span>
+          </div>
+          <div class="dex-body">
+            <h3 class="dex-name">???</h3>
+            <div class="dex-meta">아직 만나지 못했어요</div>
+            <div class="dex-desc">${tierHint(f.tier)}</div>
+          </div>
+        </article>`;
+      }
+      return `<article class="dex-card tier-${f.tier}" data-fish="${f.id}">
+        <div class="dex-art">
+          <div class="fish-art">${fishSVG(f)}</div>
+          <span class="tier-badge tier-${f.tier}">${TIERS[f.tier].name}</span>
+        </div>
+        <div class="dex-body">
+          <h3 class="dex-name">${f.name}</h3>
+          <div class="dex-meta">최고 <b>${Number(rec.max).toFixed(1)}cm</b> · <b>${rec.count}회</b> 포획</div>
+          <div class="dex-meta">🪙 기본 가치 ${f.price} · ${f.min}~${f.max}cm</div>
+          <div class="dex-desc">${f.desc}</div>
+          <span class="first-badge-mini">✨ 첫 발견</span>
+        </div>
+      </article>`;
+    }).join('');
+    renderPondGuide();
+  }
+
+  /* ============================================================
+     Shop rendering & actions
+     ============================================================ */
+  function shopButton(slot, item, shortLabel) {
+    const meta = SLOTS[slot];
+    const owned = state.owned[meta.ownedKey].includes(item.id);
+    const equipped = state.equip[meta.equipKey] === item.id;
+    if (equipped) {
+      const label = shortLabel ? '✓ 착용 중' : '✓ 착용 중';
+      return `<button type="button" class="shop-btn equipped" data-equip="${slot}:${item.id}" disabled aria-label="${item.name} 착용 중">${label}</button>`;
+    }
+    if (owned) {
+      const label = shortLabel ? '착용' : '착용하기';
+      return `<button type="button" class="shop-btn equip" data-equip="${slot}:${item.id}" aria-label="${item.name} 착용하기">${label}</button>`;
+    }
+    const can = state.coins >= item.price;
+    const buyLabel = shortLabel ? `🪙 ${item.price}` : `🪙 ${item.price} 해금`;
+    return `<button type="button" class="shop-btn buy" data-buy="${slot}:${item.id}" ${can ? '' : 'disabled'} aria-label="${item.name} 해금, 코인 ${item.price}개 필요">${buyLabel}</button>`;
+  }
+  function renderShop() {
+    const eqHat = state.equip.hat, eqShoes = state.equip.shoes;
+    const charGrid = $('char-grid');
+    if (charGrid) {
+      charGrid.innerHTML = CHARS.map((c) => {
+        const equipped = state.equip.char === c.id;
+        return `<div class="char-card ${equipped ? 'equipped' : ''}" data-item="char:${c.id}">
+          <div class="char-art">${characterSVG(c.id, eqHat, eqShoes)}</div>
+          <div class="char-name">${c.name}${equipped ? ' <span class="eq-tag">착용 중</span>' : ''}</div>
+          <div class="char-perk">${c.perk}</div>
+          <div class="char-desc">${c.desc}</div>
+          <div class="char-action">${shopButton('char', c)}</div>
+        </div>`;
+      }).join('');
+    }
+    const shoeList = $('shoe-list');
+    if (shoeList) {
+      shoeList.innerHTML = SHOES.map((s) => {
+        const equipped = state.equip.shoes === s.id;
+        return `<div class="item-row ${equipped ? 'equipped' : ''}" data-item="shoes:${s.id}">
+          <div class="item-ic">${shoeSVG(s.id)}</div>
+          <div class="item-main">
+            <div class="item-name">${s.name}${equipped ? ' <span class="eq-tag">착용 중</span>' : ''}</div>
+            <div class="item-desc">${s.desc}</div>
+          </div>
+          ${shopButton('shoes', s)}
+        </div>`;
+      }).join('');
+    }
+    const rodList = $('rod-list');
+    if (rodList) {
+      rodList.innerHTML = RODS.map((r) => {
+        const equipped = state.equip.rod === r.id;
+        return `<div class="item-row ${equipped ? 'equipped' : ''}" data-item="rod:${r.id}">
+          <div class="item-ic">${rodSVG(r.id)}</div>
+          <div class="item-main">
+            <div class="item-name">${r.name}${equipped ? ' <span class="eq-tag">착용 중</span>' : ''}</div>
+            <div class="item-desc">${r.desc}</div>
+          </div>
+          ${shopButton('rod', r)}
+        </div>`;
+      }).join('');
+    }
+    const hatGrid = $('hat-grid');
+    if (hatGrid) {
+      hatGrid.innerHTML = HATS.map((h) => {
+        const equipped = state.equip.hat === h.id;
+        return `<div class="hat-card ${equipped ? 'equipped' : ''}" data-item="hat:${h.id}">
+          <div class="hat-art">${characterSVG(state.equip.char, h.id, eqShoes, { head: true })}</div>
+          <div class="hat-name">${h.name}</div>
+          ${shopButton('hat', h, true)}
+        </div>`;
+      }).join('');
+    }
+  }
+  function buyItem(slot, id) {
+    const meta = SLOTS[slot];
+    if (!meta) return;
+    const item = meta.list.find((x) => x.id === id);
+    if (!item) return;
+    if (state.owned[meta.ownedKey].includes(id)) return;
+    if (state.coins < item.price) {
+      playSfx('deny');
+      showToast('코인이 조금 더 필요해요!');
+      return;
+    }
+    state.coins -= item.price;
+    state.owned[meta.ownedKey].push(id);
+    state.equip[meta.equipKey] = id;
+    saveCoins(); saveOwned(); saveEquip();
+    playSfx('buy');
+    showToast(`✨ ${item.name} 해금! 바로 착용했어요`);
+    afterShopChange();
+  }
+  function equipItem(slot, id) {
+    const meta = SLOTS[slot];
+    if (!meta) return;
+    const item = meta.list.find((x) => x.id === id);
+    if (!item) return;
+    if (!state.owned[meta.ownedKey].includes(id)) return;
+    if (state.equip[meta.equipKey] === id) return;
+    state.equip[meta.equipKey] = id;
+    saveEquip();
+    playSfx('equip');
+    showToast(`👌 ${item.name} 착용 완료!`);
+    afterShopChange();
+  }
+  function afterShopChange() {
+    if (run.mode === 'running' || run.mode === 'paused') {
+      const newMax = charDef().hearts;
+      if (newMax > run.maxHearts) run.hearts = Math.min(newMax, run.hearts + (newMax - run.maxHearts));
+      run.maxHearts = newMax;
+      run.hearts = Math.min(run.hearts, run.maxHearts);
+      updateRunHearts(true);
+    }
+    renderTopbar();
+    renderRunIdleInfo();
+    renderFishInfo();
+    renderShop();
+    if (run.mode === 'idle') updateRunHud(true);
+    if (fish.phase === 'idle') updateFishUI();
+  }
+
+  /* ============================================================
+     Events
+     ============================================================ */
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (activeTab === b.dataset.tab) return;
+      playSfx('click');
+      switchTab(b.dataset.tab);
+    });
+  });
+
+  $('btn-sound').addEventListener('click', () => {
+    state.sound = !state.sound;
+    safeStorageSet(KEYS.sound, state.sound ? '1' : '0');
+    renderTopbar();
+    if (state.sound) playSfx('click');
+  });
+
+  /* Run */
+  $('btn-run-start').addEventListener('click', () => { playSfx('click'); startRun(); });
+  $('btn-run-again').addEventListener('click', () => { playSfx('click'); startRun(); });
+  $('btn-run-tofish').addEventListener('click', () => { playSfx('click'); switchTab('fish'); });
+  $('btn-run-resume').addEventListener('click', () => {
+    if (run.mode === 'running' && run.paused) {
+      run.paused = false;
+      setRunOverlay('running');
+      playSfx('click');
+    }
+  });
+  $('btn-jump').addEventListener('click', () => jump());
+  $('btn-dash').addEventListener('click', () => { playSfx('click'); tryDash(); });
+  runCanvas.addEventListener('click', (e) => {
+    if (run.mode === 'running' && !run.paused) {
+      e.preventDefault();
+      jump();
+    }
+  });
+
+  /* Fish */
+  $('btn-fish-main').addEventListener('click', () => fishMainAction());
+  $('reel-bar').addEventListener('click', () => { if (fish.phase === 'reel') attemptReel(); });
+  $('fish-canvas').addEventListener('click', () => {
+    if (fish.phase === 'bite' || fish.phase === 'reel') fishMainAction();
+  });
+
+  /* Shop delegation */
+  $('view-shop').addEventListener('click', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest('[data-buy],[data-equip]') : null;
+    if (!target) return;
+    if (target.disabled) return;
+    if (target.dataset.buy) {
+      const parts = target.dataset.buy.split(':');
+      buyItem(parts[0], parts[1]);
+    } else if (target.dataset.equip) {
+      const parts = target.dataset.equip.split(':');
+      equipItem(parts[0], parts[1]);
+    }
+  });
+
+  /* Keyboard */
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const tgt = e.target;
+    const onControl = !!(tgt && tgt.closest && tgt.closest('button, a, input, select, textarea'));
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (onControl) return;
+      if (activeTab === 'run' && run.mode === 'running' && !run.paused) {
+        e.preventDefault(); jump();
+      } else if (activeTab === 'fish' && (fish.phase === 'idle' || fish.phase === 'bite' || fish.phase === 'reel' || fish.phase === 'caught' || fish.phase === 'missed')) {
+        e.preventDefault(); fishMainAction();
+      }
+    } else if (activeTab === 'run' && run.mode === 'running' && !run.paused) {
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyD') {
+        e.preventDefault(); tryDash();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => { measureAll(); });
+  window.addEventListener('orientationchange', () => { setTimeout(measureAll, 140); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (fish.phase === 'casting' || fish.phase === 'waiting' || fish.phase === 'bite' || fish.phase === 'reel') {
+        resetFishingToIdle(false);
+      }
+    }
+  });
+
+  /* ============================================================
+     Main loop & init
+     ============================================================ */
+  let lastTs = 0;
+  function frame(ts) {
+    const raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : (cb) => setTimeout(() => cb(Date.now()), 16);
+    raf(frame);
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (!Number.isFinite(dt) || dt < 0) dt = 0;
+    dt = Math.min(dt, 0.05);
+    if (activeTab === 'run') {
+      updateRun(dt);
+      drawRun();
+    } else if (activeTab === 'fish') {
+      updateFish(dt);
+      drawFishing();
+    }
+  }
+
+  function init() {
+    measureAll();
+    renderTopbar();
+    renderRunIdleInfo();
+    renderDex();
+    renderShop();
+    renderFishInfo();
+    resetRunIdle();
+    resetFishingToIdle(true);
+    switchTab('run');
+    const raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : (cb) => setTimeout(() => cb(Date.now()), 16);
+    raf(frame);
+  }
+
+  /* Lightweight read-only test hook */
+  window.__frpTest = {
+    snapshot() {
+      return {
+        tab: activeTab,
+        coins: state.coins,
+        level: state.level,
+        exp: state.exp,
+        best: state.best,
+        sound: state.sound,
+        dexCount: dexCount(),
+        owned: JSON.parse(JSON.stringify(state.owned)),
+        equip: JSON.parse(JSON.stringify(state.equip)),
+        run: {
+          mode: run.mode, paused: run.paused, distance: run.distance, goal: run.goal,
+          hearts: run.hearts, maxHearts: run.maxHearts, gauge: run.gauge, fever: run.fever,
+          jumps: run.player.jumps, yOff: run.player.yOff, vOff: run.player.vOff,
+          playerX: run.player.x,
+          obstacles: run.obstacles.map((o) => ({ type: o.type, x: Math.round(o.x), w: Math.round(o.w), hit: !!o.hit })),
+          coins: run.coins, last: run.lastResult ? Object.assign({}, run.lastResult) : null
+        },
+        fish: {
+          phase: fish.phase, marker: fish.marker, zoneCenter: fish.zoneCenter,
+          zoneW: fish.zoneW, goldW: fish.goldW,
+          last: fish.last ? Object.assign({}, fish.last) : null
+        }
+      };
+    }
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>

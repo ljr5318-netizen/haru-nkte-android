@@ -2270,9 +2270,13 @@ html, body { font-family: var(--app-font); }
 }
 .game-card[data-game-card="cozy-farm"] .game-card-ico { background: #FFF1DC; }
 .game-card[data-game-card="lumina-school"] .game-card-ico { background: #ECE6FF; }
+.game-card[data-game-card="bubble-arcade"] .game-card-ico { background: #DFF6FF; }
+.game-card[data-game-card="fairy-run-park"] .game-card-ico { background: #E4F6E2; }
 @media (prefers-color-scheme: dark) {
   .game-card[data-game-card="cozy-farm"] .game-card-ico { background: rgb(240 138 75 / .22); }
   .game-card[data-game-card="lumina-school"] .game-card-ico { background: rgb(167 139 250 / .22); }
+  .game-card[data-game-card="bubble-arcade"] .game-card-ico { background: rgb(95 214 245 / .22); }
+  .game-card[data-game-card="fairy-run-park"] .game-card-ico { background: rgb(79 157 104 / .24); }
 }
 .game-card-title { font-size: 17px; font-weight: 800; color: var(--text); }
 .game-card-desc { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
@@ -3701,6 +3705,26 @@ html, body { font-family: var(--app-font); }
           </div>
         </div>
         <button type="button" class="btn primary game-play-btn" data-play-game="lumina-school" data-game-src="games/lumina-school.html">플레이하기</button>
+      </div>
+      <div class="game-card" data-game-card="bubble-arcade">
+        <div class="game-card-top">
+          <span class="game-card-ico" aria-hidden="true">💧</span>
+          <div class="game-card-body">
+            <div class="game-card-title">💧 물방울 아케이드</div>
+            <div class="game-card-desc">물풍선 연쇄 폭발 · 톡! 처치 · 5개 스테이지</div>
+          </div>
+        </div>
+        <button type="button" class="btn primary game-play-btn" data-play-game="bubble-arcade" data-game-src="games/bubble-arcade.html">플레이하기</button>
+      </div>
+      <div class="game-card" data-game-card="fairy-run-park">
+        <div class="game-card-top">
+          <span class="game-card-ico" aria-hidden="true">🏃</span>
+          <div class="game-card-body">
+            <div class="game-card-title">🏃 동화런 공원</div>
+            <div class="game-card-desc">동화 달리기 · 햇살 공원 낚시 · 물고기 도감</div>
+          </div>
+        </div>
+        <button type="button" class="btn primary game-play-btn" data-play-game="fairy-run-park" data-game-src="games/fairy-run-park.html">플레이하기</button>
       </div>
     </div>
   </section>
@@ -10831,7 +10855,9 @@ html, body { font-family: var(--app-font); }
   // ===== GAMES TAB (2027-01-02) =====
   const GAMES = [
     { id: 'cozy-farm', title: '🐾 포근한 동물농장', emoji: '🐾', src: 'games/cozy-farm.html' },
-    { id: 'lumina-school', title: '🔮 마법학교 루미나', emoji: '🔮', src: 'games/lumina-school.html' }
+    { id: 'lumina-school', title: '🔮 마법학교 루미나', emoji: '🔮', src: 'games/lumina-school.html' },
+    { id: 'bubble-arcade', title: '💧 물방울 아케이드', emoji: '💧', src: 'games/bubble-arcade.html' },
+    { id: 'fairy-run-park', title: '🏃 동화런 공원', emoji: '🏃', src: 'games/fairy-run-park.html' }
   ];
   var currentGameId = null;
   function openGamePlayer(gameId) {
