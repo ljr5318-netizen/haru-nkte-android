@@ -2986,6 +2986,26 @@ html, body { font-family: var(--app-font); }
 /* 식단 💊 약 먹기 ↔ 습관 R💊 자동 연동 배지 */
 .meal-habit-sync { display: inline-flex; align-items: center; align-self: flex-start; height: 22px; padding: 0 9px; border-radius: 999px; background: rgb(255 255 255 / .55); border: 1px solid var(--tile-bd); color: var(--tile-ink); font-size: 11px; font-weight: 800; white-space: nowrap; }
 @media (prefers-color-scheme: dark) { .meal-habit-sync { background: rgb(255 255 255 / .42); } }
+
+/* ===== 2027-01-02: 🏠 살림노트 탭 (apps/home-life.html iframe) ===== */
+#view-homelife { padding-bottom: 0; }
+#view-homelife.active {
+  display: flex; justify-content: center;
+  position: fixed; left: 0; right: 0; top: 0;
+  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+  z-index: 10; background: #0d0c11; overflow: hidden;
+}
+.homelife-frame { display: block; width: 100%; max-width: 740px; height: 100%; border: 0; background: #0d0c11; }
+
+/* ===== 2027-01-02: 유튜브 재생 모달 포스터(썸네일 + ▶ 바로 재생) ===== */
+.yt-player-poster { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0d0c11; overflow: hidden; }
+.yt-player-poster.is-hidden { display: none; }
+.yt-player-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .78; }
+.yt-player-thumb.is-failed { display: none; }
+.yt-player-poster-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(120% 120% at 30% 20%, #2a2233 0%, #16121d 55%, #0d0c11 100%); color: rgba(255,255,255,.28); font-size: 46px; line-height: 1; }
+.yt-player-poster.has-thumb .yt-player-poster-fallback { display: none; }
+.yt-player-bigplay { position: relative; z-index: 2; height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: #FF6FA3; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; box-shadow: 0 8px 26px rgba(255, 111, 163, .45); }
+.yt-player-bigplay:active { transform: scale(.96); }
 </style>
 </head>
 <body>
@@ -3779,6 +3799,11 @@ html, body { font-family: var(--app-font); }
       <span class="yt-section-count" id="yt-vid-count"></span>
     </div>
     <div class="yt-vid-list" id="yt-recent-videos"></div>
+  </section>
+
+  <!-- 🏠 HOMELIFE VIEW (살림노트 · 2027-01-02) -->
+  <section id="view-homelife" class="view" aria-label="살림">
+    <iframe id="homelife-frame" class="homelife-frame" title="살림노트" src="apps/home-life.html" data-src="apps/home-life.html" allow="clipboard-write" loading="lazy"></iframe>
   </section>
 </div>
 
@@ -4663,7 +4688,12 @@ html, body { font-family: var(--app-font); }
       <button class="icon-btn" id="yt-player-close" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
     </div>
     <div class="yt-player-frame-wrap">
-      <iframe id="yt-player-frame" class="yt-player-frame" src="" title="유튜브 영상 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <iframe id="yt-player-frame" class="yt-player-frame" src="" title="유튜브 영상 재생" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      <div class="yt-player-poster" id="yt-player-poster">
+        <img id="yt-player-thumb" class="yt-player-thumb" alt="" referrerpolicy="no-referrer">
+        <div class="yt-player-poster-fallback" id="yt-player-poster-fallback" aria-hidden="true">▶</div>
+        <button type="button" class="yt-player-bigplay" id="yt-player-bigplay">▶ 바로 재생</button>
+      </div>
     </div>
     <div class="yt-player-meta">
       <div class="yt-player-ch" id="yt-player-ch"></div>
@@ -5057,6 +5087,17 @@ html, body { font-family: var(--app-font); }
   let habitEditRepeat = 'daily', habitEditDays = [], habitEditMonthDay = 1;
   let diaryMood = '평온';
 
+  // 🏠 살림노트 iframe: 살림 탭 처음 열 때 한 번만 로드하고 이후 재진입 시 상태 유지
+  function ensureHomelifeFrame() {
+    const frame = document.getElementById('homelife-frame');
+    if (!frame) return;
+    if (frame.dataset.hlLoaded === '1') return;
+    frame.dataset.hlLoaded = '1';
+    const want = frame.dataset.src || 'apps/home-life.html';
+    const cur = frame.getAttribute('src') || '';
+    if (!cur || cur === 'about:blank') frame.src = want;
+  }
+
   function switchTab(tab) {
     tab = resolveValidTab(tab);
     state.tab = tab;
@@ -5071,6 +5112,7 @@ html, body { font-family: var(--app-font); }
     const allMenuSheet = document.getElementById('sheet-all-menu');
     if (allMenuSheet && allMenuSheet.classList.contains('open')) closeSheet('sheet-all-menu');
     if (isCustomTab) { ctabEditingItemId = null; }
+    if (tab === 'homelife') ensureHomelifeFrame();
     renderAll();
   }
   (function bindTabBar() {
@@ -10496,6 +10538,31 @@ html, body { font-family: var(--app-font); }
     closeSheet('sheet-ytvid');
     renderYoutube();
   }
+  function ytPosterThumbUrl(id) { return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; }
+  function isAndroidYtBridge() { return !!(window.AndroidBridge && typeof window.AndroidBridge.openYoutubePlayer === 'function'); }
+  function ytPlayerShowPoster(v) {
+    const poster = document.getElementById('yt-player-poster');
+    const thumb = document.getElementById('yt-player-thumb');
+    if (poster) poster.classList.remove('is-hidden');
+    if (thumb) {
+      const next = ytPosterThumbUrl(v.videoId);
+      const already = thumb.dataset.vid === v.videoId && !thumb.classList.contains('is-failed');
+      if (thumb.dataset.vid !== v.videoId) {
+        thumb.dataset.vid = v.videoId;
+        thumb.classList.remove('is-failed');
+        if (poster) poster.classList.remove('has-thumb');
+        thumb.src = next;
+      }
+      if (already && thumb.complete && thumb.naturalWidth > 0) { if (poster) poster.classList.add('has-thumb'); }
+      else if (already && poster && poster.dataset.thumbOk === v.videoId) poster.classList.add('has-thumb');
+    }
+  }
+  function ytPlayerPlayInFrame(vidId) {
+    const frame = document.getElementById('yt-player-frame');
+    const poster = document.getElementById('yt-player-poster');
+    if (frame) frame.src = ytEmbedUrl(vidId) + '&autoplay=1';
+    if (poster) poster.classList.add('is-hidden');
+  }
   function openYtPlayer(vidId) {
     const v = getYtVideos().find(x => x.id === vidId);
     if (!v) return;
@@ -10506,17 +10573,29 @@ html, body { font-family: var(--app-font); }
     document.getElementById('yt-player-title').textContent = v.title || '유튜브 영상';
     document.getElementById('yt-player-ch').textContent = ch ? ch.name + (ch.handle ? ' · ' + ch.handle : '') : '채널 없음';
     document.getElementById('yt-player-memo').textContent = v.memo ? '메모 · ' + v.memo : '';
-    const frame = document.getElementById('yt-player-frame');
-    frame.src = ytEmbedUrl(v.videoId);
     document.getElementById('yt-player-open').setAttribute('href', ytWatchUrl(v.videoId));
+    const frame = document.getElementById('yt-player-frame');
+    ytPlayerShowPoster(v);
+    if (isAndroidYtBridge()) {
+      // APK(file://)에서는 iframe 임베드가 Referer 없음으로 차단되므로
+      // 네이티브 Dialog WebView(HTTPS baseUrl -> 유효한 Referer)로 즉시 재생한다.
+      if (frame) frame.src = '';
+      openSheet('sheet-yt-player');
+      try { window.AndroidBridge.openYoutubePlayer(String(v.videoId || ''), String(v.title || '유튜브 영상')); } catch (_) {}
+    } else {
+      // 일반 브라우저/미니앱: 썸네일 포스터 뒤에 embed iframe 준비, ▶ 바로 재생 시 autoplay로 재생
+      frame.src = ytEmbedUrl(v.videoId);
+      openSheet('sheet-yt-player');
+    }
     const del = document.getElementById('yt-player-del');
     del.textContent = '삭제';
-    openSheet('sheet-yt-player');
   }
   function closeYtPlayer() {
     // 모달을 닫으면 iframe src를 비워 소리가 백그라운드에서 새지 않게 즉시 정지
     const frame = document.getElementById('yt-player-frame');
     if (frame) frame.src = '';
+    const poster = document.getElementById('yt-player-poster');
+    if (poster) poster.classList.remove('is-hidden');
     ytPlayerVidId = null;
     ytPlayerDelArmed = false;
     closeSheet('sheet-yt-player');
@@ -10657,11 +10736,35 @@ html, body { font-family: var(--app-font); }
       }
     });
 
+    const ytThumbEl = document.getElementById('yt-player-thumb');
+    if (ytThumbEl) {
+      ytThumbEl.addEventListener('load', () => {
+        if (!ytThumbEl.getAttribute('src')) return;
+        const poster = document.getElementById('yt-player-poster');
+        if (poster) { poster.classList.add('has-thumb'); poster.dataset.thumbOk = ytThumbEl.dataset.vid || ''; }
+      });
+      ytThumbEl.addEventListener('error', () => {
+        ytThumbEl.classList.add('is-failed');
+        const poster = document.getElementById('yt-player-poster');
+        if (poster) poster.classList.remove('has-thumb');
+      });
+    }
+
     const player = document.getElementById('sheet-yt-player');
     if (player) player.addEventListener('click', e => {
       if (e.target === player) { closeYtPlayer(); return; }
       const t = e.target;
       if (!t || !t.closest) return;
+      if (t.closest('#yt-player-bigplay')) {
+        const v = getYtVideos().find(x => x.id === ytPlayerVidId);
+        if (!v) return;
+        if (isAndroidYtBridge()) {
+          try { window.AndroidBridge.openYoutubePlayer(String(v.videoId || ''), String(v.title || '유튜브 영상')); } catch (_) {}
+          return;
+        }
+        ytPlayerPlayInFrame(v.videoId);
+        return;
+      }
       if (t.closest('#yt-player-close')) { closeYtPlayer(); return; }
       if (t.closest('#yt-player-edit')) {
         const v = getYtVideos().find(x => x.id === ytPlayerVidId);
@@ -10721,7 +10824,8 @@ html, body { font-family: var(--app-font); }
     { id: 'salary', label: '월급', icon: 'wallet', emoji: '💵' },
     { id: 'dday', label: '기념일', icon: 'calendar', emoji: '🎂' },
     { id: 'games', label: '게임', icon: 'star', emoji: '🎮' },
-    { id: 'youtube', label: '유튜브', icon: '▶️', emoji: '▶️' }
+    { id: 'youtube', label: '유튜브', icon: '▶️', emoji: '▶️' },
+    { id: 'homelife', label: '살림', icon: '🏠', emoji: '🏠' }
   ];
   const BUILTIN_TAB_IDS = BUILTIN_TABS.map(t => t.id);
   const TAB_EMOJI_CHOICES = ['📁', '✈️', '🍳', '💡', '💪', '🎵', '🛍️', '📚'];

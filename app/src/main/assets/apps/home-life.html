@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0c11">
+<title>살림노트</title>
+<style>
+/* ============================================================
+   살림노트 — 라라노트와 어울리는 다크 파스텔
+   밤하늘 아래 살림 선반: 강라이(로즈) · 생활용품(민트) · 살 것(앰버) · 빨래(스카이)
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #0d0c11;
+  --card: rgba(255, 255, 255, .055);
+  --card-bd: rgba(255, 255, 255, .09);
+  --text: #f6f3f8;
+  --quiet: #b6b0c0;
+  --faint: #8f89a0;
+  --meta: #a9a3b8;
+
+  --gold: #ffd66b;
+  --gold-ink: #ffe6a6;
+  --gold-bg: rgba(255, 214, 107, .12);
+  --gold-bd: rgba(255, 214, 107, .32);
+  --gold-fill: rgba(255, 214, 107, .26);
+
+  --rose-bg: rgba(255, 111, 163, .14);
+  --rose-bd: rgba(255, 111, 163, .34);
+  --rose-ink: #ffc6dc;
+  --rose-strong: #ff8fba;
+  --rose-fill: rgba(255, 111, 163, .30);
+
+  --amber-bg: rgba(251, 160, 92, .14);
+  --amber-bd: rgba(251, 160, 92, .34);
+  --amber-ink: #ffd8b4;
+  --amber-strong: #ffb072;
+  --amber-fill: rgba(251, 160, 92, .30);
+
+  --mint-bg: rgba(72, 214, 192, .12);
+  --mint-bd: rgba(94, 206, 218, .32);
+  --mint-ink: #b8f2e4;
+  --mint-strong: #74e2cf;
+  --mint-fill: rgba(72, 214, 192, .28);
+
+  --sky-bg: rgba(122, 162, 255, .13);
+  --sky-bd: rgba(132, 168, 255, .34);
+  --sky-ink: #c9d9ff;
+  --sky-strong: #8fb0ff;
+  --sky-fill: rgba(122, 162, 255, .28);
+
+  --ok-bg: rgba(74, 222, 128, .13);
+  --ok-bd: rgba(74, 222, 128, .38);
+  --ok-ink: #b4f0c8;
+  --soon-bg: rgba(251, 191, 36, .14);
+  --soon-bd: rgba(251, 191, 36, .40);
+  --soon-ink: #ffe2a6;
+  --out-bg: rgba(248, 113, 113, .15);
+  --out-bd: rgba(248, 113, 113, .46);
+  --out-ink: #ffbcbc;
+
+  --tab-h: 64px;
+  --radius: 22px;
+}
+
+.tone-rose { --tone-bg: var(--rose-bg); --tone-bd: var(--rose-bd); --tone-ink: var(--rose-ink); --tone-strong: var(--rose-strong); --tone-fill: var(--rose-fill); }
+.tone-amber { --tone-bg: var(--amber-bg); --tone-bd: var(--amber-bd); --tone-ink: var(--amber-ink); --tone-strong: var(--amber-strong); --tone-fill: var(--amber-fill); }
+.tone-mint { --tone-bg: var(--mint-bg); --tone-bd: var(--mint-bd); --tone-ink: var(--mint-ink); --tone-strong: var(--mint-strong); --tone-fill: var(--mint-fill); }
+.tone-gold { --tone-bg: var(--gold-bg); --tone-bd: var(--gold-bd); --tone-ink: var(--gold-ink); --tone-strong: var(--gold); --tone-fill: var(--gold-fill); }
+.tone-sky { --tone-bg: var(--sky-bg); --tone-bd: var(--sky-bd); --tone-ink: var(--sky-ink); --tone-strong: var(--sky-strong); --tone-fill: var(--sky-fill); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: #0d0c11; }
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 40% at 50% -6%, rgba(255, 111, 163, .16), transparent 62%),
+    radial-gradient(90% 36% at 100% 30%, rgba(94, 206, 218, .07), transparent 60%),
+    radial-gradient(80% 30% at 0% 70%, rgba(122, 162, 255, .06), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font-family: inherit; color: inherit; }
+button { -webkit-appearance: none; appearance: none; margin: 0; }
+[hidden] { display: none !important; }
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 14px calc(var(--tab-h) + 30px + env(safe-area-inset-bottom));
+}
+
+/* ── 상단 바 ── */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 -14px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: rgba(13, 12, 17, .84);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+.brand { min-width: 0; }
+.brand h1 {
+  margin: 0;
+  font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+  font-size: 24px; line-height: 1.15; letter-spacing: .01em;
+  color: var(--text); white-space: nowrap;
+}
+.brand-sub { margin: 3px 0 0; font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.stats { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  min-height: 44px; padding: 0 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+  border: 1.5px solid transparent; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.chip b { font-size: 14.5px; font-weight: 800; }
+.chip:active { transform: scale(.96); }
+.chip-shop { background: rgba(251, 160, 92, .12); border-color: rgba(251, 160, 92, .28); color: var(--amber-ink); }
+.chip-shop.has { background: rgba(248, 113, 113, .16); border-color: rgba(248, 113, 113, .42); color: var(--out-ink); }
+.chip-fire { background: rgba(255, 142, 110, .11); border-color: rgba(255, 142, 110, .28); color: #ffc6b0; }
+
+/* ── 뷰 공통 ── */
+.view { display: none; }
+.view.active { display: block; animation: fadeUp .22s ease both; }
+.view-head { padding: 16px 2px 10px; }
+.view-head h2 {
+  margin: 0; display: flex; align-items: center; gap: 6px;
+  font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+  font-size: 21px; letter-spacing: .01em; color: var(--tone-ink, var(--text));
+}
+.view-head p { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+
+.empty {
+  padding: 28px 14px; text-align: center;
+  border: 1.5px dashed var(--card-bd); border-radius: var(--radius);
+  color: var(--quiet); font-size: 13px; font-weight: 600; line-height: 1.55;
+}
+.empty b { display: block; margin-bottom: 4px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 18px; color: var(--text); }
+
+.list-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; }
+.list-count { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.edit-pill {
+  min-height: 44px; padding: 0 16px; flex-shrink: 0;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .10);
+  background: rgba(255, 255, 255, .06); color: var(--quiet);
+  font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.edit-pill.active { background: var(--tone-fill, rgba(255, 255, 255, .16)); border-color: var(--tone-bd, rgba(255, 255, 255, .2)); color: var(--tone-ink, var(--text)); }
+
+/* ── 전체 탭: 상태 요약 카드 (탭하면 필터) ── */
+.summary-card {
+  margin-top: 14px; padding: 13px 14px 14px; border-radius: 24px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+  border: 1px solid rgba(255, 255, 255, .10);
+}
+.summary-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.summary-month { font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.summary-month b { margin: 0 1px; font-size: 16px; font-weight: 800; color: var(--gold); }
+.summary-hint { font-size: 11px; font-weight: 700; color: var(--faint); white-space: nowrap; }
+.filter-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+.f-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 82px; min-width: 0; padding: 9px 4px 8px;
+  border-radius: 18px; border: 1.5px solid transparent; cursor: pointer;
+  transition: transform .1s ease, opacity .15s ease, box-shadow .15s ease;
+}
+.f-tile:active { transform: scale(.96); }
+.f-tile .f-label { font-size: 11px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; white-space: nowrap; }
+.f-tile .f-num { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 31px; line-height: 1.05; }
+.f-tile.out { background: var(--out-bg); border-color: var(--out-bd); color: var(--out-ink); }
+.f-tile.soon { background: var(--soon-bg); border-color: var(--soon-bd); color: var(--soon-ink); }
+.f-tile.good { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-ink); }
+.f-tile[aria-pressed="true"] {
+  border-color: currentColor;
+  background-image: linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13));
+  box-shadow: 0 0 16px -2px currentColor;
+}
+.filter-tiles.filtering .f-tile:not([aria-pressed="true"]) { opacity: .5; }
+.filter-bar {
+  width: 100%; min-height: 46px; margin-top: 12px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-radius: 15px; border: 1px solid var(--card-bd); background: rgba(255, 255, 255, .06);
+  color: var(--text); font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.filter-bar:active { background: rgba(255, 255, 255, .11); }
+.fb-clear { flex-shrink: 0; color: var(--gold-ink); font-weight: 800; white-space: nowrap; }
+
+/* ── 섹션 (전체 탭 안) ── */
+.sec { margin-top: 18px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; }
+.sec-title {
+  margin: 0; min-width: 0;
+  display: flex; align-items: baseline; gap: 6px;
+  font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+  font-size: 19px; letter-spacing: .01em; color: var(--tone-ink);
+}
+.sec-count { font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 800; color: var(--quiet); }
+
+/* ── 정기 구매 카드 ── */
+.list { display: flex; flex-direction: column; gap: 11px; }
+.item-card {
+  border-radius: var(--radius);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-bd);
+  padding: 15px 14px 14px 16px;
+  transition: background .2s ease, border-color .2s ease;
+}
+.item-card.st-soon { background: linear-gradient(135deg, var(--tone-bg), var(--soon-bg)); border-color: var(--soon-bd); }
+.item-card.st-out { background: linear-gradient(135deg, var(--tone-bg), var(--out-bg)); border-color: rgba(248, 113, 113, .78); box-shadow: 0 0 0 1px rgba(248, 113, 113, .22); }
+.item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.item-name {
+  margin: 0; flex: 1 1 auto; min-width: 0;
+  font-family: Jua, Pretendard, sans-serif; font-weight: 400;
+  font-size: 20px; line-height: 1.3; letter-spacing: .01em; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.buy-btn {
+  min-height: 46px; padding: 0 13px; flex-shrink: 0;
+  border-radius: 15px; border: 1.5px solid var(--tone-bd, rgba(255, 255, 255, .16));
+  background: rgba(255, 255, 255, .05); color: var(--tone-ink, var(--text));
+  font-size: 13.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: transform .1s ease, background .15s ease;
+}
+.buy-btn:active { transform: scale(.97); background: var(--tone-fill, rgba(255, 255, 255, .14)); }
+.item-row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.item-meta { margin: 6px 0 0; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-meta .late { font-style: normal; font-weight: 800; color: var(--out-ink); }
+.item-meta .today-txt { font-style: normal; font-weight: 800; color: var(--soon-ink); }
+.mc-text { font-weight: 700; color: var(--meta); }
+.mc-text b { font-size: 12.5px; font-weight: 800; color: var(--tone-ink); }
+
+.badge {
+  min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0;
+  font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: transform .1s ease;
+}
+.badge:active { transform: scale(.96); }
+.badge.st-good { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-ink); }
+.badge.st-soon { background: var(--soon-bg); border-color: var(--soon-bd); color: var(--soon-ink); }
+.badge.st-out { background: var(--out-bg); border-color: rgba(248, 113, 113, .72); color: var(--out-ink); }
+
+.qty-step { display: inline-flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 46px; height: 46px; flex: 0 0 46px;
+  border-radius: 15px; border: 1.5px solid var(--tone-bd, rgba(255, 255, 255, .16));
+  background: rgba(255, 255, 255, .07); color: var(--tone-ink, var(--text));
+  font-size: 22px; font-weight: 800; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform .1s ease;
+}
+.qty-btn:active { transform: scale(.94); background: var(--tone-fill, rgba(255, 255, 255, .14)); }
+.qty-num { min-width: 64px; text-align: center; font-size: 13px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.qty-num b { margin-right: 2px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 27px; color: var(--text); }
+
+.item-tools { display: none; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--tone-bd, rgba(255, 255, 255, .12)); }
+.editing .item-tools { display: flex; }
+.item-tools button {
+  height: 44px; flex: 1 1 0; padding: 0 10px; border-radius: 12px;
+  border: 1px solid var(--tone-bd, rgba(255, 255, 255, .14));
+  background: rgba(255, 255, 255, .06); color: var(--tone-ink, var(--text));
+  font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.item-tools button:active { transform: scale(.97); }
+.item-tools .t-del { flex: 0 1 auto; color: #ffa3ab; border-color: rgba(248, 113, 113, .34); background: rgba(248, 113, 113, .10); }
+.item-tools .t-del.armed { background: rgba(248, 113, 113, .34); color: #fff; border-color: rgba(248, 113, 113, .6); }
+
+.add-btn {
+  margin-top: 9px; width: 100%; min-height: 50px;
+  border-radius: 18px; border: 1.5px dashed var(--tone-bd, rgba(255, 255, 255, .2));
+  background: transparent; color: var(--tone-ink, var(--text));
+  font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.add-btn:active { background: var(--tone-bg, rgba(255, 255, 255, .06)); }
+
+/* ── 살 것 탭 ── */
+.shop-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shop-stat { display: flex; flex-direction: column; gap: 1px; padding: 11px 13px; border-radius: 18px; border: 1px solid transparent; }
+.shop-stat .t { font-size: 12px; font-weight: 800; }
+.shop-stat .n { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 25px; line-height: 1.15; }
+.shop-stat.out { background: var(--out-bg); border-color: var(--out-bd); color: var(--out-ink); }
+.shop-stat.soon { background: var(--soon-bg); border-color: var(--soon-bd); color: var(--soon-ink); }
+.shop-sec { margin-top: 16px; }
+.shop-sec-title { margin: 0 2px 8px; display: flex; align-items: center; gap: 6px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 16px; }
+.shop-sec.out .shop-sec-title { color: var(--out-ink); }
+.shop-sec.soon .shop-sec-title { color: var(--soon-ink); }
+.shop-list { display: flex; flex-direction: column; gap: 9px; }
+.shop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-radius: 20px; padding: 11px 12px 11px 15px;
+  background: var(--card); border: 1px solid var(--card-bd);
+}
+.shop-row.st-out { background: linear-gradient(135deg, var(--card), var(--out-bg)); border-color: var(--out-bd); }
+.shop-row.st-soon { background: linear-gradient(135deg, var(--card), var(--soon-bg)); border-color: var(--soon-bd); }
+.shop-info { min-width: 0; flex: 1 1 auto; }
+.shop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.shop-name { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 17px; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.shop-tag { padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); font-size: 11px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.shop-detail { margin: 3px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--quiet); }
+.shop-buy { --tone-bd: rgba(255, 255, 255, .18); --tone-ink: var(--text); --tone-fill: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); }
+.shop-row.st-out .shop-buy { border-color: var(--out-bd); color: var(--out-ink); }
+.shop-row.st-soon .shop-buy { border-color: var(--soon-bd); color: var(--soon-ink); }
+#shop-empty { margin-top: 16px; }
+
+/* ── 빨래 탭 ── */
+.week-card {
+  border-radius: 24px; padding: 14px 15px 13px;
+  background: linear-gradient(160deg, var(--sky-bg), rgba(255, 255, 255, .03));
+  border: 1px solid var(--sky-bd);
+}
+.week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.week-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 17px; color: var(--sky-ink); }
+.week-range { font-size: 12px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.week-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.week-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+.wk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-val { flex-shrink: 0; font-size: 12.5px; font-weight: 800; color: var(--sky-ink); }
+.wk-val.full { color: var(--ok-ink); }
+.wk-empty { color: var(--quiet); font-weight: 600; }
+.dots7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.dot-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.dot { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .03); }
+.dot.on { border: 1.5px solid transparent; background: radial-gradient(circle at 35% 30%, #dbe7ff, var(--sky-strong)); box-shadow: 0 0 10px rgba(143, 176, 255, .55); }
+.dot-col.today .dot { outline: 2px solid var(--sky-bd); outline-offset: 2px; }
+.dot-day { font-size: 10.5px; font-weight: 800; line-height: 1; color: var(--faint); }
+.dot-col.today .dot-day { color: var(--sky-ink); }
+.week-hint { margin: 10px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
+
+.sub-title { margin: 18px 2px 8px; display: flex; align-items: center; gap: 6px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 16px; color: var(--sky-ink); }
+.laundry-list { display: flex; flex-direction: column; gap: 9px; }
+.laundry-card {
+  --tone-bd: var(--sky-bd); --tone-ink: var(--sky-ink); --tone-fill: var(--sky-fill); --tone-bg: var(--sky-bg);
+  border-radius: var(--radius); padding: 13px 13px 13px 15px;
+  background: var(--sky-bg); border: 1px solid var(--sky-bd);
+  transition: background .2s ease, border-color .2s ease;
+}
+.laundry-card.done { background: linear-gradient(135deg, var(--sky-fill), rgba(74, 222, 128, .10)); border-color: var(--sky-strong); }
+.l-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.l-info { min-width: 0; flex: 1 1 auto; }
+.l-name { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 17px; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.l-meta { margin: 4px 0 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.l-meta b { font-weight: 800; color: var(--sky-ink); }
+.l-tag { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--sky-bd); background: var(--sky-bg); font-size: 11px; font-weight: 800; color: var(--sky-ink); white-space: nowrap; }
+.l-check {
+  min-height: 44px; padding: 0 14px; flex-shrink: 0;
+  border-radius: 14px; border: 1.5px solid var(--sky-bd);
+  background: rgba(255, 255, 255, .05); color: var(--sky-ink);
+  font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: transform .1s ease, background .15s ease;
+}
+.l-check:active { transform: scale(.97); }
+.l-check.on { border-color: transparent; background: linear-gradient(135deg, var(--sky-strong), #74e2cf); color: #101827; }
+.l-check:disabled { opacity: .78; cursor: default; }
+.l-stamps { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.l-stamp {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px dashed var(--sky-bd); background: rgba(255, 255, 255, .03);
+  font-size: 15px; font-weight: 800; color: transparent;
+}
+.l-stamp.on { border: 1.5px solid transparent; background: radial-gradient(circle at 35% 30%, #dbe7ff, var(--sky-strong)); color: #101827; animation: stampPop .3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.l-actions { display: flex; gap: 6px; margin-top: 10px; }
+.l-actions .l-check { flex: 1 1 auto; }
+.l-undo {
+  width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px;
+  border: 1px solid var(--sky-bd); background: rgba(255, 255, 255, .06);
+  color: var(--sky-ink); font-size: 16px; font-weight: 800; cursor: pointer;
+}
+.l-undo:active { transform: scale(.94); }
+
+/* ── 하단 탭 바 ── */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: rgba(15, 14, 20, .90);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+.tabbar-inner {
+  max-width: 480px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px;
+  padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+}
+.tab-btn {
+  position: relative; min-height: 50px; min-width: 0; padding: 4px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; border-radius: 16px; background: transparent;
+  color: var(--faint); cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.tab-ico { position: relative; display: inline-flex; }
+.tab-btn .tab-emoji { font-size: 18px; line-height: 1.1; }
+.tab-btn .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 800; line-height: 1.1; }
+.tab-badge {
+  position: absolute; top: -4px; right: -13px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ff7a7a; color: #1b0d10; font-size: 10.5px; font-weight: 800; line-height: 1;
+}
+.tab-btn[data-tab="all"].active { background: var(--gold-bg); color: var(--gold-ink); }
+.tab-btn[data-tab="dog"].active { background: var(--rose-bg); color: var(--rose-ink); }
+.tab-btn[data-tab="home"].active { background: var(--mint-bg); color: var(--mint-ink); }
+.tab-btn[data-tab="shop"].active { background: var(--amber-bg); color: var(--amber-ink); }
+.tab-btn[data-tab="laundry"].active { background: var(--sky-bg); color: var(--sky-ink); }
+
+.item-meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 8px;
+}
+.item-meta-row .item-meta { margin: 0; flex: 1; min-width: 0; }
+.hist-btn {
+  flex-shrink: 0; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .88);
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.hist-btn:active { background: rgba(255, 111, 163, .22); }
+.hist-add-row { display: flex; gap: 8px; margin: 10px 0 12px; }
+.hist-add-row input[type="date"] {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06); color: #fff; font-size: 14px;
+}
+.hist-add-btn {
+  padding: 0 16px; border: 0; border-radius: 12px;
+  background: var(--rose-bg); color: var(--rose-ink); font-size: 13.5px; font-weight: 800; cursor: pointer;
+}
+.hist-list { display: flex; flex-direction: column; gap: 8px; max-height: 44dvh; overflow-y: auto; }
+.hist-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .08); font-size: 14px; color: #fff;
+}
+.hist-del {
+  border: 0; background: rgba(255, 122, 122, .16); color: #ff9c9c;
+  width: 28px; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+/* ── 드래그 순서 편집 핸들 ── */
+.hl-drag-handle {
+  display: none; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px;
+  background: rgba(255, 255, 255, .10); color: rgba(255, 255, 255, .85);
+  font-size: 16px; font-weight: 800; line-height: 1; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.editing .hl-drag-handle { display: inline-flex; }
+.hl-drag-handle:active { cursor: grabbing; background: rgba(255, 111, 163, .30); color: #fff; }
+.item-card.is-dragging, .laundry-card.is-dragging {
+  position: relative; z-index: 30;
+  transform: scale(1.02);
+  border-color: #ff6fa3 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 0 2px rgba(255, 111, 163, .35) !important;
+  opacity: .96;
+}
+
+/* ── 바텀 시트 ── */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(5, 4, 8, .62);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.sheet {
+  width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto;
+  background: #1b1822;
+  border: 1px solid rgba(255, 255, 255, .10); border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, .5);
+  animation: sheetUp .24s cubic-bezier(.2, .9, .3, 1) both;
+}
+.sheet-title { margin: 0 0 10px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 19px; color: var(--text); }
+.sheet-desc { margin: -4px 0 12px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--quiet); }
+.field-label { display: block; margin: 12px 2px 6px; font-size: 12.5px; font-weight: 800; color: var(--quiet); }
+.mt0 { margin-top: 0; }
+.sheet-field {
+  display: block; width: 100%; height: 50px; padding: 0 14px;
+  border-radius: 15px; border: 1.5px solid rgba(255, 255, 255, .13);
+  background: rgba(255, 255, 255, .06); color: var(--text);
+  font-size: 16px; font-weight: 700; outline: none;
+}
+.sheet-field:focus { border-color: rgba(255, 214, 107, .62); }
+.sheet-field::placeholder { color: var(--faint); font-weight: 600; }
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .07); }
+.seg-btn {
+  flex: 1 1 0; min-height: 44px; padding: 0 8px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--quiet);
+  font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.seg-btn[aria-pressed="true"] { background: rgba(255, 214, 107, .24); color: var(--gold-ink); }
+.seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .07); }
+.seg-grid .seg-btn { border-radius: 12px; }
+.num-wrap { margin-top: 2px; }
+.num-row { display: flex; align-items: center; gap: 8px; }
+.sheet-num {
+  width: 104px; height: 48px; padding: 0 10px; text-align: center;
+  border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, .13);
+  background: rgba(255, 255, 255, .06); color: var(--gold);
+  font-size: 17px; font-weight: 800; outline: none;
+}
+.sheet-num:focus { border-color: rgba(255, 214, 107, .62); }
+.sheet-err { min-height: 18px; margin: 8px 2px 0; font-size: 12px; font-weight: 700; color: #ffa3ab; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 12px; }
+.sheet-actions button { flex: 1 1 0; height: 50px; border: 0; border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer; }
+.sheet-actions button:active { transform: scale(.98); }
+.btn-cancel { background: rgba(255, 255, 255, .08); color: var(--quiet); }
+.btn-save { background: linear-gradient(135deg, #ff8fba, #ffb072); color: #1d1318; }
+
+.repl-step {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 18px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09);
+}
+.repl-step .qty-btn { --tone-bd: rgba(255, 255, 255, .16); --tone-ink: var(--gold-ink); --tone-fill: rgba(255, 214, 107, .2); }
+.repl-num { font-size: 14px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.repl-num b { margin-right: 2px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 26px; color: var(--gold); }
+.repl-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.repl-quick button {
+  min-height: 44px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05); color: var(--quiet); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.repl-quick button:active { background: rgba(255, 214, 107, .18); color: var(--gold-ink); }
+
+/* ── 토스트 ── */
+.toast {
+  position: fixed; left: 50%; z-index: 90;
+  bottom: calc(var(--tab-h) + 22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px);
+  max-width: calc(100vw - 28px); width: max-content;
+  padding: 11px 16px; border-radius: 999px;
+  background: rgba(40, 35, 51, .97);
+  border: 1px solid rgba(255, 255, 255, .13);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+  color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.35;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast-msg { min-width: 0; }
+
+/* ── 애니메이션 ── */
+@keyframes stampPop { 0% { transform: scale(.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(44px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 350px) {
+  .brand h1 { font-size: 21px; }
+  .chip { padding: 0 9px; font-size: 11.5px; }
+  .chip b { font-size: 13.5px; }
+  .item-card { padding: 13px 11px 12px 13px; }
+  .item-name { font-size: 18px; }
+  .buy-btn { min-height: 44px; padding: 0 9px; font-size: 12.5px; }
+  .badge { min-height: 44px; padding: 0 9px; font-size: 13px; }
+  .qty-btn { width: 44px; height: 44px; flex-basis: 44px; }
+  .qty-num { min-width: 50px; }
+  .qty-num b { font-size: 24px; }
+  .f-tile .f-label { font-size: 10.5px; }
+  .f-tile .f-num { font-size: 27px; }
+  .summary-card { padding: 12px 10px 12px; }
+  .filter-tiles { gap: 5px; }
+}
+@font-face{font-family:'Jua';src:url('../fonts/Jua.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Pretendard';src:url('../fonts/Pretendard.woff2') format('woff2');font-display:swap;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>살림노트</h1>
+      <p class="brand-sub" id="today-label">오늘</p>
+    </div>
+    <div class="stats">
+      <button type="button" class="chip chip-shop" id="chip-shop" data-act="go" data-tab="shop" aria-label="살 것 목록 보기">🛒 <b id="chip-shop-count">0</b>개</button>
+      <button type="button" class="chip chip-fire" id="chip-streak" data-act="go" data-tab="laundry" aria-label="빨래 연속일 보기">🔥 <b id="chip-streak-count">0</b>일</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── 탭 1: 전체 ── -->
+    <section class="view active" id="view-all" role="tabpanel" aria-label="전체">
+      <div class="summary-card" id="summary-card">
+        <div class="summary-top">
+          <span class="summary-month">이번 달 산 것 <b id="summary-month-n">0</b>회</span>
+          <span class="summary-hint">눌러서 상태별로 보기</span>
+        </div>
+        <div class="filter-tiles" id="filter-tiles" role="group" aria-label="상태별로 보기">
+          <button type="button" class="f-tile out" data-act="filter" data-status="out" aria-pressed="false">
+            <span class="f-label">🔴 지금 살 것</span>
+            <span class="f-num" id="sum-out">0</span>
+          </button>
+          <button type="button" class="f-tile soon" data-act="filter" data-status="soon" aria-pressed="false">
+            <span class="f-label">🟡 슬슬 주문</span>
+            <span class="f-num" id="sum-soon">0</span>
+          </button>
+          <button type="button" class="f-tile good" data-act="filter" data-status="good" aria-pressed="false">
+            <span class="f-label">🟢 넉넉</span>
+            <span class="f-num" id="sum-good">0</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="filter-bar" data-act="filter-clear" hidden><span class="fb-text"></span><span class="fb-clear">전체 보기 ✕</span></button>
+
+      <div class="sec tone-rose">
+        <div class="sec-head">
+          <h2 class="sec-title">🐶 강라이 <span class="sec-count" id="count-dog">0개</span></h2>
+          <button type="button" class="edit-pill" data-act="toggle-edit" data-group="dog" aria-pressed="false">편집</button>
+        </div>
+        <div class="list edit-scope" id="list-dog" data-scope="dog"></div>
+        <button type="button" class="add-btn" data-act="add-item" data-group="dog">+ 강라이 항목 추가</button>
+      </div>
+
+      <div class="sec tone-mint">
+        <div class="sec-head">
+          <h2 class="sec-title">🏠 생활용품 <span class="sec-count" id="count-home-all">0개</span></h2>
+          <button type="button" class="edit-pill" data-act="toggle-edit" data-group="home" aria-pressed="false">편집</button>
+        </div>
+        <div class="list edit-scope" id="list-home-all" data-scope="home"></div>
+        <button type="button" class="add-btn" data-act="add-item" data-group="home">+ 생활용품 추가</button>
+      </div>
+    </section>
+
+    <!-- ── 탭 2: 강라이 ── -->
+    <section class="view tone-rose" id="view-dog" role="tabpanel" aria-label="강라이">
+      <div class="view-head">
+        <h2>🐶 강라이</h2>
+        <p>사료 · 배변패드 · 간식 · 기저귀 주기를 챙겨요</p>
+      </div>
+      <button type="button" class="filter-bar" data-act="filter-clear" hidden><span class="fb-text"></span><span class="fb-clear">전체 보기 ✕</span></button>
+      <div class="list-bar">
+        <span class="list-count" id="count-dog-tab">0개</span>
+        <button type="button" class="edit-pill" data-act="toggle-edit" data-group="dog" aria-pressed="false">편집</button>
+      </div>
+      <div class="list edit-scope" id="list-dog-tab" data-scope="dog"></div>
+      <button type="button" class="add-btn" data-act="add-item" data-group="dog">+ 강라이 항목 추가</button>
+    </section>
+
+    <!-- ── 탭 3: 생활용품 ── -->
+    <section class="view tone-mint" id="view-home" role="tabpanel" aria-label="생활용품">
+      <div class="view-head">
+        <h2>🏠 생활용품</h2>
+        <p>물티슈 · 휴지 · 쌀 · 레쓰비 · 사는 주기를 체크해요</p>
+      </div>
+      <button type="button" class="filter-bar" data-act="filter-clear" hidden><span class="fb-text"></span><span class="fb-clear">전체 보기 ✕</span></button>
+      <div class="list-bar">
+        <span class="list-count" id="count-home">0개</span>
+        <button type="button" class="edit-pill" data-act="toggle-edit" data-group="home" aria-pressed="false">편집</button>
+      </div>
+      <div class="list edit-scope" id="list-home" data-scope="home"></div>
+      <button type="button" class="add-btn" data-act="add-item" data-group="home">+ 생활용품 추가</button>
+    </section>
+
+    <!-- ── 탭 3: 살 것 ── -->
+    <section class="view tone-amber" id="view-shop" role="tabpanel" aria-label="살 것">
+      <div class="view-head">
+        <h2>🛒 살 것</h2>
+        <p>떨어졌거나 슬슬 주문할 때만 모았어요</p>
+      </div>
+      <div class="shop-stats">
+        <div class="shop-stat out"><span class="t">🔴 먼저 살 것</span><span class="n" id="shop-count-out">0</span></div>
+        <div class="shop-stat soon"><span class="t">🟡 슬슬 주문</span><span class="n" id="shop-count-soon">0</span></div>
+      </div>
+      <div class="shop-sec out" id="shop-sec-out">
+        <h3 class="shop-sec-title">🔴 먼저 살 것</h3>
+        <div class="shop-list" id="shop-out"></div>
+      </div>
+      <div class="shop-sec soon" id="shop-sec-soon">
+        <h3 class="shop-sec-title">🟡 슬슬 주문</h3>
+        <div class="shop-list" id="shop-soon"></div>
+      </div>
+      <div class="empty" id="shop-empty" hidden><b>🛒 살 것 없어요!</b>지금은 다 넉넉해요 🟢</div>
+    </section>
+
+    <!-- ── 탭 4: 빨래 ── -->
+    <section class="view tone-sky" id="view-laundry" role="tabpanel" aria-label="빨래">
+      <div class="view-head">
+        <h2>🧺 빨래</h2>
+        <p>매일 빨래 체크 · 이번 주 기록</p>
+      </div>
+
+      <div class="week-card" id="week-card"></div>
+
+      <div class="list-bar">
+        <span class="list-count" id="count-laundry">0개</span>
+        <button type="button" class="edit-pill" data-act="toggle-edit" data-group="laundry" aria-pressed="false">편집</button>
+      </div>
+
+      <div class="edit-scope" data-scope="laundry" id="laundry-lists">
+        <div id="laundry-sec-daily">
+          <h3 class="sub-title">매일</h3>
+          <div class="laundry-list" id="daily-list"></div>
+        </div>
+        <div id="laundry-sec-weekly">
+          <h3 class="sub-title">주 1~2회</h3>
+          <div class="laundry-list" id="weekly-list"></div>
+        </div>
+        <div class="empty" id="laundry-empty" hidden><b>🧺 빨래 항목이 없어요</b>+ 빨래 추가로 넣어 보세요</div>
+      </div>
+
+      <button type="button" class="add-btn" data-act="add-laundry">+ 빨래 추가</button>
+    </section>
+  </main>
+</div>
+
+<!-- ── 하단 탭 바 ── -->
+<nav class="tabbar" aria-label="하단 메뉴">
+  <div class="tabbar-inner">
+    <button type="button" class="tab-btn active" data-act="go" data-tab="all" role="tab" aria-selected="true">
+      <span class="tab-ico"><span class="tab-emoji">🏠</span></span>
+      <span class="tab-label">전체</span>
+    </button>
+    <button type="button" class="tab-btn" data-act="go" data-tab="dog" role="tab" aria-selected="false">
+      <span class="tab-ico"><span class="tab-emoji">🐶</span></span>
+      <span class="tab-label">강라이</span>
+    </button>
+    <button type="button" class="tab-btn" data-act="go" data-tab="home" role="tab" aria-selected="false">
+      <span class="tab-ico"><span class="tab-emoji">🧻</span></span>
+      <span class="tab-label">생활용품</span>
+    </button>
+    <button type="button" class="tab-btn" data-act="go" data-tab="shop" role="tab" aria-selected="false">
+      <span class="tab-ico"><span class="tab-emoji">🛒</span><span class="tab-badge" id="tab-shop-badge" hidden>0</span></span>
+      <span class="tab-label">살 것</span>
+    </button>
+    <button type="button" class="tab-btn" data-act="go" data-tab="laundry" role="tab" aria-selected="false">
+      <span class="tab-ico"><span class="tab-emoji">🧺</span></span>
+      <span class="tab-label">빨래</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── 항목 추가·수정 시트 ── -->
+<div class="sheet-backdrop" id="sheet-item" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="si-title">
+    <h2 class="sheet-title" id="si-title">항목 추가</h2>
+    <label class="field-label mt0" for="si-name">이름</label>
+    <input class="sheet-field" id="si-name" type="text" maxlength="24" placeholder="예: 영양제" autocomplete="off">
+    <p class="field-label">어디에 두나요?</p>
+    <div class="seg" id="si-group">
+      <button type="button" class="seg-btn" data-act="si-group" data-g="dog" aria-pressed="false">🐶 강라이</button>
+      <button type="button" class="seg-btn" data-act="si-group" data-g="home" aria-pressed="false">🏠 생활용품</button>
+    </div>
+    <p class="field-label">주기</p>
+    <div class="seg-grid" id="si-mode">
+      <button type="button" class="seg-btn" data-act="si-mode" data-m="month" aria-pressed="false">매달 1번</button>
+      <button type="button" class="seg-btn" data-act="si-mode" data-m="months" aria-pressed="false">N개월마다</button>
+      <button type="button" class="seg-btn" data-act="si-mode" data-m="perMonth" aria-pressed="false">매달 N번</button>
+      <button type="button" class="seg-btn" data-act="si-mode" data-m="qty" aria-pressed="false">수량으로 체크</button>
+    </div>
+    <div class="num-wrap" id="si-num-wrap" hidden>
+      <label class="field-label" id="si-num-label" for="si-num">몇 개월마다?</label>
+      <div class="num-row">
+        <button type="button" class="qty-btn" data-act="si-num-dec" aria-label="숫자 줄이기">−</button>
+        <input class="sheet-num" id="si-num" type="number" inputmode="numeric" min="1" max="99" value="2">
+        <button type="button" class="qty-btn" data-act="si-num-inc" aria-label="숫자 늘리기">+</button>
+      </div>
+    </div>
+    <div class="num-wrap" id="si-unit-wrap" hidden>
+      <p class="field-label">단위</p>
+      <div class="seg" id="si-unit">
+        <button type="button" class="seg-btn" data-act="si-unit" data-u="개" aria-pressed="false">개</button>
+        <button type="button" class="seg-btn" data-act="si-unit" data-u="박스" aria-pressed="false">박스</button>
+      </div>
+    </div>
+    <div class="num-wrap" id="si-monthly-wrap" hidden>
+      <label class="field-label" for="si-monthly">한 달에 몇 번 사나요? (0이면 세지 않아요)</label>
+      <input class="sheet-num" id="si-monthly" type="number" inputmode="numeric" min="0" max="31" value="0">
+    </div>
+    <p class="sheet-err" id="si-err"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-cancel" data-act="sheet-close">취소</button>
+      <button type="button" class="btn-save" data-act="si-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 빨래 추가·수정 시트 ── -->
+<div class="sheet-backdrop" id="sheet-laundry" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sl-title">
+    <h2 class="sheet-title" id="sl-title">빨래 추가</h2>
+    <label class="field-label mt0" for="sl-name">이름</label>
+    <input class="sheet-field" id="sl-name" type="text" maxlength="24" placeholder="예: 침대 시트 빨기" autocomplete="off">
+    <p class="field-label">얼마나 자주?</p>
+    <div class="seg" id="sl-type">
+      <button type="button" class="seg-btn" data-act="sl-type" data-t="daily" aria-pressed="false">매일</button>
+      <button type="button" class="seg-btn" data-act="sl-type" data-t="weekly" aria-pressed="false">주 1~2회</button>
+    </div>
+    <div class="num-wrap" id="sl-target-wrap" hidden>
+      <label class="field-label" for="sl-target">일주일에 몇 번?</label>
+      <div class="num-row">
+        <button type="button" class="qty-btn" data-act="sl-target-dec" aria-label="숫자 줄이기">−</button>
+        <input class="sheet-num" id="sl-target" type="number" inputmode="numeric" min="1" max="7" value="2">
+        <button type="button" class="qty-btn" data-act="sl-target-inc" aria-label="숫자 늘리기">+</button>
+      </div>
+    </div>
+    <p class="sheet-err" id="sl-err"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-cancel" data-act="sheet-close">취소</button>
+      <button type="button" class="btn-save" data-act="sl-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 구매 기록 시트 ── -->
+<div class="sheet-backdrop" id="sheet-hist" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+    <h2 class="sheet-title" id="hist-title">📅 구매 기록</h2>
+    <p class="sheet-desc" id="hist-desc">날짜를 추가하거나 삭제하면 다음 주문일이 자동으로 계산돼요.</p>
+    <div class="hist-add-row">
+      <input type="date" id="hist-date-input" aria-label="구매 날짜 선택">
+      <button type="button" class="hist-add-btn" data-act="hist-add">+ 추가</button>
+    </div>
+    <div class="hist-list" id="hist-list"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-save" data-act="sheet-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 기저귀 보충 시트 ── -->
+<div class="sheet-backdrop" id="sheet-repl" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repl-title">
+    <h2 class="sheet-title" id="repl-title">기저귀 보충</h2>
+    <p class="sheet-desc" id="repl-desc"></p>
+    <div class="repl-step">
+      <button type="button" class="qty-btn" data-act="repl-dec" aria-label="하나 줄이기">−</button>
+      <div class="repl-num"><b id="repl-num">8</b><span id="repl-unit">개</span> 사기</div>
+      <button type="button" class="qty-btn" data-act="repl-inc" aria-label="하나 늘리기">+</button>
+    </div>
+    <div class="repl-quick" id="repl-quick">
+      <button type="button" data-act="repl-quick" data-n="4">4개</button>
+      <button type="button" data-act="repl-quick" data-n="6">6개</button>
+      <button type="button" data-act="repl-quick" data-n="8">8개</button>
+      <button type="button" data-act="repl-quick" data-n="12">12개</button>
+    </div>
+    <p class="sheet-err" id="repl-err"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-cancel" data-act="sheet-close">취소</button>
+      <button type="button" class="btn-save" data-act="repl-ok">보충하기 ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-msg" id="toast-msg"></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ───────── 저장 키 ───────── */
+  var ITEMS_KEY = 'hl:items';
+  var LAUNDRY_KEY = 'hl:laundry';
+  var DIAPER_QTY_KEY = 'hl:diaper_qty';
+  var TAB_KEY = 'hl_tab';
+  function ITEM_LAST(id) { return 'hl:item:' + id + ':last'; }
+  function ITEM_LOG(id) { return 'hl:item:' + id + ':log'; }
+  function ITEM_STATUS(id) { return 'hl:item:' + id + ':status'; }
+  function LAUNDRY_LOG(d) { return 'hl:laundry_log:' + d; }
+  function qtyKey(it) { return it.id === 'diaper' ? DIAPER_QTY_KEY : 'hl:qty:' + it.id; }
+
+  /* ───────── 기본값 ───────── */
+  var DEFAULT_ITEMS = [
+    { id: 'food',   group: 'dog',  name: '사료',     mode: 'month',    n: 1 },
+    { id: 'pad',    group: 'dog',  name: '배변패드', mode: 'month',    n: 1 },
+    { id: 'snack',  group: 'dog',  name: '간식',     mode: 'perMonth', n: 5 },
+    { id: 'diaper', group: 'dog',  name: '기저귀',   mode: 'qty',      minQty: 5, unit: '개' },
+    { id: 'wipes',  group: 'home', name: '물티슈',   mode: 'month',    n: 1 },
+    { id: 'tissue', group: 'home', name: '휴지',     mode: 'month',    n: 1 },
+    { id: 'rice',   group: 'home', name: '쌀',       mode: 'month',    n: 1 },
+    { id: 'coffee', group: 'home', name: '레쓰비',   mode: 'qty',      minQty: 2, unit: '박스', monthlyTarget: 6 }
+  ];
+  // 첫 실행 때 '마지막 구매일'을 오늘로부터 며칠 전으로 둘지
+  var SEED_AGO = { food: 1, pad: 2, snack: 2, wipes: 1, tissue: 4, rice: 9 };
+  var DEFAULT_QTY = { diaper: 8, coffee: 4 };
+  var DEFAULT_DIAPER_QTY = 8;
+  var FILTER_NAME = { out: '🔴 떨어짐', soon: '🟡 슬슬 주문', good: '🟢 넉넉' };
+
+  var DEFAULT_LAUNDRY = [
+    { id: 'lb-work',   name: 'K작업복 세탁',       type: 'daily' },
+    { id: 'lb-towel',  name: '수건 · 생활복 세탁',  type: 'weekly', target: 2 },
+    { id: 'lb-mywork', name: 'R 작업복 세탁',      type: 'weekly', target: 2 }
+  ];
+
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var STATUS_LABEL = { good: '🟢 넉넉', soon: '🟡 슬슬', out: '🔴 떨어짐' };
+
+  /* ───────── 유틸 ───────── */
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rmLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function loadJSON(k) {
+    var raw = getLS(k);
+    if (raw == null) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function nowDate() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function parseYmd(s) {
+    var parts = String(s).split('-');
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function addMonths(d, n) {
+    var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(day, last));
+  }
+  function diffDays(a, b) {
+    var aa = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var bb = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((bb - aa) / 86400000);
+  }
+  function fmtDate(v) {
+    var d = (typeof v === 'string') ? parseYmd(v) : v;
+    if (!d || isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function genId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /* ───────── 데이터 읽기 ───────── */
+  function normalizeItem(x) {
+    if (x.mode === 'qty') {
+      if (x.unit !== '개' && x.unit !== '박스') x.unit = (x.id === 'coffee') ? '박스' : '개';
+      if (!(Number(x.minQty) > 0)) x.minQty = (x.id === 'diaper') ? 5 : 2;
+      if (x.id === 'coffee' && x.monthlyTarget == null) x.monthlyTarget = 6;
+      if (x.monthlyTarget != null && !(Number(x.monthlyTarget) > 0)) delete x.monthlyTarget;
+    }
+    return x;
+  }
+  function getItems() {
+    var v = loadJSON(ITEMS_KEY);
+    if (v === null) return DEFAULT_ITEMS.map(function (x) { return normalizeItem(Object.assign({}, x)); });
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (x) {
+      return x && typeof x.id === 'string' && typeof x.name === 'string' &&
+        (x.group === 'dog' || x.group === 'home') &&
+        ['month', 'months', 'perMonth', 'qty'].indexOf(x.mode) >= 0;
+    }).map(normalizeItem);
+  }
+  function setItems(list) { setLS(ITEMS_KEY, JSON.stringify(list)); }
+  function findItem(id) {
+    var list = getItems();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function getLaundry() {
+    var v = loadJSON(LAUNDRY_KEY);
+    if (v === null) return DEFAULT_LAUNDRY.map(function (x) { return Object.assign({}, x); });
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (x) {
+      return x && typeof x.id === 'string' && typeof x.name === 'string' &&
+        (x.type === 'daily' || x.type === 'weekly');
+    });
+  }
+  function setLaundry(list) { setLS(LAUNDRY_KEY, JSON.stringify(list)); }
+  function findLaundry(id) {
+    var list = getLaundry();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function getQty(it) {
+    var n = parseInt(getLS(qtyKey(it)), 10);
+    if (isFinite(n) && n >= 0) return n;
+    return (it.id in DEFAULT_QTY) ? DEFAULT_QTY[it.id] : 4;
+  }
+  function setQty(it, q) { setLS(qtyKey(it), String(Math.max(0, Math.round(q)))); }
+  function getLog(id) {
+    var v = loadJSON(ITEM_LOG(id));
+    return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+  }
+  function monthCount(id) {
+    var t = nowDate();
+    var ym = t.getFullYear() + '-' + p2(t.getMonth() + 1);
+    return getLog(id).filter(function (d) { return d.indexOf(ym) === 0; }).length;
+  }
+  function monthTotal() {
+    var t = nowDate();
+    var ym = t.getFullYear() + '-' + p2(t.getMonth() + 1);
+    var n = 0;
+    getItems().forEach(function (it) {
+      n += getLog(it.id).filter(function (d) { return d.indexOf(ym) === 0; }).length;
+    });
+    return n;
+  }
+  function getLaundryLog(ds) {
+    var v = loadJSON(LAUNDRY_LOG(ds));
+    return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+  }
+  function setLaundryLog(ds, arr) {
+    if (arr.length) setLS(LAUNDRY_LOG(ds), JSON.stringify(arr));
+    else rmLS(LAUNDRY_LOG(ds));
+  }
+
+  /* ───────── 첫 실행 기본값 (있는 값은 절대 덮어쓰지 않음) ───────── */
+  function seedDefaults() {
+    if (getLS(ITEMS_KEY) == null) setItems(DEFAULT_ITEMS);
+    if (getLS(LAUNDRY_KEY) == null) setLaundry(DEFAULT_LAUNDRY);
+
+    var t = nowDate();
+    var items = getItems();
+    items.forEach(function (it) {
+      if (it.mode !== 'qty' && getLS(ITEM_LAST(it.id)) == null) {
+        var ago = (it.id in SEED_AGO) ? SEED_AGO[it.id] : 0;
+        setLS(ITEM_LAST(it.id), ymd(addDays(t, -ago)));
+      }
+    });
+    items.forEach(function (it) {
+      if (it.mode === 'qty' && getLS(qtyKey(it)) == null) {
+        var start = (it.id in DEFAULT_QTY) ? DEFAULT_QTY[it.id] : 4;
+        setLS(qtyKey(it), String(start));
+      }
+    });
+  }
+
+  /* ───────── 날짜·상태 계산 ───────── */
+  function nextDate(it, lastStr) {
+    var last = parseYmd(lastStr);
+    if (it.mode === 'month') return addMonths(last, 1);
+    if (it.mode === 'months') return addMonths(last, Math.max(1, Number(it.n) || 2));
+    if (it.mode === 'perMonth') {
+      var dim = new Date(last.getFullYear(), last.getMonth() + 1, 0).getDate();
+      var step = Math.max(1, Math.round(dim / Math.max(1, Number(it.n) || 5)));
+      return addDays(last, step);
+    }
+    return null;
+  }
+  function unitOf(it) { return it.unit === '박스' ? '박스' : '개'; }
+  function qtyRuleText(it) {
+    var minQty = Number(it.minQty) || 5;
+    var unit = unitOf(it);
+    if (it.id === 'diaper') return minQty + unit + ' 미만일 때 주문!';
+    return (minQty - 1) + unit + ' 이하일 때 주문!';
+  }
+  function monthlyTargetOf(it) { return Math.max(0, Number(it.monthlyTarget) || 0); }
+  function freqLabel(it) {
+    if (it.mode === 'month') return '매달 1번';
+    if (it.mode === 'months') return (Number(it.n) || 2) + '개월마다';
+    if (it.mode === 'perMonth') return '매달 ' + (Number(it.n) || 5) + '번';
+    var mt = monthlyTargetOf(it);
+    if (mt > 0) return mt === 1 ? '한 달 1회' : ('한 달 ' + (mt - 1) + '~' + mt + '회');
+    return '수량 체크';
+  }
+  function itemStatus(it) {
+    if (it.mode === 'qty') {
+      return getQty(it) < (Number(it.minQty) || 5) ? 'out' : 'good';
+    }
+    var ov = getLS(ITEM_STATUS(it.id));
+    if (ov === 'good' || ov === 'soon' || ov === 'out') return ov;
+    var last = getLS(ITEM_LAST(it.id));
+    if (!last) return 'good';
+    var nd = nextDate(it, last);
+    if (!nd) return 'good';
+    var days = diffDays(nowDate(), nd);
+    if (days < 0) return 'out';
+    var soonWin = it.mode === 'perMonth' ? 1 : 3;
+    if (days <= soonWin) return 'soon';
+    return 'good';
+  }
+  function statusLabel(it, st) {
+    if (it.mode === 'qty') return st === 'out' ? '🔴 주문 필요' : '🟢 넉넉';
+    return STATUS_LABEL[st];
+  }
+
+  /* ───────── 빨래 계산 ───────── */
+  function weekDates() {
+    var t = nowDate();
+    var dow = t.getDay();
+    var mon = addDays(t, -((dow + 6) % 7));
+    var arr = [];
+    for (var i = 0; i < 7; i++) arr.push(ymd(addDays(mon, i)));
+    return arr;
+  }
+  function weekCount(id) {
+    var c = 0;
+    weekDates().forEach(function (ds) {
+      getLaundryLog(ds).forEach(function (x) { if (x === id) c++; });
+    });
+    return c;
+  }
+  function weekDaysDone(id) {
+    var c = 0;
+    weekDates().forEach(function (ds) {
+      if (getLaundryLog(ds).indexOf(id) >= 0) c++;
+    });
+    return c;
+  }
+  function isDailyDone(id) {
+    return getLaundryLog(ymd(nowDate())).indexOf(id) >= 0;
+  }
+  function dailyStreak(id) {
+    var d = nowDate();
+    var c = 0;
+    if (!isDailyDone(id)) d = addDays(d, -1);
+    for (var i = 0; i < 3660; i++) {
+      if (getLaundryLog(ymd(d)).indexOf(id) < 0) break;
+      c++;
+      d = addDays(d, -1);
+    }
+    return c;
+  }
+
+  /* ───────── 상태 ───────── */
+  var editing = { dog: false, home: false, laundry: false };
+  var filterStatus = null;
+  var itemSheet = { id: null, group: 'dog', mode: 'month', unit: '개', monthlyTarget: 0 };
+  var laundrySheet = { id: null, type: 'daily' };
+  var replState = { id: null, n: 8 };
+  var pendingDel = null;
+  var toastTimer = null;
+
+  /* ───────── 토스트 ───────── */
+  function toast(msg) {
+    var el = $('#toast');
+    $('#toast-msg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2300);
+  }
+
+  /* ───────── 렌더: 정기 구매 카드 ───────── */
+  function itemCardHtml(it) {
+    var st = itemStatus(it);
+    var tone = it.group === 'dog' ? 'tone-rose' : 'tone-mint';
+    var meta = '';
+    var row2 = '';
+    var last = getLS(ITEM_LAST(it.id));
+    var badgeHtml = '<button type="button" class="badge st-' + st + '" data-act="cycle" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 상태 바꾸기">' + statusLabel(it, st) + '</button>';
+
+    if (it.mode === 'qty') {
+      var q = getQty(it);
+      var unit = unitOf(it);
+      var mt = monthlyTargetOf(it);
+      if (mt > 0) {
+        var c = monthCount(it.id);
+        meta = freqLabel(it) + ' · <span class="mc-text">이번 달 <b>' + c + '</b> / ' + mt + '회</span> · ' + qtyRuleText(it);
+      } else {
+        meta = qtyRuleText(it) + (last ? ' · 마지막 ' + fmtDate(last) : '');
+      }
+      row2 = '<div class="item-row2">' +
+        '<div class="qty-step" role="group" aria-label="남은 ' + esc(it.name) + ' 수량">' +
+          '<button type="button" class="qty-btn" data-act="qty-dec" data-id="' + esc(it.id) + '" aria-label="하나 빼기">−</button>' +
+          '<span class="qty-num"><b class="qty-val">' + q + '</b>' + unit + '</span>' +
+          '<button type="button" class="qty-btn" data-act="qty-inc" data-id="' + esc(it.id) + '" aria-label="하나 더하기">+</button>' +
+        '</div>' +
+        badgeHtml +
+      '</div>';
+    } else {
+      if (last) {
+        var nd = nextDate(it, last);
+        var days = nd ? diffDays(nowDate(), nd) : 0;
+        meta = freqLabel(it) + ' · 마지막 ' + fmtDate(last) + ' · 다음 ' + fmtDate(nd);
+        if (days < 0) meta += ' <em class="late">' + (-days) + '일 지남</em>';
+        else if (days === 0) meta += ' <em class="today-txt">오늘</em>';
+        if (it.mode === 'perMonth') {
+          var cnt = monthCount(it.id);
+          var n = Math.max(1, Number(it.n) || 5);
+          meta = freqLabel(it) + ' · <span class="mc-text">이번 달 <b>' + cnt + '</b> / ' + n + '회</span> · 마지막 ' + fmtDate(last) + ' · 다음 ' + fmtDate(nd);
+          if (days < 0) meta += ' <em class="late">' + (-days) + '일 지남</em>';
+          else if (days === 0) meta += ' <em class="today-txt">오늘</em>';
+        }
+      } else {
+        meta = freqLabel(it) + ' · 아직 구매 기록 없음';
+      }
+    }
+
+    return '<article class="item-card ' + tone + ' st-' + st + '" data-id="' + esc(it.id) + '" data-group="' + esc(it.group) + '">' +
+      '<div class="item-top">' +
+        '<span class="hl-drag-handle" data-hl-drag="item" title="길게 잡아 순서 이동" aria-label="' + esc(it.name) + ' 순서 이동">≡</span>' +
+        '<h3 class="item-name" title="' + esc(it.name) + '">' + esc(it.name) + '</h3>' +
+        '<div class="item-actions">' +
+          (it.mode === 'qty' ? '' : badgeHtml) +
+          '<button type="button" class="buy-btn" data-act="buy" data-id="' + esc(it.id) + '">구매 완료 ✓</button>' +
+        '</div>' +
+      '</div>' +
+      row2 +
+      '<div class="item-meta-row">' +
+        '<p class="item-meta">' + meta + '</p>' +
+        '<button type="button" class="hist-btn" data-act="open-hist" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 구매 기록">📅 기록</button>' +
+      '</div>' +
+      '<div class="item-tools">' +
+        '<button type="button" class="t-edit" data-act="edit-item" data-id="' + esc(it.id) + '">✏️ 수정</button>' +
+        '<button type="button" class="t-del" data-act="del-item" data-id="' + esc(it.id) + '">🗑 삭제</button>' +
+      '</div>' +
+    '</article>';
+  }
+  function emptyHtml(title, sub) {
+    return '<div class="empty"><b>' + title + '</b>' + sub + '</div>';
+  }
+
+  function renderItems() {
+    var items = getItems();
+    var dogAll = items.filter(function (i) { return i.group === 'dog'; });
+    var homeAll = items.filter(function (i) { return i.group === 'home'; });
+    var dog = filterStatus ? dogAll.filter(function (i) { return itemStatus(i) === filterStatus; }) : dogAll;
+    var home = filterStatus ? homeAll.filter(function (i) { return itemStatus(i) === filterStatus; }) : homeAll;
+    var fName = filterStatus ? FILTER_NAME[filterStatus] : '';
+    var dogEmpty = filterStatus
+      ? emptyHtml(fName + ' 항목이 없어요', '다른 상태를 누르거나 ‘전체 보기’로 돌아가세요')
+      : emptyHtml('🐶 강라이 항목이 없어요', '+ 강라이 항목 추가로 넣어 보세요');
+    var homeEmpty = filterStatus
+      ? emptyHtml(fName + ' 항목이 없어요', '다른 상태를 누르거나 ‘전체 보기’로 돌아가세요')
+      : emptyHtml('🏠 생활용품이 없어요', '+ 생활용품 추가로 넣어 보세요');
+    var dogHtml = dog.map(itemCardHtml).join('') || dogEmpty;
+    var homeHtml = home.map(itemCardHtml).join('') || homeEmpty;
+
+    $$('.list[data-scope="dog"]').forEach(function (el) { el.innerHTML = dogHtml; });
+    $$('.list[data-scope="home"]').forEach(function (el) { el.innerHTML = homeHtml; });
+
+    $('#count-dog').textContent = dog.length + '개';
+    var cdt = $('#count-dog-tab'); if (cdt) cdt.textContent = dog.length + '개';
+    $('#count-home-all').textContent = home.length + '개';
+    $('#count-home').textContent = home.length + '개';
+  }
+
+  /* ───────── 렌더: 살 것 ───────── */
+  function shopRowHtml(it) {
+    var st = itemStatus(it);
+    var tag = it.group === 'dog' ? '🐶 강라이' : '🏠 생활용품';
+    var detail = '';
+    if (it.mode === 'qty') {
+      detail = '남은 ' + esc(it.name) + ' ' + getQty(it) + unitOf(it) + ' · ' + qtyRuleText(it);
+      if (monthlyTargetOf(it) > 0) detail += ' · 이번 달 ' + monthCount(it.id) + '/' + monthlyTargetOf(it) + '회';
+    } else {
+      var last = getLS(ITEM_LAST(it.id));
+      var nd = last ? nextDate(it, last) : null;
+      var days = nd ? diffDays(nowDate(), nd) : 0;
+      if (nd) {
+        if (days < 0) detail = '다음 예상 ' + fmtDate(nd) + ' · ' + (-days) + '일 지났어요';
+        else if (days === 0) detail = '다음 예상 ' + fmtDate(nd) + ' · 오늘!';
+        else detail = '다음 예상 ' + fmtDate(nd) + ' · ' + days + '일 남음';
+      }
+      if (it.mode === 'perMonth') detail += (detail ? ' · ' : '') + '이번 달 ' + monthCount(it.id) + '/' + (Number(it.n) || 5) + '회';
+      if (!detail) detail = freqLabel(it);
+    }
+    return '<article class="shop-row st-' + st + '" data-id="' + esc(it.id) + '">' +
+      '<div class="shop-info">' +
+        '<div class="shop-top"><h3 class="shop-name">' + esc(it.name) + '</h3><span class="shop-tag">' + tag + '</span></div>' +
+        '<p class="shop-detail">' + detail + '</p>' +
+      '</div>' +
+      '<button type="button" class="buy-btn shop-buy" data-act="buy" data-id="' + esc(it.id) + '">구매 완료 ✓</button>' +
+    '</article>';
+  }
+
+  function itemCounts() {
+    var counts = { out: 0, soon: 0, good: 0 };
+    getItems().forEach(function (it) { counts[itemStatus(it)]++; });
+    return counts;
+  }
+
+  function renderSummary() {
+    var counts = itemCounts();
+    $('#sum-out').textContent = counts.out;
+    $('#sum-soon').textContent = counts.soon;
+    $('#sum-good').textContent = counts.good;
+    $('#summary-month-n').textContent = monthTotal();
+    $$('.f-tile').forEach(function (b) {
+      b.setAttribute('aria-pressed', filterStatus === b.dataset.status ? 'true' : 'false');
+    });
+    var tiles = $('#filter-tiles');
+    if (tiles) tiles.classList.toggle('filtering', !!filterStatus);
+    $$('.filter-bar').forEach(function (b) {
+      if (filterStatus) {
+        b.hidden = false;
+        var txt = b.querySelector('.fb-text');
+        if (txt) txt.textContent = FILTER_NAME[filterStatus] + '만 보고 있어요';
+      } else {
+        b.hidden = true;
+      }
+    });
+  }
+
+  function renderShop() {
+    var out = [], soon = [];
+    getItems().forEach(function (it) {
+      var st = itemStatus(it);
+      if (st === 'out') out.push(it);
+      else if (st === 'soon') soon.push(it);
+    });
+    var count = out.length + soon.length;
+    $('#shop-out').innerHTML = out.map(shopRowHtml).join('');
+    $('#shop-soon').innerHTML = soon.map(shopRowHtml).join('');
+    $('#shop-sec-out').hidden = out.length === 0;
+    $('#shop-sec-soon').hidden = soon.length === 0;
+    $('#shop-empty').hidden = count > 0;
+    $('#shop-count-out').textContent = out.length;
+    $('#shop-count-soon').textContent = soon.length;
+    return count;
+  }
+
+  function renderHeader() {
+    var t = nowDate();
+    $('#today-label').textContent = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WEEKDAYS[t.getDay()] + '요일';
+    var counts = itemCounts();
+    var shopCount = counts.out + counts.soon;
+    $('#chip-shop-count').textContent = shopCount;
+    $('#chip-shop').classList.toggle('has', shopCount > 0);
+    var tb = $('#tab-shop-badge');
+    tb.textContent = shopCount;
+    tb.hidden = shopCount === 0;
+    var maxStreak = 0;
+    getLaundry().forEach(function (l) {
+      if (l.type === 'daily') maxStreak = Math.max(maxStreak, dailyStreak(l.id));
+    });
+    $('#chip-streak-count').textContent = maxStreak;
+  }
+
+  /* ───────── 렌더: 빨래 ───────── */
+  function weekCardInner() {
+    var list = getLaundry();
+    var wd = weekDates();
+    var rows = list.map(function (l) {
+      if (l.type === 'daily') {
+        var days = weekDaysDone(l.id);
+        return '<li><span class="wk-name">' + esc(l.name) + '</span><b class="wk-val">이번 주 ' + days + '/7일</b></li>';
+      }
+      var cnt = weekCount(l.id);
+      var target = Number(l.target) || 2;
+      return '<li><span class="wk-name">' + esc(l.name) + '</span><b class="wk-val' + (cnt >= target ? ' full' : '') + '">이번 주 ' + cnt + '/' + target + '회</b></li>';
+    }).join('');
+    if (!rows) rows = '<li class="wk-empty">빨래 항목을 추가해 보세요</li>';
+
+    var t = nowDate();
+    var dots = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = addDays(t, -i);
+      var ds = ymd(d);
+      var on = getLaundryLog(ds).length > 0;
+      var isToday = i === 0;
+      dots += '<div class="dot-col' + (isToday ? ' today' : '') + '">' +
+        '<i class="dot' + (on ? ' on' : '') + '" aria-label="' + fmtDate(ds) + ' ' + (on ? '빨래 완료' : '기록 없음') + '"></i>' +
+        '<span class="dot-day">' + (isToday ? '오늘' : WEEKDAYS[d.getDay()]) + '</span>' +
+      '</div>';
+    }
+    return '<div class="week-head">' +
+        '<h3 class="week-title">이번 주 완료 요약</h3>' +
+        '<span class="week-range">' + fmtDate(wd[0]) + ' ~ ' + fmtDate(wd[6]) + '</span>' +
+      '</div>' +
+      '<ul class="week-list">' + rows + '</ul>' +
+      '<div class="dots7" role="group" aria-label="최근 7일 빨래 기록">' + dots + '</div>' +
+      '<p class="week-hint">최근 7일 · 불 켜진 점은 빨래한 날</p>';
+  }
+
+  function laundryToolsHtml(id) {
+    return '<div class="item-tools">' +
+      '<button type="button" class="t-edit" data-act="edit-laundry" data-id="' + esc(id) + '">✏️ 수정</button>' +
+      '<button type="button" class="t-del" data-act="del-laundry" data-id="' + esc(id) + '">🗑 삭제</button>' +
+    '</div>';
+  }
+
+  function dailyCardHtml(l) {
+    var done = isDailyDone(l.id);
+    var streak = dailyStreak(l.id);
+    return '<article class="laundry-card' + (done ? ' done' : '') + '" data-id="' + esc(l.id) + '" data-type="daily">' +
+      '<div class="l-top">' +
+        '<span class="hl-drag-handle" data-hl-drag="laundry" title="길게 잡아 순서 이동" aria-label="' + esc(l.name) + ' 순서 이동">≡</span>' +
+        '<div class="l-info">' +
+          '<h3 class="l-name">' + esc(l.name) + '</h3>' +
+          '<p class="l-meta"><span class="l-tag">매일</span><span>🔥 연속 <b>' + streak + '</b>일</span></p>' +
+        '</div>' +
+        '<button type="button" class="l-check' + (done ? ' on' : '') + '" data-act="lg-daily" data-id="' + esc(l.id) + '" aria-pressed="' + done + '">' + (done ? '오늘 완료 ✓' : '오늘 완료') + '</button>' +
+      '</div>' +
+      laundryToolsHtml(l.id) +
+    '</article>';
+  }
+
+  function weeklyCardHtml(l) {
+    var cnt = weekCount(l.id);
+    var target = Math.max(1, Number(l.target) || 2);
+    var full = cnt >= target;
+    var stamps = '';
+    for (var i = 0; i < target; i++) {
+      stamps += '<span class="l-stamp' + (i < cnt ? ' on' : '') + '">' + (i < cnt ? '✓' : '') + '</span>';
+    }
+    var tag = target === 2 ? '주 1~2회' : ('주 ' + target + '회');
+    return '<article class="laundry-card' + (full ? ' done' : '') + '" data-id="' + esc(l.id) + '" data-type="weekly">' +
+      '<div class="l-top">' +
+        '<span class="hl-drag-handle" data-hl-drag="laundry" title="길게 잡아 순서 이동" aria-label="' + esc(l.name) + ' 순서 이동">≡</span>' +
+        '<div class="l-info">' +
+          '<h3 class="l-name">' + esc(l.name) + '</h3>' +
+          '<p class="l-meta"><span class="l-tag">' + tag + '</span><span>이번 주 <b>' + cnt + '</b> / ' + target + '회</span></p>' +
+        '</div>' +
+        '<div class="l-stamps" aria-label="이번 주 스탬프 ' + cnt + '/' + target + '">' + stamps + '</div>' +
+      '</div>' +
+      '<div class="l-actions">' +
+        '<button type="button" class="l-check' + (full ? ' on' : '') + '" data-act="lg-weekly" data-id="' + esc(l.id) + '"' + (full ? ' disabled' : '') + '>' + (full ? '이번 주 완료 ✓' : '오늘 세탁 +1') + '</button>' +
+        (cnt > 0 ? '<button type="button" class="l-undo" data-act="lg-undo" data-id="' + esc(l.id) + '" aria-label="마지막 스탬프 되돌리기">↩</button>' : '') +
+      '</div>' +
+      laundryToolsHtml(l.id) +
+    '</article>';
+  }
+
+  function renderLaundry() {
+    var list = getLaundry();
+    var daily = list.filter(function (l) { return l.type === 'daily'; });
+    var weekly = list.filter(function (l) { return l.type === 'weekly'; });
+    $('#daily-list').innerHTML = daily.map(dailyCardHtml).join('');
+    $('#weekly-list').innerHTML = weekly.map(weeklyCardHtml).join('');
+    $('#laundry-sec-daily').hidden = daily.length === 0;
+    $('#laundry-sec-weekly').hidden = weekly.length === 0;
+    $('#laundry-empty').hidden = list.length > 0;
+    $('#count-laundry').textContent = list.length + '개';
+    $('#week-card').innerHTML = weekCardInner();
+  }
+
+  function updateEditUI() {
+    $$('.edit-pill').forEach(function (b) {
+      var g = b.dataset.group;
+      var on = !!editing[g];
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '완료' : '편집';
+    });
+    $$('.edit-scope').forEach(function (el) {
+      el.classList.toggle('editing', !!editing[el.dataset.scope]);
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderSummary();
+    renderItems();
+    renderShop();
+    renderLaundry();
+    updateEditUI();
+  }
+
+  /* ───────── 탭 이동 ───────── */
+  var TABS = ['all', 'dog', 'home', 'shop', 'laundry'];
+  function applyTab(tab, save) {
+    if (TABS.indexOf(tab) < 0) tab = 'all';
+    $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); });
+    $$('.tab-btn').forEach(function (b) {
+      var on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (save) {
+      try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) {}
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+  }
+
+  /* ───────── 정기 구매 동작 ───────── */
+  function doBuy(id) {
+    var it = findItem(id);
+    if (!it) return;
+    if (it.mode === 'qty') { openRepl(it); return; }
+    var t = ymd(nowDate());
+    setLS(ITEM_LAST(it.id), t);
+    var log = getLog(it.id);
+    log.push(t);
+    setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    rmLS(ITEM_STATUS(it.id));
+    renderAll();
+    var nd = nextDate(it, t);
+    var extra = '';
+    if (it.mode === 'perMonth') extra = ' · 이번 달 ' + monthCount(it.id) + '/' + (Number(it.n) || 5) + '회';
+    toast('✓ ' + it.name + ' 구매 완료! 다음은 ' + (nd ? fmtDate(ymd(nd)) : '') + extra);
+  }
+
+  function cycleStatus(id) {
+    var it = findItem(id);
+    if (!it) return;
+    if (it.mode === 'qty') {
+      toast(it.name + ' · 남은 수량으로 자동 체크돼요! − / + 로 조절해 주세요');
+      return;
+    }
+    var cur = itemStatus(it);
+    var next = cur === 'good' ? 'soon' : (cur === 'soon' ? 'out' : 'good');
+    setLS(ITEM_STATUS(id), next);
+    renderAll();
+    toast(it.name + ' → ' + statusLabel(it, next));
+  }
+
+  function adjustQty(id, delta) {
+    var it = findItem(id);
+    if (!it || it.mode !== 'qty') return;
+    var minQty = Number(it.minQty) || 5;
+    var before = getQty(it);
+    var after = Math.max(0, before + delta);
+    if (after === before) return;
+    setQty(it, after);
+    renderAll();
+    if (delta < 0 && before >= minQty && after < minQty) {
+      toast('🔴 ' + it.name + ' ' + after + unitOf(it) + '! ' + qtyRuleText(it));
+    }
+  }
+
+  function toggleFilter(st) {
+    if (st !== 'out' && st !== 'soon' && st !== 'good') return;
+    filterStatus = filterStatus === st ? null : st;
+    renderAll();
+  }
+
+  function toggleEdit(g) {
+    if (!(g in editing)) return;
+    editing[g] = !editing[g];
+    updateEditUI();
+  }
+
+  /* ───────── 삭제 (두 번 누르기) ───────── */
+  function resetPendingDel() {
+    if (pendingDel && pendingDel.btn && pendingDel.btn.isConnected) {
+      pendingDel.btn.textContent = pendingDel.orig;
+      pendingDel.btn.classList.remove('armed');
+    }
+    pendingDel = null;
+  }
+  function askDelete(kind, id, btn) {
+    var key = kind + ':' + id;
+    if (pendingDel && pendingDel.key === key) {
+      clearTimeout(pendingDel.timer);
+      pendingDel = null;
+      if (kind === 'item') deleteItem(id);
+      else deleteLaundry(id);
+      return;
+    }
+    if (pendingDel) resetPendingDel();
+    var orig = btn.textContent;
+    btn.textContent = '정말 삭제?';
+    btn.classList.add('armed');
+    var timer = setTimeout(function () {
+      if (pendingDel && pendingDel.key === key) resetPendingDel();
+    }, 3000);
+    pendingDel = { key: key, btn: btn, orig: orig, timer: timer };
+  }
+  function deleteItem(id) {
+    var it = findItem(id);
+    if (!it) return;
+    setItems(getItems().filter(function (x) { return x.id !== id; }));
+    rmLS(ITEM_LAST(id));
+    rmLS(ITEM_LOG(id));
+    rmLS(ITEM_STATUS(id));
+    rmLS(qtyKey(it));
+    renderAll();
+    toast(it.name + ' 항목을 삭제했어요');
+  }
+  function deleteLaundry(id) {
+    var l = findLaundry(id);
+    if (!l) return;
+    setLaundry(getLaundry().filter(function (x) { return x.id !== id; }));
+    renderAll();
+    toast(l.name + ' 빨래를 삭제했어요');
+  }
+
+  /* ───────── 시트 공통 ───────── */
+  function openSheet(sel) {
+    $$('.sheet-backdrop').forEach(function (b) { b.hidden = true; });
+    var t = $('#toast');
+    if (t) t.classList.remove('show');
+    clearTimeout(toastTimer);
+    var el = $(sel);
+    if (el) el.hidden = false;
+  }
+  function closeSheets() {
+    $$('.sheet-backdrop').forEach(function (b) { b.hidden = true; });
+  }
+
+  /* ───────── 항목 추가·수정 시트 ───────── */
+  function syncItemSheetUI() {
+    $$('#si-group .seg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.g === itemSheet.group ? 'true' : 'false');
+    });
+    $$('#si-mode .seg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.m === itemSheet.mode ? 'true' : 'false');
+    });
+    $$('#si-unit .seg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.u === itemSheet.unit ? 'true' : 'false');
+    });
+    var wrap = $('#si-num-wrap'), label = $('#si-num-label'), num = $('#si-num');
+    var unitWrap = $('#si-unit-wrap'), monthlyWrap = $('#si-monthly-wrap');
+    if (itemSheet.mode === 'month') {
+      wrap.hidden = true; unitWrap.hidden = true; monthlyWrap.hidden = true; return;
+    }
+    wrap.hidden = false;
+    if (itemSheet.mode === 'months') {
+      label.textContent = '몇 개월마다 사나요?';
+      num.min = 1; num.max = 24;
+      unitWrap.hidden = true; monthlyWrap.hidden = true;
+    } else if (itemSheet.mode === 'perMonth') {
+      label.textContent = '한 달에 몇 번 사나요?';
+      num.min = 1; num.max = 31;
+      unitWrap.hidden = true; monthlyWrap.hidden = true;
+    } else {
+      label.textContent = '몇 ' + itemSheet.unit + ' 미만이면 주문할까요?';
+      num.min = 1; num.max = 99;
+      unitWrap.hidden = false; monthlyWrap.hidden = false;
+    }
+  }
+  function setItemMode(m) {
+    if (itemSheet.mode !== m) {
+      itemSheet.mode = m;
+      var num = $('#si-num');
+      if (m === 'months') num.value = 2;
+      else if (m === 'perMonth') num.value = 5;
+      else if (m === 'qty') {
+        num.value = 5;
+        itemSheet.unit = '개';
+        itemSheet.monthlyTarget = 0;
+        $('#si-monthly').value = 0;
+      }
+    }
+    syncItemSheetUI();
+  }
+  function openItemSheet(opts) {
+    opts = opts || {};
+    var it = opts.id ? findItem(opts.id) : null;
+    itemSheet.id = it ? it.id : null;
+    itemSheet.group = it ? it.group : (opts.group === 'home' ? 'home' : 'dog');
+    itemSheet.mode = it ? it.mode : 'month';
+    itemSheet.unit = (it && it.mode === 'qty') ? unitOf(it) : '개';
+    itemSheet.monthlyTarget = (it && it.mode === 'qty') ? monthlyTargetOf(it) : 0;
+    $('#si-title').textContent = it ? '항목 수정' : '항목 추가';
+    $('#si-name').value = it ? it.name : '';
+    var num = $('#si-num');
+    if (it) {
+      if (it.mode === 'months') num.value = Number(it.n) || 2;
+      else if (it.mode === 'perMonth') num.value = Number(it.n) || 5;
+      else if (it.mode === 'qty') num.value = Number(it.minQty) || 2;
+      else num.value = 2;
+    } else {
+      num.value = 2;
+    }
+    $('#si-monthly').value = itemSheet.monthlyTarget;
+    $('#si-err').textContent = '';
+    syncItemSheetUI();
+    openSheet('#sheet-item');
+  }
+  function saveItemSheet() {
+    var name = $('#si-name').value.trim();
+    var err = $('#si-err');
+    if (!name) { err.textContent = '이름을 적어 주세요'; $('#si-name').focus(); return; }
+    var mode = itemSheet.mode;
+    var n = 1, minQty = 5, unit = itemSheet.unit, monthlyTarget = 0;
+    if (mode === 'months' || mode === 'perMonth') {
+      n = parseInt($('#si-num').value, 10);
+      if (!isFinite(n) || n < 1) { err.textContent = '1 이상의 숫자를 적어 주세요'; return; }
+      if (mode === 'months' && n > 24) n = 24;
+      if (mode === 'perMonth' && n > 31) n = 31;
+    } else if (mode === 'qty') {
+      minQty = parseInt($('#si-num').value, 10);
+      if (!isFinite(minQty) || minQty < 1) { err.textContent = '1 이상의 숫자를 적어 주세요'; return; }
+      if (minQty > 99) minQty = 99;
+      unit = itemSheet.unit === '박스' ? '박스' : '개';
+      monthlyTarget = parseInt($('#si-monthly').value, 10);
+      if (!isFinite(monthlyTarget) || monthlyTarget < 0) monthlyTarget = 0;
+      if (monthlyTarget > 31) monthlyTarget = 31;
+    }
+
+    var items = getItems();
+    var it = itemSheet.id ? items.find(function (x) { return x.id === itemSheet.id; }) : null;
+    var isNew = !it;
+    var oldMode = it ? it.mode : null;
+    if (isNew) {
+      it = { id: genId('it'), group: itemSheet.group, name: name, mode: mode, n: 1 };
+      items.push(it);
+    }
+    it.name = name;
+    it.group = itemSheet.group;
+    it.mode = mode;
+    if (mode === 'month') { it.n = 1; delete it.minQty; delete it.unit; delete it.monthlyTarget; }
+    else if (mode === 'months' || mode === 'perMonth') { it.n = n; delete it.minQty; delete it.unit; delete it.monthlyTarget; }
+    else {
+      it.minQty = minQty; it.unit = unit; it.n = 1;
+      if (monthlyTarget > 0) it.monthlyTarget = monthlyTarget; else delete it.monthlyTarget;
+    }
+    setItems(items);
+
+    if (mode === 'qty') {
+      if (getLS(qtyKey(it)) == null) setQty(it, (it.id in DEFAULT_QTY) ? DEFAULT_QTY[it.id] : 4);
+    } else if (getLS(ITEM_LAST(it.id)) == null) {
+      setLS(ITEM_LAST(it.id), ymd(nowDate()));
+    }
+    if (!isNew && oldMode !== mode) rmLS(ITEM_STATUS(it.id));
+
+    closeSheets();
+    renderAll();
+    var msg = isNew ? (it.name + ' 항목을 추가했어요') : (it.name + ' 항목을 수정했어요');
+    if (mode !== 'qty') {
+      var last = getLS(ITEM_LAST(it.id));
+      if (last) msg += ' · 다음 ' + fmtDate(ymd(nextDate(it, last)));
+    } else {
+      msg += ' · 지금 ' + getQty(it) + unitOf(it);
+    }
+    toast(msg);
+  }
+
+  /* ───────── 빨래 추가·수정 시트 ───────── */
+  function syncLaundrySheetUI() {
+    $$('#sl-type .seg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.t === laundrySheet.type ? 'true' : 'false');
+    });
+    $('#sl-target-wrap').hidden = laundrySheet.type !== 'weekly';
+  }
+  function openLaundrySheet(opts) {
+    opts = opts || {};
+    var l = opts.id ? findLaundry(opts.id) : null;
+    laundrySheet.id = l ? l.id : null;
+    laundrySheet.type = l ? l.type : 'daily';
+    $('#sl-title').textContent = l ? '빨래 수정' : '빨래 추가';
+    $('#sl-name').value = l ? l.name : '';
+    $('#sl-target').value = (l && l.target) ? l.target : 2;
+    $('#sl-err').textContent = '';
+    syncLaundrySheetUI();
+    openSheet('#sheet-laundry');
+  }
+  function saveLaundrySheet() {
+    var name = $('#sl-name').value.trim();
+    var err = $('#sl-err');
+    if (!name) { err.textContent = '이름을 적어 주세요'; $('#sl-name').focus(); return; }
+    var type = laundrySheet.type;
+    var target = 2;
+    if (type === 'weekly') {
+      target = parseInt($('#sl-target').value, 10);
+      if (!isFinite(target) || target < 1) { err.textContent = '1 이상의 숫자를 적어 주세요'; return; }
+      if (target > 7) target = 7;
+    }
+    var list = getLaundry();
+    var l = laundrySheet.id ? list.find(function (x) { return x.id === laundrySheet.id; }) : null;
+    var isNew = !l;
+    if (isNew) { l = { id: genId('lb'), name: name, type: type }; list.push(l); }
+    l.name = name;
+    l.type = type;
+    if (type === 'weekly') l.target = target;
+    else delete l.target;
+    setLaundry(list);
+    closeSheets();
+    renderAll();
+    toast(isNew ? (l.name + ' 빨래를 추가했어요') : (l.name + ' 빨래를 수정했어요'));
+  }
+
+  /* ───────── 빨래 체크 동작 ───────── */
+  function toggleDaily(id) {
+    var l = findLaundry(id);
+    if (!l) return;
+    var ds = ymd(nowDate());
+    var arr = getLaundryLog(ds);
+    var idx = arr.indexOf(id);
+    var nowDone;
+    if (idx >= 0) { arr.splice(idx, 1); nowDone = false; }
+    else { arr.push(id); nowDone = true; }
+    setLaundryLog(ds, arr);
+    renderAll();
+    if (nowDone) toast('🧺 ' + l.name + ' 완료! 연속 ' + dailyStreak(id) + '일 🔥');
+    else toast(l.name + ' 오늘 완료를 취소했어요');
+  }
+  function stampWeekly(id) {
+    var l = findLaundry(id);
+    if (!l) return;
+    var target = Math.max(1, Number(l.target) || 2);
+    var cnt = weekCount(id);
+    if (cnt >= target) { toast('이번 주 ' + target + '회를 다 채웠어요!'); return; }
+    var ds = ymd(nowDate());
+    var arr = getLaundryLog(ds);
+    arr.push(id);
+    setLaundryLog(ds, arr);
+    renderAll();
+    toast('🧺 ' + l.name + ' ' + (cnt + 1) + '/' + target + '회!');
+  }
+  function undoWeekly(id) {
+    var l = findLaundry(id);
+    if (!l) return;
+    var wd = weekDates();
+    var t = nowDate();
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(t, -i);
+      var ds = ymd(d);
+      if (wd.indexOf(ds) < 0) break;
+      var arr = getLaundryLog(ds);
+      var idx = arr.lastIndexOf(id);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+        setLaundryLog(ds, arr);
+        renderAll();
+        toast(l.name + ' 마지막 스탬프를 되돌렸어요');
+        return;
+      }
+    }
+  }
+
+  /* ───────── 기저귀 보충 시트 ───────── */
+  function openRepl(it) {
+    var unit = unitOf(it);
+    var quick = unit === '박스' ? [1, 2, 3, 4] : [4, 6, 8, 12];
+    replState.id = it.id;
+    replState.n = unit === '박스' ? 1 : ((it.id in DEFAULT_QTY) ? DEFAULT_QTY[it.id] : 4);
+    $$('#repl-quick [data-act="repl-quick"]').forEach(function (b, i) {
+      b.dataset.n = String(quick[i]);
+      b.textContent = quick[i] + unit;
+    });
+    $('#repl-err').textContent = '';
+    syncRepl();
+    openSheet('#sheet-repl');
+  }
+  function syncRepl() {
+    var it = findItem(replState.id);
+    if (!it) return;
+    var unit = unitOf(it);
+    $('#repl-title').textContent = '🧷 ' + it.name + ' 보충';
+    $('#repl-desc').textContent = '지금 ' + getQty(it) + unit + ' 남았어요 · 산 만큼 더해 드릴게요';
+    $('#repl-num').textContent = replState.n;
+    $('#repl-unit').textContent = unit;
+  }
+  function confirmRepl() {
+    var it = findItem(replState.id);
+    if (!it) return;
+    var unit = unitOf(it);
+    var add = replState.n;
+    var q = getQty(it) + add;
+    setQty(it, q);
+    var t = ymd(nowDate());
+    setLS(ITEM_LAST(it.id), t);
+    var log = getLog(it.id);
+    log.push(t);
+    setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    rmLS(ITEM_STATUS(it.id));
+    closeSheets();
+    renderAll();
+    var minQty = Number(it.minQty) || 5;
+    var mt = monthlyTargetOf(it);
+    var extra = mt > 0 ? ' · 이번 달 ' + monthCount(it.id) + '/' + mt + '회' : '';
+    toast(it.name + ' ' + add + unit + ' 보충 완료! 이제 ' + q + unit + ' ' + (q < minQty ? '🔴' : '🟢') + extra);
+  }
+
+  /* ───────── 이벤트 (위임) ───────── */
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (target && target.classList && target.classList.contains('sheet-backdrop')) {
+      closeSheets();
+      return;
+    }
+    var t = target && target.closest ? target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.dataset.act;
+    var id = t.dataset.id;
+    switch (act) {
+      case 'go': applyTab(t.dataset.tab, true); break;
+      case 'toggle-edit': toggleEdit(t.dataset.group); break;
+      case 'add-item': openItemSheet({ group: t.dataset.group }); break;
+      case 'edit-item': openItemSheet({ id: id }); break;
+      case 'del-item': askDelete('item', id, t); break;
+      case 'buy': doBuy(id); break;
+      case 'cycle': cycleStatus(id); break;
+      case 'filter': toggleFilter(t.dataset.status); break;
+      case 'filter-clear': filterStatus = null; renderAll(); break;
+      case 'qty-dec': adjustQty(id, -1); break;
+      case 'qty-inc': adjustQty(id, 1); break;
+      case 'add-laundry': openLaundrySheet({}); break;
+      case 'edit-laundry': openLaundrySheet({ id: id }); break;
+      case 'del-laundry': askDelete('laundry', id, t); break;
+      case 'lg-daily': toggleDaily(id); break;
+      case 'lg-weekly': stampWeekly(id); break;
+      case 'lg-undo': undoWeekly(id); break;
+      case 'sheet-close': closeSheets(); break;
+      case 'si-group':
+        itemSheet.group = t.dataset.g === 'home' ? 'home' : 'dog';
+        syncItemSheetUI();
+        break;
+      case 'si-mode': setItemMode(t.dataset.m); break;
+      case 'si-unit':
+        itemSheet.unit = t.dataset.u === '박스' ? '박스' : '개';
+        syncItemSheetUI();
+        break;
+      case 'si-num-dec': stepNum('#si-num', -1); break;
+      case 'si-num-inc': stepNum('#si-num', 1); break;
+      case 'si-save': saveItemSheet(); break;
+      case 'sl-type':
+        laundrySheet.type = t.dataset.t === 'weekly' ? 'weekly' : 'daily';
+        if (laundrySheet.type === 'weekly' && $('#sl-target').value === '') $('#sl-target').value = 2;
+        syncLaundrySheetUI();
+        break;
+      case 'sl-target-dec': stepNum('#sl-target', -1); break;
+      case 'sl-target-inc': stepNum('#sl-target', 1); break;
+      case 'sl-save': saveLaundrySheet(); break;
+      case 'repl-dec': replState.n = Math.max(1, replState.n - 1); syncRepl(); break;
+      case 'repl-inc': replState.n = Math.min(99, replState.n + 1); syncRepl(); break;
+      case 'repl-quick': replState.n = Math.max(1, Math.min(99, parseInt(t.dataset.n, 10) || 1)); syncRepl(); break;
+      case 'repl-ok': confirmRepl(); break;
+      case 'open-hist': openHist(id); break;
+      case 'hist-add': addHistDate(); break;
+      case 'hist-del': delHistIdx(parseInt(t.dataset.idx, 10)); break;
+    }
+  });
+
+  var histState = { id: null };
+  function openHist(id) {
+    var it = findItem(id);
+    if (!it) return;
+    histState.id = id;
+    $('#hist-title').textContent = '📅 ' + it.name + ' 구매 기록';
+    var inp = $('#hist-date-input');
+    if (inp) inp.value = ymd(nowDate());
+    renderHist();
+    openSheet('#sheet-hist');
+  }
+  function renderHist() {
+    var it = findItem(histState.id);
+    var box = $('#hist-list');
+    if (!it || !box) return;
+    var raw = getLog(it.id);
+    if (!raw.length) {
+      var last = getLS(ITEM_LAST(it.id));
+      if (last) raw = [last];
+    }
+    var paired = raw.map(function (d, idx) { return { d: d, idx: idx }; })
+      .sort(function (a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : b.idx - a.idx); });
+    $('#hist-desc').textContent = '총 ' + paired.length + '회 기록 · 추가/삭제하면 마지막·다음 날짜가 바로 바뀌어요.';
+    if (!paired.length) {
+      box.innerHTML = '<div class="empty" style="margin:8px 0;"><b>아직 기록이 없어요</b>위에서 구매한 날짜를 추가해 보세요!</div>';
+      return;
+    }
+    box.innerHTML = paired.map(function (row) {
+      var p = String(row.d).split('-');
+      var wd = '';
+      if (p.length === 3) {
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        wd = ' (' + WEEKDAYS[dt.getDay()] + ')';
+      }
+      return '<div class="hist-item"><span>🛒 ' + esc(row.d) + wd + '</span>' +
+        '<button type="button" class="hist-del" data-act="hist-del" data-idx="' + row.idx + '" aria-label="기록 삭제">✕</button></div>';
+    }).join('');
+  }
+  function syncLastFromLog(id, log) {
+    if (log.length) {
+      var latest = log.slice().sort().pop();
+      setLS(ITEM_LAST(id), latest);
+    } else {
+      rmLS(ITEM_LAST(id));
+    }
+  }
+  function addHistDate() {
+    var it = findItem(histState.id);
+    var inp = $('#hist-date-input');
+    if (!it || !inp || !inp.value) return;
+    var log = getLog(it.id);
+    if (!log.length) {
+      var last = getLS(ITEM_LAST(it.id));
+      if (last) log = [last];
+    }
+    log.push(inp.value);
+    setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    syncLastFromLog(it.id, log);
+    rmLS(ITEM_STATUS(it.id));
+    renderHist();
+    renderAll();
+    toast('✓ ' + inp.value + ' 기록 추가했어요!');
+  }
+  function delHistIdx(idx) {
+    var it = findItem(histState.id);
+    if (!it || !isFinite(idx)) return;
+    var log = getLog(it.id);
+    if (!log.length) {
+      var last = getLS(ITEM_LAST(it.id));
+      if (last) log = [last];
+    }
+    if (idx < 0 || idx >= log.length) return;
+    log.splice(idx, 1);
+    setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    syncLastFromLog(it.id, log);
+    renderHist();
+    renderAll();
+    toast('기록을 삭제했어요');
+  }
+
+  function stepNum(sel, delta) {
+    var input = $(sel);
+    if (!input) return;
+    var min = parseInt(input.min, 10) || 1;
+    var max = parseInt(input.max, 10) || 99;
+    var v = parseInt(input.value, 10);
+    if (!isFinite(v)) v = min;
+    v = Math.max(min, Math.min(max, v + delta));
+    input.value = v;
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) renderAll();
+  });
+
+  /* ───────── 드래그 순서 편집 ───────── */
+  (function initHlDrag() {
+    var drag = null;
+    function endDrag() {
+      if (!drag) return;
+      var d = drag; drag = null;
+      d.card.classList.remove('is-dragging');
+      if (d.moved) {
+        var ids = Array.prototype.slice.call(d.container.children)
+          .filter(function (el) { return el.dataset && el.dataset.id; })
+          .map(function (el) { return el.dataset.id; });
+        if (d.kind === 'item') {
+          var all = getItems();
+          var grp = d.card.dataset.group;
+          var byId = {};
+          all.forEach(function (it) { byId[it.id] = it; });
+          var reordered = ids.map(function (id) { return byId[id]; }).filter(Boolean);
+          var seen = {}; reordered.forEach(function (it) { seen[it.id] = true; });
+          var restInGrp = all.filter(function (it) { return it.group === grp && !seen[it.id]; });
+          var newGrp = reordered.concat(restInGrp);
+          var result = [];
+          var placed = false;
+          all.forEach(function (it) {
+            if (it.group === grp) {
+              if (!placed) { result = result.concat(newGrp); placed = true; }
+            } else {
+              result.push(it);
+            }
+          });
+          setLS(ITEMS_KEY, JSON.stringify(result));
+          renderItems();
+          toast('순서를 저장했어요 ↕');
+        } else if (d.kind === 'laundry') {
+          var lAll = getLaundry();
+          var lType = d.card.dataset.type;
+          var lById = {};
+          lAll.forEach(function (l) { lById[l.id] = l; });
+          var lRe = ids.map(function (id) { return lById[id]; }).filter(Boolean);
+          var lSeen = {}; lRe.forEach(function (l) { lSeen[l.id] = true; });
+          var lRest = lAll.filter(function (l) { return l.type === lType && !lSeen[l.id]; });
+          var lNewGrp = lRe.concat(lRest);
+          var lRes = [];
+          var lPlaced = false;
+          lAll.forEach(function (l) {
+            if (l.type === lType) {
+              if (!lPlaced) { lRes = lRes.concat(lNewGrp); lPlaced = true; }
+            } else {
+              lRes.push(l);
+            }
+          });
+          setLS(LAUNDRY_KEY, JSON.stringify(lRes));
+          renderLaundry();
+          toast('빨래 순서를 저장했어요 ↕');
+        }
+      }
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest('[data-hl-drag]');
+      if (!h) return;
+      var card = h.closest('.item-card, .laundry-card');
+      if (!card || !card.parentElement) return;
+      e.preventDefault();
+      drag = { kind: h.dataset.hlDrag, card: card, container: card.parentElement, startY: e.clientY, moved: false };
+      card.classList.add('is-dragging');
+      try { if (h.setPointerCapture) h.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (Math.abs(e.clientY - drag.startY) > 6) drag.moved = true;
+      var siblings = Array.prototype.slice.call(drag.container.children).filter(function (el) {
+        return el !== drag.card && el.classList && (el.classList.contains('item-card') || el.classList.contains('laundry-card'));
+      });
+      for (var i = 0; i < siblings.length; i++) {
+        var r = siblings[i].getBoundingClientRect();
+        var mid = r.top + r.height / 2;
+        if (e.clientY < mid) {
+          if (siblings[i].previousElementSibling !== drag.card) {
+            drag.container.insertBefore(drag.card, siblings[i]);
+            drag.moved = true;
+          }
+          return;
+        }
+      }
+      if (siblings.length > 0 && drag.container.lastElementChild !== drag.card) {
+        drag.container.appendChild(drag.card);
+        drag.moved = true;
+      }
+    });
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+  })();
+
+  /* ───────── 시작 ───────── */
+  seedDefaults();
+  renderAll();
+  var startTab = 'all';
+  try { startTab = sessionStorage.getItem(TAB_KEY) || 'all'; } catch (e) {}
+  applyTab(startTab, false);
+})();
+</script>
+</body>
+</html>

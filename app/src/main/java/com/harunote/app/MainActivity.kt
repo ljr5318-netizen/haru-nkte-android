@@ -2,14 +2,22 @@ package com.harunote.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.Dialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -17,6 +25,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +42,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraImageUri: Uri? = null
+
+    // WebView 기본 비디오 포스터(초록 안드로이드 로봇 아이콘) 제거용 1x1 투명 비트맵
+    private fun transparentVideoPoster(): Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
 
     // <input type="file" accept="image/*"> 결과 처리 (갤러리 선택 · 카메라 촬영 모두)
     private val fileChooserLauncher: ActivityResultLauncher<Intent> =
@@ -93,6 +107,9 @@ class MainActivity : AppCompatActivity() {
             loadWithOverviewMode = true
             builtInZoomControls = false
             displayZoomControls = false
+            // 유튜브 인앱 재생(네이티브 Dialog WebView 포함)이 사용자 제스처 없이도 재생되도록
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         }
 
         webView.webViewClient = object : WebViewClient() {
@@ -116,7 +133,10 @@ class MainActivity : AppCompatActivity() {
         }
         // 식단 사진 · 기념일 스토리 사진의 <input type="file" accept="image/*"> 가
         // APK WebView 에서도 열리도록 갤러리 선택 + 카메라 촬영 선택창을 띄운다
+        // + WebView 기본 비디오 포스터(초록 로봇 아이콘)를 투명 1x1로 대체
         webView.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): Bitmap = transparentVideoPoster()
+
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
@@ -163,6 +183,135 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun openYoutubeApp(videoId: String) {
+        val watchUrl = "https://www.youtube.com/watch?v=$videoId"
+        try {
+            // Android App Links(https://www.youtube.com/watch...) → 유튜브 앱(없으면 브라우저)
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(watchUrl)))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://m.youtube.com/watch?v=$videoId")))
+            } catch (_: Exception) {
+                // 열 수 있는 앱이 없으면 무시
+            }
+        }
+    }
+
+    /**
+     * 유튜브 인앱 플레이어 (네이티브 Dialog + 별도 WebView)
+     * - 메인 WebView는 file:///android_asset/index.html 이라 유튜브 iframe 임베드가
+     *   Referer 없음으로 차단(Error 153)되지만, 이 Dialog의 WebView는
+     *   https://www.youtube-nocookie.com 을 baseUrl로 loadDataWithBaseURL 하므로
+     *   유효한 HTTPS Referer가 전달되어 정상 재생된다.
+     * - 메인 WebView의 origin(file://)은 절대 바꾸지 않아 localStorage 기록을 보존한다.
+     */
+    fun showYoutubePlayerDialog(videoId: String, title: String) {
+        if (isFinishing || isDestroyed) return
+        val density = resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * density).toInt()
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
+        }
+
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0xFF16121D.toInt())
+            setPadding(dp(12), dp(8), dp(8), dp(8))
+        }
+        val titleView = TextView(this).apply {
+            text = "▶ " + (title.ifBlank { "유튜브 영상" })
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val openAppBtn = Button(this).apply {
+            text = "유튜브 앱에서 열기"
+            textSize = 11f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setBackgroundColor(0xFF2F2740.toInt())
+            setOnClickListener { openYoutubeApp(videoId) }
+        }
+        val closeBtn = Button(this).apply {
+            text = "닫기"
+            textSize = 11f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setBackgroundColor(0xFF2F2740.toInt())
+            setOnClickListener { dialog.dismiss() }
+        }
+        bar.addView(titleView)
+        bar.addView(openAppBtn)
+        bar.addView(closeBtn)
+
+        val playerWeb = WebView(this)
+        playerWeb.setBackgroundColor(Color.BLACK)
+        playerWeb.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            allowFileAccess = false
+            allowContentAccess = false
+            useWideViewPort = true
+            loadWithOverviewMode = true
+        }
+        playerWeb.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): Bitmap = transparentVideoPoster()
+        }
+        playerWeb.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val url = request?.url?.toString() ?: return false
+                if (!request.isForMainFrame) return false
+                if (url.startsWith("https://www.youtube-nocookie.com/") || url.startsWith("https://www.youtube.com/embed/")) return false
+                if (!url.startsWith("http://") && !url.startsWith("https://")) return false
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    })
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        }
+        val embedUrl = "https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&rel=0&playsinline=1"
+        val embedHtml = """
+            <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+            <style>html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
+            </head><body><iframe src="$embedUrl" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe></body></html>
+        """.trimIndent()
+        playerWeb.loadDataWithBaseURL("https://www.youtube-nocookie.com", embedHtml, "text/html", "utf-8", null)
+        playerWeb.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+
+        root.addView(bar)
+        root.addView(playerWeb)
+
+        dialog.setContentView(root)
+        dialog.setOnDismissListener {
+            try {
+                playerWeb.stopLoading()
+                playerWeb.loadUrl("about:blank")
+                playerWeb.destroy()
+            } catch (_: Exception) {
+            }
+        }
+        dialog.show()
+        dialog.window?.apply {
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            setBackgroundDrawableResource(android.R.color.black)
+        }
+    }
+
     private class WidgetBridge(private val context: Context) {
         @JavascriptInterface
         fun updateWidget(payload: String) {
@@ -185,6 +334,21 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 // Ignore malformed payloads
             }
+        }
+
+        /**
+         * 유튜브 영상 재생: file:// 페이지의 깨진 iframe 대신 네이티브 HTTPS Referer Dialog로 재생
+         */
+        @JavascriptInterface
+        fun openYoutubePlayer(videoId: String, title: String) {
+            val vid = videoId.trim()
+            if (vid.isEmpty() || vid.length > 32) return
+            for (c in vid) {
+                if (!(c.isLetterOrDigit() || c == '-' || c == '_')) return
+            }
+            val act = context as? MainActivity ?: return
+            val safeTitle = title.take(120)
+            act.runOnUiThread { act.showYoutubePlayerDialog(vid, safeTitle) }
         }
     }
 }
