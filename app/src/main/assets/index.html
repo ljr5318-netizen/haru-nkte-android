@@ -1684,6 +1684,33 @@ button, input, textarea, select {
 .hb-cal-cell.done-none { background: var(--key); color: var(--on-key); }
 .hb-cal-cell.today-ring { box-shadow: 0 0 0 1.5px var(--key); }
 .hb-cal-cell:active:not(.empty) { transform: scale(.92); }
+/* ===== HABIT REPEAT CYCLE (반복 주기) ===== */
+:root { --hr-accent: #FF6FA3; --hr-accent-soft: #FFE4EF; --hr-accent-text: #C2255C; }
+@media (prefers-color-scheme: dark) { :root { --hr-accent: #FF7DAE; --hr-accent-soft: rgb(255 111 163 / .20); --hr-accent-text: #FFB0CC; } }
+.hr-repeat-card { border: 1.5px solid var(--fill-strong); border-radius: 16px; background: var(--card); padding: 12px 12px 11px; }
+.hr-repeat-card.open { border-color: var(--hr-accent); }
+.hr-repeat-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.hr-repeat-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--hr-accent-soft); color: var(--hr-accent-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; line-height: 1; }
+.hr-repeat-headcol { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hr-repeat-cap { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.hr-repeat-current { font-size: 15px; font-weight: 800; color: var(--text); }
+.hr-repeat-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.hr-repeat-pill { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--fill-strong); background: var(--card); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.hr-repeat-pill.active { background: var(--hr-accent); border-color: var(--hr-accent); color: #FFFFFF; font-weight: 800; }
+.hr-repeat-extra { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hr-repeat-extra-label { font-size: 13px; font-weight: 700; color: var(--quiet); }
+.hr-repeat-select { width: auto; min-width: 88px; height: 40px; padding: 0 12px; font-weight: 700; }
+.hr-repeat-days { flex: 1; }
+.hr-repeat-days .day-pick-btn.active { background: var(--hr-accent); color: #FFFFFF; }
+.hr-repeat-note { font-size: 11.5px; font-weight: 600; color: var(--hr-accent-text); margin-top: 8px; }
+.hr-repeat-note:empty { display: none; }
+.habit-repeat-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--quiet); border: 1px solid var(--fill-strong); white-space: nowrap; line-height: 1.35; }
+.habit-repeat-badge.repeat-special { background: var(--hr-accent-soft); color: var(--hr-accent-text); border-color: transparent; }
+.habit-rest-tag { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--fill-strong); color: var(--quiet); white-space: nowrap; line-height: 1.35; }
+.habit-card.rest-day { opacity: .55; }
+.step-btn.rest { font-size: 11px; font-weight: 700; padding: 0 10px; min-width: 0; color: var(--quiet); }
+.hb-cal-cell.off-day { background: transparent; color: var(--faint); opacity: .45; cursor: default; }
+.hb-month-name { flex-wrap: wrap; row-gap: 3px; }
 .mn-view-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--fill); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
 .mn-view-btn { border: 0; border-radius: 9px; padding: 9px 0; font-size: 13px; font-weight: 700; color: var(--quiet); background: transparent; cursor: pointer; }
 .mn-view-btn.active { background: var(--paper); color: var(--text); box-shadow: 0 2px 8px rgb(15 23 26 / .08); }
@@ -2836,6 +2863,66 @@ button, input, textarea, select {
       <div><label class="field-label" for="hb-target">하루 목표 횟수</label><input class="input" id="hb-target" type="number" min="1" max="20" value="1"></div>
       <div><label class="field-label" for="hb-unit">단위</label><input class="input" id="hb-unit" type="text" placeholder="회, 잔, 분" value="회"></div>
     </div>
+    <div class="field">
+      <span class="field-label">반복 주기</span>
+      <div class="hr-repeat-card" id="hb-repeat-card">
+        <div class="hr-repeat-head">
+          <span class="hr-repeat-ico" aria-hidden="true">🔁</span>
+          <span class="hr-repeat-headcol">
+            <span class="hr-repeat-cap">반복 주기</span>
+            <span class="hr-repeat-current" id="hb-repeat-current">매일</span>
+          </span>
+        </div>
+        <div class="hr-repeat-pills" id="hb-repeat-pills" role="group" aria-label="반복 주기 선택">
+          <button type="button" class="hr-repeat-pill active" data-hb-repeat="daily" aria-pressed="true">매일</button>
+          <button type="button" class="hr-repeat-pill" data-hb-repeat="weekday" aria-pressed="false">평일</button>
+          <button type="button" class="hr-repeat-pill" data-hb-repeat="weekend" aria-pressed="false">주말</button>
+          <button type="button" class="hr-repeat-pill" data-hb-repeat="monthly" aria-pressed="false">한 달에 한 번</button>
+          <button type="button" class="hr-repeat-pill" data-hb-repeat="custom" aria-pressed="false">직접 설정</button>
+        </div>
+        <div class="hr-repeat-extra" id="hb-repeat-monthly" style="display:none;">
+          <span class="hr-repeat-extra-label">매월</span>
+          <select class="select hr-repeat-select" id="hb-repeat-monthday" aria-label="매월 반복 날짜">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+            <option value="26">26</option>
+            <option value="27">27</option>
+            <option value="28">28</option>
+            <option value="29">29</option>
+            <option value="30">30</option>
+            <option value="31">31</option>
+          </select>
+          <span class="hr-repeat-extra-label">일</span>
+        </div>
+        <div class="hr-repeat-extra" id="hb-repeat-custom" style="display:none;">
+          <div class="day-pick-row hr-repeat-days" id="hb-repeat-days" role="group" aria-label="반복 요일 선택"></div>
+        </div>
+        <div class="hr-repeat-note" id="hb-repeat-note"></div>
+      </div>
+    </div>
     <div class="field"><label class="field-label" for="hb-folder">폴더</label><select class="select" id="hb-folder"></select></div>
     <div class="field"><span class="field-label">색상</span><div class="color-row" id="hb-colors"></div></div>
     <div id="hb-confirm-wrap"></div>
@@ -3412,17 +3499,62 @@ button, input, textarea, select {
   const getHabitCount = (ds, id) => Number(localStorage.getItem(`hlog:${ds}:${id}`) || '0') || 0;
   const setHabitCount = (ds, id, n) => { const k = `hlog:${ds}:${id}`; if (n > 0) localStorage.setItem(k, String(n)); else localStorage.removeItem(k); };
 
+  // ===== HABIT REPEAT CYCLE (반복 주기) =====
+  const HABIT_REPEAT_TYPES = ['daily', 'weekday', 'weekend', 'monthly', 'custom'];
+  const HABIT_DOW_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 화면 표시 순서: 월→일
+  function habitRepeatTypeOf(h) {
+    const t = h && h.repeatType;
+    return HABIT_REPEAT_TYPES.includes(t) ? t : 'daily';
+  }
+  function habitRepeatDaysOf(h) {
+    if (!h || !Array.isArray(h.repeatDays)) return [];
+    return [...new Set(h.repeatDays.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  }
+  function habitRepeatMonthDayOf(h) {
+    const n = Math.floor(Number(h && h.repeatMonthDay));
+    return Number.isFinite(n) && n >= 1 && n <= 31 ? n : 1;
+  }
+  function habitDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function habitAppliesOnDate(h, ds) {
+    const d = parseDateStr(ds);
+    const dow = d.getDay();
+    const t = habitRepeatTypeOf(h);
+    if (t === 'weekday') return dow >= 1 && dow <= 5;
+    if (t === 'weekend') return dow === 0 || dow === 6;
+    if (t === 'monthly') {
+      const dim = habitDaysInMonth(d.getFullYear(), d.getMonth());
+      return d.getDate() === Math.min(habitRepeatMonthDayOf(h), dim);
+    }
+    if (t === 'custom') return habitRepeatDaysOf(h).includes(dow);
+    return true; // daily (repeatType 없는 예전 저장 데이터도 매일로 동작)
+  }
+  function habitRepeatLabel(h) {
+    const t = habitRepeatTypeOf(h);
+    if (t === 'weekday') return '평일';
+    if (t === 'weekend') return '주말';
+    if (t === 'monthly') return `매월 ${habitRepeatMonthDayOf(h)}일`;
+    if (t === 'custom') {
+      const days = habitRepeatDaysOf(h);
+      if (!days.length) return '직접 설정';
+      if (days.length === 7) return '매일';
+      if (days.length === 5 && days.every(d => d >= 1 && d <= 5)) return '평일';
+      if (days.length === 2 && days.includes(0) && days.includes(6)) return '주말';
+      return HABIT_DOW_ORDER.filter(d => days.includes(d)).map(d => DOW_KO[d]).join('·');
+    }
+    return '매일';
+  }
+
   function getHabitStreak(habit) {
     let streak = 0;
     let cur = today;
+    let seen = 0;
     for (let i = 0; i < 90; i++) {
-      if (getHabitCount(cur, habit.id) >= (habit.target || 1)) {
-        streak++;
-        cur = addDays(cur, -1);
-      } else {
-        if (i === 0) { cur = addDays(cur, -1); continue; }
-        break;
+      if (habitAppliesOnDate(habit, cur)) {
+        if (getHabitCount(cur, habit.id) >= (habit.target || 1)) streak++;
+        else if (seen > 0) break;
+        seen++;
       }
+      cur = addDays(cur, -1);
     }
     return streak;
   }
@@ -3506,6 +3638,7 @@ button, input, textarea, select {
   let editingMemoId = null, memoColor = 'amber', memoPinned = false;
   let editingRoutineId = null, routineDays = [0,1,2,3,4,5,6];
   let editingHabitId = null, habitColor = 'blue';
+  let habitEditRepeat = 'daily', habitEditDays = [], habitEditMonthDay = 1;
   let diaryMood = '평온';
 
   function switchTab(tab) {
@@ -4174,8 +4307,9 @@ button, input, textarea, select {
     return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
   }
   function habitDayStat(ds, habits) {
-    const total = habits.length;
-    const done = habits.filter(h => getHabitCount(ds, h.id) >= (h.target || 1)).length;
+    const active = habits.filter(h => habitAppliesOnDate(h, ds));
+    const total = active.length;
+    const done = active.filter(h => getHabitCount(ds, h.id) >= (h.target || 1)).length;
     return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
   }
   function hrMonthAvg(y, m, statFn) {
@@ -4444,20 +4578,22 @@ button, input, textarea, select {
 
     const habits = state.hbFolder === '전체' ? allHabits : allHabits.filter(h => h.folder === state.hbFolder);
     const week = getWeekDates(state.rtDate);
-    const done = habits.filter(h => getHabitCount(state.rtDate, h.id) >= (h.target || 1)).length;
-    const pct = habits.length ? Math.round(done / habits.length * 100) : 0;
+    const dayHabits = habits.filter(h => habitAppliesOnDate(h, state.rtDate));
+    const done = dayHabits.filter(h => getHabitCount(state.rtDate, h.id) >= (h.target || 1)).length;
+    const pct = dayHabits.length ? Math.round(done / dayHabits.length * 100) : 0;
 
     document.getElementById('hb-top-sub').textContent = state.rtDate === today ? `오늘 ${formatDateKo(today)}` : formatDateKo(state.rtDate);
     document.getElementById('hb-summary-date').textContent = state.rtDate === today ? '오늘 습관 달성률' : `${formatDateKo(state.rtDate)} 습관`;
     document.getElementById('hb-summary-pct').textContent = String(pct);
-    document.getElementById('hb-summary-ratio').textContent = `${done} / ${habits.length} 목표 달성`;
+    document.getElementById('hb-summary-ratio').textContent = `${done} / ${dayHabits.length} 목표 달성`;
     document.getElementById('hb-summary-fill').style.width = `${pct}%`;
-    document.getElementById('hb-summary-hint').textContent = pct === 100 && habits.length ? '오늘 습관 완주!' : '작은 반복이 쌓이고 있어요';
+    document.getElementById('hb-summary-hint').textContent = !dayHabits.length ? '쉬어가는 날이에요' : (pct === 100 ? '오늘 습관 완주!' : '작은 반복이 쌓이고 있어요');
 
     const strip = document.getElementById('hb-week-strip');
     strip.innerHTML = week.map(ds => {
       const d = parseDateStr(ds), dow = d.getDay();
-      const allDone = habits.length > 0 && habits.every(h => getHabitCount(ds, h.id) >= (h.target || 1));
+      const dayHabits = habits.filter(h => habitAppliesOnDate(h, ds));
+      const allDone = dayHabits.length > 0 && dayHabits.every(h => getHabitCount(ds, h.id) >= (h.target || 1));
       return `
         <button type="button" class="week-pill ${ds === state.rtDate ? 'active' : ''}" data-hb-date="${ds}">
           <span class="week-pill-dow">${DOW_KO[dow]}</span>
@@ -4478,9 +4614,16 @@ button, input, textarea, select {
     hbList.innerHTML = habits.map((h, idx) => {
       const count = getHabitCount(state.rtDate, h.id);
       const target = h.target || 1;
-      const doneItem = count >= target;
+      const applies = habitAppliesOnDate(h, state.rtDate);
+      const doneItem = applies && count >= target;
       const streak = getHabitStreak(h);
-      const dots = week.map(ds => `<span class="mini-dot ${getHabitCount(ds, h.id) >= target ? 'done' : ''}"></span>`).join('');
+      const repeatType = habitRepeatTypeOf(h);
+      const repeatLabel = habitRepeatLabel(h);
+      const restTag = state.rtDate === today ? '오늘 쉬는 날' : '해당 없음';
+      const dots = week.map(ds => {
+        if (!habitAppliesOnDate(h, ds)) return `<span class="mini-dot off"></span>`;
+        return `<span class="mini-dot ${getHabitCount(ds, h.id) >= target ? 'done' : ''}"></span>`;
+      }).join('');
       const moveBtns = habits.length > 1
         ? `<div style="display:flex;flex-direction:column;gap:2px;margin-right:2px;">
             <button type="button" data-hb-move="-1" data-hb-id="${esc(h.id)}" ${idx === 0 ? 'disabled style="opacity:.25;"' : ''} aria-label="위로 이동" style="border:0;background:var(--fill);color:var(--text);border-radius:6px;width:26px;height:20px;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">▲</button>
@@ -4488,22 +4631,26 @@ button, input, textarea, select {
           </div>`
         : '';
       return `
-        <div class="card habit-card">
+        <div class="card habit-card${applies ? '' : ' rest-day'}" data-hb-card="${esc(h.id)}" data-hb-applies="${applies ? '1' : '0'}" data-hb-repeat-type="${repeatType}">
           ${moveBtns}
           <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="event-dot dot-${esc(h.color || 'blue')}"></span>
               <span class="row-title">${esc(h.title)}</span>
+              <span class="habit-repeat-badge${repeatType === 'daily' ? '' : ' repeat-special'}" data-hb-repeat-badge="${repeatType}">${esc(repeatLabel)}</span>
             </div>
             <div class="row-meta">
               <span>${count} / ${target}${esc(h.unit || '회')}</span>
               ${streak > 0 ? `<span class="habit-streak"><svg class="glyph" style="width:13px;height:13px;" aria-hidden="true"><use href="#glyph-flame"></use></svg>${streak}일 연속</span>` : ''}
+              ${applies ? '' : `<span class="habit-rest-tag" data-hb-rest-tag="1">${restTag}</span>`}
             </div>
             <div class="mini-dots">${dots}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            ${count > 0 ? `<button type="button" class="step-btn" data-hb-dec="${esc(h.id)}" aria-label="1 줄이기">-</button>` : ''}
-            <button type="button" class="step-btn ${doneItem ? 'done' : ''}" data-hb-inc="${esc(h.id)}">${doneItem ? '<svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '+1'}</button>
+            ${applies && count > 0 ? `<button type="button" class="step-btn" data-hb-dec="${esc(h.id)}" aria-label="1 줄이기">-</button>` : ''}
+            ${applies
+              ? `<button type="button" class="step-btn ${doneItem ? 'done' : ''}" data-hb-inc="${esc(h.id)}">${doneItem ? '<svg class="glyph" style="width:18px;height:18px;" aria-hidden="true"><use href="#glyph-check"></use></svg>' : '+1'}</button>`
+              : `<button type="button" class="step-btn rest" disabled aria-label="쉬는 날" style="opacity:.7;">쉬는 날</button>`}
             <button type="button" class="row-edit-btn" data-edit-hb="${esc(h.id)}" aria-label="습관 수정"><svg class="glyph" style="width:17px;height:17px;" aria-hidden="true"><use href="#glyph-pencil"></use></svg></button>
           </div>
         </div>
@@ -4530,7 +4677,7 @@ button, input, textarea, select {
     }));
     hbList.querySelectorAll('[data-hb-inc]').forEach(b => b.addEventListener('click', () => {
       const h = habits.find(x => x.id === b.dataset.hbInc);
-      if (!h) return;
+      if (!h || !habitAppliesOnDate(h, state.rtDate)) return;
       const c = getHabitCount(state.rtDate, h.id);
       const next = (h.target || 1) === 1 ? (c >= 1 ? 0 : 1) : c + 1;
       setHabitCount(state.rtDate, h.id, next);
@@ -4562,21 +4709,24 @@ button, input, textarea, select {
 
     monthGrid.innerHTML = habits.map(h => {
       const target = h.target || 1;
-      let doneDays = 0;
+      let doneDays = 0, applicableDays = 0;
       let cells = DOW_KO.map(d => `<div class="hb-cal-dow">${d}</div>`).join('');
       for (let i = 0; i < startOffset; i++) cells += `<div class="hb-cal-cell empty"></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${ymPrefix}-${pad(day)}`;
-        const isDone = getHabitCount(ds, h.id) >= target;
+        const appliesDay = habitAppliesOnDate(h, ds);
+        const isDone = appliesDay && getHabitCount(ds, h.id) >= target;
+        if (appliesDay) applicableDays++;
         if (isDone) doneDays++;
         const isToday = ds === today;
-        cells += `<button type="button" class="hb-cal-cell ${isDone ? 'done-' + esc(h.color || 'blue') : ''} ${isToday ? 'today-ring' : ''}" data-hbm-id="${esc(h.id)}" data-hbm-date="${ds}" aria-label="${esc(h.title)} ${day}일">${day}</button>`;
+        cells += `<button type="button" class="hb-cal-cell ${appliesDay ? (isDone ? 'done-' + esc(h.color || 'blue') : '') : 'off-day'} ${isToday ? 'today-ring' : ''}" data-hbm-id="${esc(h.id)}" data-hbm-date="${ds}" data-hbm-applies="${appliesDay ? '1' : '0'}" aria-label="${esc(h.title)} ${day}일${appliesDay ? '' : ' (쉬는 날)'}">${day}</button>`;
       }
+      const mType = habitRepeatTypeOf(h);
       return `
-        <div class="hb-month-block">
+        <div class="hb-month-block" data-hb-month-id="${esc(h.id)}">
           <div class="hb-month-head">
-            <span class="hb-month-name"><span class="event-dot dot-${esc(h.color || 'blue')}"></span><span>${esc(h.title)}</span></span>
-            <span class="hb-month-stat">${doneDays} / ${daysInMonth}일</span>
+            <span class="hb-month-name"><span class="event-dot dot-${esc(h.color || 'blue')}"></span><span>${esc(h.title)}</span><span class="habit-repeat-badge${mType === 'daily' ? '' : ' repeat-special'}" data-hb-repeat-badge="${mType}">${esc(habitRepeatLabel(h))}</span></span>
+            <span class="hb-month-stat">${doneDays} / ${applicableDays}일</span>
           </div>
           <div class="hb-cal-grid">${cells}</div>
         </div>
@@ -4587,6 +4737,7 @@ button, input, textarea, select {
       const h = habits.find(x => x.id === b.dataset.hbmId);
       if (!h) return;
       const ds = b.dataset.hbmDate;
+      if (!habitAppliesOnDate(h, ds)) return;
       const target = h.target || 1;
       const cur = getHabitCount(ds, h.id);
       setHabitCount(ds, h.id, cur >= target ? 0 : target);
@@ -4644,9 +4795,56 @@ button, input, textarea, select {
   });
 
   function pickHabitColor(c) { habitColor = c; renderColorPicker('hb-colors', habitColor, pickHabitColor); }
+  function renderHabitRepeatDays() {
+    const el = document.getElementById('hb-repeat-days');
+    if (!el) return;
+    el.innerHTML = HABIT_DOW_ORDER.map(i => `<button type="button" class="day-pick-btn ${habitEditDays.includes(i) ? 'active' : ''}" data-hb-dow="${i}" aria-pressed="${habitEditDays.includes(i) ? 'true' : 'false'}">${DOW_KO[i]}</button>`).join('');
+    el.querySelectorAll('[data-hb-dow]').forEach(b => b.addEventListener('click', () => {
+      const d = Number(b.dataset.hbDow);
+      if (habitEditDays.includes(d)) { if (habitEditDays.length > 1) habitEditDays = habitEditDays.filter(x => x !== d); }
+      else habitEditDays = [...habitEditDays, d].sort((a, b) => a - b);
+      syncHabitRepeatUI();
+    }));
+  }
+  function syncHabitRepeatUI() {
+    document.querySelectorAll('#hb-repeat-pills [data-hb-repeat]').forEach(b => {
+      const on = b.dataset.hbRepeat === habitEditRepeat;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const monthlyEl = document.getElementById('hb-repeat-monthly');
+    const customEl = document.getElementById('hb-repeat-custom');
+    if (monthlyEl) monthlyEl.style.display = habitEditRepeat === 'monthly' ? '' : 'none';
+    if (customEl) customEl.style.display = habitEditRepeat === 'custom' ? '' : 'none';
+    const sel = document.getElementById('hb-repeat-monthday');
+    if (sel) sel.value = String(habitEditMonthDay);
+    const card = document.getElementById('hb-repeat-card');
+    if (card) card.classList.toggle('open', habitEditRepeat !== 'daily');
+    const cur = document.getElementById('hb-repeat-current');
+    if (cur) cur.textContent = habitRepeatLabel({ repeatType: habitEditRepeat, repeatDays: habitEditDays, repeatMonthDay: habitEditMonthDay });
+    const note = document.getElementById('hb-repeat-note');
+    if (note) {
+      if (habitEditRepeat === 'custom' && !habitEditDays.length) note.textContent = '요일을 1개 이상 선택해 주세요';
+      else if (habitEditRepeat === 'monthly' && habitEditMonthDay >= 29) note.textContent = '짧은 달은 그 달 말일에 맞춰요';
+      else note.textContent = '';
+    }
+    renderHabitRepeatDays();
+  }
+  document.querySelectorAll('#hb-repeat-pills [data-hb-repeat]').forEach(b => b.addEventListener('click', () => {
+    habitEditRepeat = HABIT_REPEAT_TYPES.includes(b.dataset.hbRepeat) ? b.dataset.hbRepeat : 'daily';
+    syncHabitRepeatUI();
+  }));
+  document.getElementById('hb-repeat-monthday').addEventListener('change', (e) => {
+    habitEditMonthDay = Math.max(1, Math.min(31, Math.floor(Number(e.target.value)) || 1));
+    syncHabitRepeatUI();
+  });
+
   function openHabitModal(h) {
     editingHabitId = h ? h.id : null;
     habitColor = h ? (h.color || 'blue') : 'blue';
+    habitEditRepeat = h ? habitRepeatTypeOf(h) : 'daily';
+    habitEditDays = h ? habitRepeatDaysOf(h) : [];
+    habitEditMonthDay = h ? habitRepeatMonthDayOf(h) : 1;
     document.getElementById('sheet-habit-title').textContent = h ? '습관 수정' : '습관 추가';
     document.getElementById('hb-title').value = h ? h.title : '';
     document.getElementById('hb-target').value = h ? (h.target || 1) : 1;
@@ -4656,11 +4854,17 @@ button, input, textarea, select {
     document.getElementById('hb-confirm-wrap').innerHTML = '';
     document.getElementById('hb-delete-btn').style.display = h ? 'inline-flex' : 'none';
     renderColorPicker('hb-colors', habitColor, pickHabitColor);
+    syncHabitRepeatUI();
     openSheet('sheet-habit');
   }
   document.getElementById('hb-save-btn').addEventListener('click', () => {
     const title = document.getElementById('hb-title').value.trim();
     if (!title) return document.getElementById('hb-title').focus();
+    if (habitEditRepeat === 'custom' && !habitEditDays.length) {
+      const note = document.getElementById('hb-repeat-note');
+      if (note) note.textContent = '요일을 1개 이상 선택해 주세요';
+      return;
+    }
     const id = editingHabitId || uid('habit');
     const target = Math.max(1, Math.min(20, Number(document.getElementById('hb-target').value) || 1));
     let prevOrder = getHabits().length;
@@ -4668,7 +4872,11 @@ button, input, textarea, select {
       const existing = getHabits().find(x => x.id === editingHabitId);
       if (existing && typeof existing.order === 'number') prevOrder = existing.order;
     }
-    localStorage.setItem('habit:' + id, JSON.stringify({ id, title, target, unit: document.getElementById('hb-unit').value.trim() || '회', folder: document.getElementById('hb-folder').value, color: habitColor, order: prevOrder }));
+    const repeatType = HABIT_REPEAT_TYPES.includes(habitEditRepeat) ? habitEditRepeat : 'daily';
+    const record = { id, title, target, unit: document.getElementById('hb-unit').value.trim() || '회', folder: document.getElementById('hb-folder').value, color: habitColor, order: prevOrder, repeatType };
+    if (repeatType === 'custom') record.repeatDays = habitRepeatDaysOf({ repeatDays: habitEditDays });
+    if (repeatType === 'monthly') record.repeatMonthDay = Math.max(1, Math.min(31, Math.floor(Number(habitEditMonthDay)) || 1));
+    localStorage.setItem('habit:' + id, JSON.stringify(record));
     localStorage.removeItem('habit_del:' + id);
     closeSheet('sheet-habit'); renderAll();
   });
