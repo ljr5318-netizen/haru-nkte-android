@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -94,7 +95,25 @@ class MainActivity : AppCompatActivity() {
             displayZoomControls = false
         }
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            // 유튜브 탭의 "채널 열기 >" · "유튜브에서 보기 ↗" 같은 외부 http(s) 링크는
+            // WebView 안이 아니라 유튜브 앱/외부 브라우저(ACTION_VIEW)로 연다.
+            // (인앱 재생 iframe 내부 이동은 isForMainFrame=false 라 여기서 가로채지 않는다)
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val url = request?.url?.toString() ?: return false
+                if (!request.isForMainFrame) return false
+                if (!url.startsWith("http://") && !url.startsWith("https://")) return false
+                return try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        }
         // 식단 사진 · 기념일 스토리 사진의 <input type="file" accept="image/*"> 가
         // APK WebView 에서도 열리도록 갤러리 선택 + 카메라 촬영 선택창을 띄운다
         webView.webChromeClient = object : WebChromeClient() {

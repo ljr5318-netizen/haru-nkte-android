@@ -2827,6 +2827,141 @@ html, body { font-family: var(--app-font); }
 .meal-rec-time { font-size: 11px; font-weight: 800; color: var(--tile-ink); opacity: .85; flex-shrink: 0; white-space: nowrap; }
 .meal-rec-title { font-size: 12.5px; font-weight: 700; color: var(--tile-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
 .meal-more { font-size: 11px; font-weight: 800; color: var(--tile-ink); opacity: .7; }
+/* ===== 2027-01-02: 유튜브 탭 (채널 3개 · 카테고리 폴더 · 인앱 재생) ===== */
+:root {
+  --yt-creamrose-bg: #F0E1DC; --yt-creamrose-bd: #E2CDC7; --yt-creamrose-ink: #3A2626;
+  --yt-amberbeige-bg: #F2E1CD; --yt-amberbeige-bd: #E5CEB1; --yt-amberbeige-ink: #3D2C18;
+  --yt-lavender-bg: #E0D8E7; --yt-lavender-bd: #CDC1D9; --yt-lavender-ink: #322843;
+  --yt-mint-bg: #DCEBE3; --yt-mint-bd: #C0D9CC; --yt-mint-ink: #243F33;
+  --yt-sky-bg: #DCE8F3; --yt-sky-bd: #C0D3E4; --yt-sky-ink: #23374B;
+  --yt-peach-bg: #F4E1D6; --yt-peach-bd: #E6C8B8; --yt-peach-ink: #452D21;
+  --yt-rose-bg: #F4DEE6; --yt-rose-bd: #E4C1CE; --yt-rose-ink: #45232F;
+  --yt-slate-bg: #E2E6EC; --yt-slate-bd: #CBD2DC; --yt-slate-ink: #2A3440;
+  --yt-shadow: 0 4px 14px rgb(0 0 0 / .10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --yt-creamrose-bg: #EAD8D2; --yt-creamrose-bd: #D8C0BA; --yt-creamrose-ink: #2E1D1D;
+    --yt-amberbeige-bg: #EDDCC4; --yt-amberbeige-bd: #D9C1A2; --yt-amberbeige-ink: #2F2213;
+    --yt-lavender-bg: #D8D0E2; --yt-lavender-bd: #BFB3CE; --yt-lavender-ink: #241C33;
+    --yt-mint-bg: #D2E3DA; --yt-mint-bd: #B1CCBE; --yt-mint-ink: #1A2F25;
+    --yt-sky-bg: #D2E0ED; --yt-sky-bd: #B3C8DC; --yt-sky-ink: #182838;
+    --yt-peach-bg: #EFDACD; --yt-peach-bd: #DABBA9; --yt-peach-ink: #331F16;
+    --yt-rose-bg: #EFD5DF; --yt-rose-bd: #D9B2C2; --yt-rose-ink: #331A24;
+    --yt-slate-bg: #D8DEE6; --yt-slate-bd: #BCC5D1; --yt-slate-ink: #1E2630;
+    --yt-shadow: 0 8px 22px rgb(0 0 0 / .34);
+  }
+}
+.yt-tint-creamrose { --tile-bg: var(--yt-creamrose-bg); --tile-bd: var(--yt-creamrose-bd); --tile-ink: var(--yt-creamrose-ink); }
+.yt-tint-amberbeige { --tile-bg: var(--yt-amberbeige-bg); --tile-bd: var(--yt-amberbeige-bd); --tile-ink: var(--yt-amberbeige-ink); }
+.yt-tint-lavender { --tile-bg: var(--yt-lavender-bg); --tile-bd: var(--yt-lavender-bd); --tile-ink: var(--yt-lavender-ink); }
+.yt-tint-mint { --tile-bg: var(--yt-mint-bg); --tile-bd: var(--yt-mint-bd); --tile-ink: var(--yt-mint-ink); }
+.yt-tint-sky { --tile-bg: var(--yt-sky-bg); --tile-bd: var(--yt-sky-bd); --tile-ink: var(--yt-sky-ink); }
+.yt-tint-peach { --tile-bg: var(--yt-peach-bg); --tile-bd: var(--yt-peach-bd); --tile-ink: var(--yt-peach-ink); }
+.yt-tint-rose { --tile-bg: var(--yt-rose-bg); --tile-bd: var(--yt-rose-bd); --tile-ink: var(--yt-rose-ink); }
+.yt-tint-slate { --tile-bg: var(--yt-slate-bg); --tile-bd: var(--yt-slate-bd); --tile-ink: var(--yt-slate-ink); }
+#yt-chips { margin-bottom: 10px; }
+#yt-chips #yt-folder-manage-btn { flex-shrink: 0; white-space: nowrap; height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--fill-strong); color: var(--text); }
+.yt-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 2px 10px; }
+.yt-section-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.yt-section-count { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.yt-ch-list { display: flex; flex-direction: column; gap: 12px; }
+.yt-ch-card {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px 16px 14px; border-radius: 24px;
+  border: 1px solid var(--tile-bd); background: var(--tile-bg); color: var(--tile-ink);
+  box-shadow: var(--yt-shadow); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.yt-ch-card:active { transform: scale(.99); }
+.yt-ch-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.yt-ch-avatar {
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 24px; line-height: 1;
+  background: rgb(255 255 255 / .55);
+  border: 1.5px solid var(--tile-bd);
+}
+.yt-ch-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.yt-ch-name { font-size: 17px; font-weight: 800; color: var(--tile-ink); letter-spacing: -0.01em; display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-ch-verified { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--tile-ink); color: var(--tile-bg); font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.yt-ch-handle { font-size: 12.5px; font-weight: 700; color: var(--tile-ink); opacity: .72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-ch-sub { font-size: 12.5px; font-weight: 600; color: var(--tile-ink); opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-ch-foot {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 40px; padding: 0 12px;
+  border-radius: 14px; border: 1px solid var(--tile-bd);
+  background: rgb(255 255 255 / .42);
+  font-size: 13px; font-weight: 800; color: var(--tile-ink);
+}
+@media (prefers-color-scheme: light) { .yt-ch-foot { background: rgb(255 255 255 / .55); } }
+.yt-ch-count { white-space: nowrap; }
+.yt-ch-dot { opacity: .5; }
+.yt-ch-open { color: var(--tile-ink); text-decoration: none; white-space: nowrap; font-weight: 800; }
+.yt-ch-open:active { opacity: .7; }
+.yt-add-channel-btn {
+  width: 100%; margin-top: 12px; height: 46px; border-radius: 999px;
+  border: 1.5px dashed var(--fill-strong); background: var(--fill);
+  color: var(--text); font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer;
+}
+.yt-empty { text-align: center; padding: 24px 12px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+.yt-vid-list { display: flex; flex-direction: column; gap: 10px; }
+.yt-vid-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 10px; border-radius: 18px; border: 1px solid var(--fill-strong);
+  background: var(--card); color: var(--text); cursor: pointer; font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.yt-vid-item:active { transform: scale(.99); }
+.yt-vid-thumb {
+  position: relative; width: 112px; height: 63px; flex-shrink: 0;
+  border-radius: 12px; overflow: hidden; background: #1B1B20;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.yt-vid-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-vid-thumb-fallback { font-size: 22px; line-height: 1; }
+.yt-vid-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.yt-vid-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; overflow-wrap: anywhere; }
+.yt-vid-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.yt-vid-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--fill-strong); color: var(--text); font-size: 10.5px; font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.yt-vid-ch { font-size: 11px; font-weight: 700; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 유튜브 시트 공통 */
+.yt-form-msg { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--accent); min-height: 16px; }
+.yt-act-list { display: flex; flex-direction: column; gap: 9px; }
+.yt-act-btn { width: 100%; height: 52px; border-radius: 16px; border: 1px solid var(--fill-strong); background: var(--fill); color: var(--text); font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 16px; text-align: left; }
+.yt-act-btn .yt-act-ic { font-size: 20px; line-height: 1; }
+.yt-ch-detail-head { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid var(--tile-bd); background: var(--tile-bg); color: var(--tile-ink); margin-bottom: 10px; }
+.yt-ch-detail-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.yt-ch-detail-actions .btn, .yt-ch-detail-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.yt-ch-detail-title { font-size: 13px; font-weight: 800; color: var(--text); margin: 12px 2px 8px; }
+.yt-player-sheet { padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); }
+.yt-player-head { margin-bottom: 10px; gap: 8px; }
+.yt-player-head .sheet-title { font-size: 15px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.yt-player-frame-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; }
+.yt-player-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-player-meta { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; min-height: 18px; }
+.yt-player-ch { font-size: 12px; font-weight: 700; color: var(--quiet); }
+.yt-player-memo { font-size: 13px; font-weight: 600; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+.yt-player-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.yt-player-actions .btn, .yt-player-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.yt-player-open { background: #FF6FA3; color: #FFFFFF; }
+
+/* ===== 2027-01-02: 식단 사진 카드 글자 잘림 해소 + 💊 약 먹기 슬롯 단순화 ===== */
+#view-meal { padding-bottom: 104px; }
+#view-meal .meal-grid { margin-bottom: 16px; }
+#view-meal .meal-cond-card { margin-bottom: 12px; }
+.meal-card-thumb { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; }
+.meal-card-body { align-items: center; gap: 10px; }
+.meal-card-body > .meal-card-info { min-width: 0; flex: 1; }
+.meal-rec { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; width: 100%; }
+.meal-rec-top { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.meal-rec-time { font-size: 11px; font-weight: 800; color: var(--tile-ink); opacity: .85; flex-shrink: 0; white-space: nowrap; }
+.meal-rec-title { font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--tile-ink); word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; min-width: 0; flex: 1 1 auto; width: 100%; text-overflow: clip; }
+.meal-rec.meal-rec-med { flex-direction: row; align-items: center; gap: 6px; }
+.meal-rec.meal-rec-med .meal-rec-title { flex: 1; min-width: 0; }
+/* 식단 💊 약 먹기 ↔ 습관 R💊 자동 연동 배지 */
+.meal-habit-sync { display: inline-flex; align-items: center; align-self: flex-start; height: 22px; padding: 0 9px; border-radius: 999px; background: rgb(255 255 255 / .55); border: 1px solid var(--tile-bd); color: var(--tile-ink); font-size: 11px; font-weight: 800; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .meal-habit-sync { background: rgb(255 255 255 / .42); } }
 </style>
 </head>
 <body>
@@ -3565,6 +3700,31 @@ html, body { font-family: var(--app-font); }
       </div>
     </div>
     <div id="ctab-body"></div>
+  </section>
+
+  <!-- YOUTUBE VIEW (2027-01-02) -->
+  <section id="view-youtube" class="view" aria-label="유튜브">
+    <button type="button" class="cal-fab-add" id="yt-fab-add" aria-label="유튜브 추가"><span>유튜브 추가</span><span class="cal-fab-plus">+</span></button>
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title">유튜브</h1>
+        <div class="top-sub" id="yt-top-sub"></div>
+      </div>
+    </div>
+    <div class="yt-chip-bar">
+      <div class="chip-row" id="yt-chips"></div>
+    </div>
+    <div class="yt-section-head">
+      <h2 class="yt-section-title">저장한 유튜브 채널</h2>
+      <span class="yt-section-count" id="yt-ch-count"></span>
+    </div>
+    <div class="yt-ch-list" id="yt-ch-list"></div>
+    <button type="button" class="yt-add-channel-btn" id="yt-add-channel-btn">+ 채널 추가</button>
+    <div class="yt-section-head" id="yt-recent-head">
+      <h2 class="yt-section-title">최근 저장한 영상</h2>
+      <span class="yt-section-count" id="yt-vid-count"></span>
+    </div>
+    <div class="yt-vid-list" id="yt-recent-videos"></div>
   </section>
 </div>
 
@@ -4330,7 +4490,7 @@ html, body { font-family: var(--app-font); }
       <div class="meal-slot-pills" id="meal-slot-pills" role="group" aria-label="식사 때 선택"></div>
       <div class="meal-slot-records" id="meal-slot-records" style="display:none;"></div>
     </div>
-    <div class="field">
+    <div class="field" id="meal-who-row">
       <span class="field-label">누구랑?</span>
       <div class="meal-who-pills" id="meal-who-pills" role="group" aria-label="함께 먹은 사람"></div>
     </div>
@@ -4354,6 +4514,115 @@ html, body { font-family: var(--app-font); }
     </div>
   </div>
 </div>
+
+<!-- YOUTUBE: ADD ACTION SHEET -->
+<div class="backdrop" id="sheet-yt-actions" aria-hidden="true">
+  <div class="sheet yt-act-sheet" role="dialog" aria-modal="true" aria-label="유튜브 추가">
+    <div class="sheet-head">
+      <h2 class="sheet-title">유튜브에 추가</h2>
+      <button class="icon-btn" data-close="sheet-yt-actions" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="yt-act-list">
+      <button type="button" class="yt-act-btn" id="yt-act-video"><span class="yt-act-ic" aria-hidden="true">🎬</span><span>영상 저장</span></button>
+      <button type="button" class="yt-act-btn" id="yt-act-channel"><span class="yt-act-ic" aria-hidden="true">📺</span><span>채널 추가</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- YOUTUBE: CATEGORY FOLDER SHEET -->
+<div class="backdrop" id="sheet-yt-folders" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="유튜브 폴더 관리">
+    <div class="sheet-head">
+      <h2 class="sheet-title">유튜브 폴더 관리</h2>
+      <button class="icon-btn" data-close="sheet-yt-folders" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="quick-add">
+      <input class="input" id="ytfolder-new-input" type="text" placeholder="새 폴더 이름 (예: 브이로그, 요리)">
+      <button class="btn primary" id="ytfolder-add-btn" type="button">추가</button>
+    </div>
+    <div id="ytfolder-list-wrap"></div>
+  </div>
+</div>
+
+<!-- YOUTUBE: CHANNEL FORM SHEET -->
+<div class="backdrop" id="sheet-ytch" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="유튜브 채널">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-ytch-title">채널 추가</h2>
+      <button class="icon-btn" data-close="sheet-ytch" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="ytch-name">채널 이름</label><input class="input" id="ytch-name" type="text" placeholder="예: 범지 Bum G"></div>
+    <div class="field"><label class="field-label" for="ytch-handle">@핸들</label><input class="input" id="ytch-handle" type="text" placeholder="예: @bum_g"></div>
+    <div class="field"><label class="field-label" for="ytch-url">채널 주소</label><input class="input" id="ytch-url" type="text" placeholder="https://www.youtube.com/@bum_g"></div>
+    <div class="field"><label class="field-label" for="ytch-sub">부제</label><input class="input" id="ytch-sub" type="text" placeholder="예: 다이어리 · 다꾸"></div>
+    <div class="row-2 field">
+      <div><label class="field-label" for="ytch-folder">카테고리</label><select class="select" id="ytch-folder"></select></div>
+      <div><label class="field-label" for="ytch-tint">카드 색</label><select class="select" id="ytch-tint"></select></div>
+    </div>
+    <div class="yt-form-msg" id="ytch-msg"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="ytch-del-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="ytch-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- YOUTUBE: CHANNEL DETAIL SHEET -->
+<div class="backdrop" id="sheet-ytch-detail" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="유튜브 채널 상세">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="ytch-detail-title">채널</h2>
+      <button class="icon-btn" data-close="sheet-ytch-detail" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div id="ytch-detail-head"></div>
+    <div class="yt-ch-detail-actions" id="ytch-detail-actions"></div>
+    <div class="yt-ch-detail-title" id="ytch-detail-videos-title">저장한 영상</div>
+    <div class="yt-vid-list" id="ytch-detail-videos"></div>
+    <button type="button" class="yt-add-channel-btn" id="ytch-detail-add-video">+ 영상 추가</button>
+  </div>
+</div>
+
+<!-- YOUTUBE: VIDEO FORM SHEET -->
+<div class="backdrop" id="sheet-ytvid" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="유튜브 영상">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-ytvid-title">영상 저장</h2>
+      <button class="icon-btn" data-close="sheet-ytvid" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field"><label class="field-label" for="ytvid-url">유튜브 링크</label><input class="input" id="ytvid-url" type="text" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div class="field"><label class="field-label" for="ytvid-title">제목</label><input class="input" id="ytvid-title" type="text" placeholder="영상 제목"></div>
+    <div class="field"><label class="field-label" for="ytvid-ch">채널</label><select class="select" id="ytvid-ch"></select></div>
+    <div class="field"><label class="field-label" for="ytvid-memo">메모 태그</label><input class="input" id="ytvid-memo" type="text" placeholder="예: 힐링, 다꾸 아이디어"></div>
+    <div class="yt-form-msg" id="ytvid-msg"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="ytvid-del-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn primary" id="ytvid-save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- YOUTUBE: IN-APP PLAYER MODAL -->
+<div class="backdrop yt-player-backdrop" id="sheet-yt-player" aria-hidden="true">
+  <div class="sheet yt-player-sheet" role="dialog" aria-modal="true" aria-label="유튜브 영상 재생">
+    <div class="sheet-head yt-player-head">
+      <h2 class="sheet-title" id="yt-player-title">영상</h2>
+      <button class="icon-btn" id="yt-player-close" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="yt-player-frame-wrap">
+      <iframe id="yt-player-frame" class="yt-player-frame" src="" title="유튜브 영상 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <div class="yt-player-meta">
+      <div class="yt-player-ch" id="yt-player-ch"></div>
+      <div class="yt-player-memo" id="yt-player-memo"></div>
+    </div>
+    <div class="yt-player-actions">
+      <a class="btn small yt-player-open" id="yt-player-open" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
+      <button type="button" class="btn small" id="yt-player-edit">메모·채널 수정</button>
+      <button type="button" class="btn small danger" id="yt-player-del">삭제</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (() => {
@@ -4704,7 +4973,8 @@ html, body { font-family: var(--app-font); }
     hbCalY: parseDateStr(today).getFullYear(),
     hbCalM: parseDateStr(today).getMonth(),
     diaryFolder: sessionStorage.getItem('hn:diaryFolder') || '전체',
-    ddayFolder: sessionStorage.getItem('hn:ddayFolder') || '전체'
+    ddayFolder: sessionStorage.getItem('hn:ddayFolder') || '전체',
+    ytCat: sessionStorage.getItem('hn:ytCat') || '전체'
   };
 
 
@@ -9380,6 +9650,9 @@ html, body { font-family: var(--app-font); }
   function renderMealWhoPills() {
     const el = document.getElementById('meal-who-pills');
     if (!el) return;
+    const row = document.getElementById('meal-who-row');
+    if (row) row.style.display = mealEditSlot === 'meds' ? 'none' : '';
+    el.style.display = mealEditSlot === 'meds' ? 'none' : '';
     el.innerHTML = MEAL_WHO_LIST.map(w => `<button type="button" class="meal-who-pill meal-who-pill-${w.key}${mealEditWho === w.key ? ' active' : ''}" data-meal-who="${w.key}" aria-pressed="${mealEditWho === w.key ? 'true' : 'false'}">${w.label}</button>`).join('');
     el.querySelectorAll('[data-meal-who]').forEach(b => b.addEventListener('click', () => {
       mealEditWho = b.dataset.mealWho;
@@ -9421,6 +9694,7 @@ html, body { font-family: var(--app-font); }
     el.querySelectorAll('[data-meal-pill]').forEach(b => b.addEventListener('click', () => {
       mealEditSlot = b.dataset.mealPill;
       renderMealSlotPills();
+      renderMealWhoPills();
       renderMealSlotRecords();
     }));
   }
@@ -9432,7 +9706,7 @@ html, body { font-family: var(--app-font); }
     const list = getMealsByDate(d).filter(m => mealSlotKey(m.slot) === mealEditSlot).sort(mealTimeCompare);
     if (!list.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
     wrap.style.display = '';
-    wrap.innerHTML = `<div class="meal-slot-records-title">이 날 ${getMealSlot(mealEditSlot).label} 기록 ${list.length}건 · 눌러서 수정</div>` + list.map(m => `<button type="button" class="meal-slot-record${m.id === editingMealId ? ' active' : ''}" data-meal-rec="${esc(m.id)}"><span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span><span class="meal-slot-record-time">${esc(m.time || '--:--')}</span><span class="meal-slot-record-title">${esc(m.title || m.memo || (mealSlotKey(m.slot) === 'meds' ? '먹었어요' : '기록'))}</span></button>`).join('');
+    wrap.innerHTML = `<div class="meal-slot-records-title">이 날 ${getMealSlot(mealEditSlot).label} 기록 ${list.length}건 · 눌러서 수정</div>` + list.map(m => `<button type="button" class="meal-slot-record${m.id === editingMealId ? ' active' : ''}" data-meal-rec="${esc(m.id)}">${mealEditSlot === 'meds' ? '' : `<span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span>`}<span class="meal-slot-record-time">${esc(m.time || '--:--')}</span><span class="meal-slot-record-title">${esc(m.title || m.memo || (mealSlotKey(m.slot) === 'meds' ? '먹었어요' : '기록'))}</span></button>`).join('');
     wrap.querySelectorAll('[data-meal-rec]').forEach(b => b.addEventListener('click', () => {
       const rec = getMeals().find(x => x.id === b.dataset.mealRec);
       if (rec) openMealModal(rec);
@@ -9555,19 +9829,31 @@ html, body { font-family: var(--app-font); }
       document.getElementById('meal-cal-summary').textContent = `이 달 ${monthCount}건 기록 · 날짜를 누르면 그날 식단을 열어요`;
     }
 
+    const rMedHabit = findRMedHabit();
+    const rMedDone = !!(rMedHabit && getHabitCount(ds, rMedHabit.id) >= (rMedHabit.target || 1));
     gridEl.innerHTML = MEAL_SLOTS.map(slot => {
       const items = dayMeals.filter(m => mealSlotKey(m.slot) === slot.key);
       const latest = items.length ? items[items.length - 1] : null;
       const thumb = items.map(m => m.photo).filter(Boolean).pop() || '';
       const badge = items.length > 1 ? `<span class="meal-count-badge">${items.length}건</span>` : '';
-      const rowsHtml = items.slice(0, 3).map(m => `<span class="meal-rec" data-meal-open="${esc(m.id)}">
-             <span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span>
-             <span class="meal-rec-time">${esc(m.time || '--:--')}</span>
-             <span class="meal-rec-title">${esc(m.title || m.memo || (slot.key === 'meds' ? '먹었어요' : '기록'))}</span>
-           </span>`).join('') + (items.length > 3 ? `<span class="meal-more">+${items.length - 3}건 더</span>` : '');
+      const rowsHtml = items.slice(0, 3).map(m => {
+        const titleTxt = esc(m.title || m.memo || (slot.key === 'meds' ? '먹었어요' : '기록'));
+        const timeTxt = esc(m.time || '--:--');
+        if (slot.key === 'meds') {
+          return `<span class="meal-rec meal-rec-med" data-meal-open="${esc(m.id)}">
+             <span class="meal-rec-time">${timeTxt}</span>
+             <span class="meal-rec-title">${titleTxt}</span>
+           </span>`;
+        }
+        return `<span class="meal-rec" data-meal-open="${esc(m.id)}">
+             <span class="meal-rec-top"><span class="meal-who-badge meal-who-${mealWhoOf(m)}">${esc(mealWhoLabel(m))}</span><span class="meal-rec-time">${timeTxt}</span></span>
+             <span class="meal-rec-title">${titleTxt}</span>
+           </span>`;
+      }).join('') + (items.length > 3 ? `<span class="meal-more">+${items.length - 3}건 더</span>` : '');
+      const habitBadge = (slot.key === 'meds' && !items.length && rMedDone) ? `<span class="meal-habit-sync" data-meal-habit-sync="1">✓ 습관 ${esc(rMedHabit.title || 'R💊')} 완료됨</span>` : '';
       const body = items.length
         ? `<span class="meal-card-info meal-card-rows">${rowsHtml}</span>`
-        : `<span class="meal-card-info"><span class="meal-card-hint">눌러서 기록</span></span>`;
+        : `<span class="meal-card-info">${habitBadge}<span class="meal-card-hint">눌러서 기록</span></span>`;
       return `<button type="button" class="meal-card meal-tone-${slot.tone}${slot.key === 'meds' ? ' meal-card-med' : ''}${items.length ? ' has-record' : ' is-empty'}" data-meal-slot="${slot.key}" aria-label="${slot.label}${items.length ? ` ${items.length}건 기록` : ' 기록 추가'}">
           <span class="meal-card-head">
             <span class="meal-card-ic" aria-hidden="true">${slot.icon}</span>
@@ -9623,10 +9909,13 @@ html, body { font-family: var(--app-font); }
     if (!title && !memo && !mealEditPhoto && mealEditSlot !== 'meds') { document.getElementById('meal-title').focus(); return; }
     const id = editingMealId || uid('meal');
     const prev = editingMealId ? getMeals().find(m => m.id === editingMealId) : null;
-    const rec = { id, date, slot: mealEditSlot, who: mealEditWho, time, title, memo, photo: mealEditPhoto || '', updatedAt: today };
+    const rec = { id, date, slot: mealEditSlot, who: mealEditSlot === 'meds' ? 'r' : mealEditWho, time, title, memo, photo: mealEditPhoto || '', updatedAt: today };
     if (prev && prev.createdAt) rec.createdAt = prev.createdAt;
     try {
       localStorage.setItem('meal:' + id, JSON.stringify(rec));
+      if (mealEditSlot === 'meds') autoSyncRMedHabit(rec.date);
+      else releaseMedAutoHabitIfEmpty(rec.date);
+      renderHabits();
       closeSheet('sheet-meal');
       state.mealDate = date;
       sessionStorage.setItem('hn:mealDate', state.mealDate);
@@ -9642,9 +9931,12 @@ html, body { font-family: var(--app-font); }
     document.getElementById('meal-confirm-wrap').innerHTML = `<div class="confirm-bar"><span>이 기록을 삭제할까요?</span><div style="display:flex;gap:6px;"><button class="btn small" type="button" id="meal-dc">취소</button><button class="btn small danger" type="button" id="meal-do">삭제</button></div></div>`;
     document.getElementById('meal-dc').addEventListener('click', () => { document.getElementById('meal-confirm-wrap').innerHTML = ''; });
     document.getElementById('meal-do').addEventListener('click', () => {
+      const deletedMeal = getMeals().find(m => m.id === editingMealId);
       localStorage.removeItem('meal:' + editingMealId);
       document.getElementById('meal-confirm-wrap').innerHTML = '';
       closeSheet('sheet-meal');
+      if (deletedMeal && deletedMeal.date) releaseMedAutoHabitIfEmpty(deletedMeal.date);
+      renderHabits();
       renderMeal();
     });
   });
@@ -9664,6 +9956,616 @@ html, body { font-family: var(--app-font); }
   });
   document.getElementById('meal-date').addEventListener('change', () => renderMealSlotRecords());
 
+  // ===== 식단 💊 약 먹기 ↔ 습관 R💊 자동 연동 (2027-01-02) =====
+  const MED_AUTO_HABIT_PREFIX = 'hn:med_auto:';
+  // 습관 목록에서 'R💊' 습관을 찾는다 (정확히 'R💊' 우선, 없으면 이름에 R과 💊가 둘 다 있는 습관)
+  function findRMedHabit() {
+    const habits = getHabits();
+    const norm = h => String((h && h.title) || '').replace(/\s+/g, '');
+    return habits.find(h => norm(h) === 'R💊')
+      || habits.find(h => { const t = norm(h); return t.includes('R') && t.includes('💊'); })
+      || null;
+  }
+  // 식단 약 먹기 기록을 저장하면 그 날짜의 R💊 습관을 완료(hlog:<date>:<habitId>)로 자동 체크
+  // (이미 완료면 사용자가 체크한 기록을 그대로 보존)
+  function autoSyncRMedHabit(ds) {
+    const habit = findRMedHabit();
+    if (!habit || !ds) return false;
+    if (!habitAppliesOnDate(habit, ds)) return false;
+    const target = habit.target || 1;
+    if (getHabitCount(ds, habit.id) >= target) return false;
+    setHabitCount(ds, habit.id, target);
+    try { localStorage.setItem(MED_AUTO_HABIT_PREFIX + ds, habit.id); } catch (_) {}
+    return true;
+  }
+  // 그 날짜의 마지막 약 먹기 기록이 지워졌을 때, 자동 연동으로 체크했던 습관만 안전하게 해제
+  function releaseMedAutoHabitIfEmpty(ds) {
+    if (!ds) return false;
+    const remaining = getMealsByDate(ds).filter(m => mealSlotKey(m.slot) === 'meds').length;
+    if (remaining > 0) return false;
+    let habitId = null;
+    try { habitId = localStorage.getItem(MED_AUTO_HABIT_PREFIX + ds); } catch (_) {}
+    if (!habitId) return false;
+    const habit = getHabits().find(h => h.id === habitId);
+    if (habit) setHabitCount(ds, habitId, 0);
+    try { localStorage.removeItem(MED_AUTO_HABIT_PREFIX + ds); } catch (_) {}
+    return true;
+  }
+
+  // ===== YOUTUBE TAB (유튜브 · 채널 3개 · 카테고리 폴더 · 인앱 재생) 2027-01-02 =====
+  const YT_SEED_FLAG = 'hn:seed:youtube_v1';
+  const YT_CH_PREFIX = 'ytch:';
+  const YT_CH_DEL_PREFIX = 'ytch_del:';
+  const YT_VID_PREFIX = 'ytvid:';
+  const YT_FOLDER_PREFIX = 'ytfolder:';
+  const YT_FOLDER_DEL_PREFIX = 'ytfolder_del:';
+  const STARTER_YT_FOLDERS = [
+    { id: 'ytf-dakku', name: '다꾸', order: 0 },
+    { id: 'ytf-finance', name: '재테크', order: 1 }
+  ];
+  const YT_TINTS = [
+    { id: 'creamrose', label: '크림 로즈' },
+    { id: 'amberbeige', label: '앰버 베이지' },
+    { id: 'lavender', label: '라벤더' },
+    { id: 'mint', label: '민트' },
+    { id: 'sky', label: '스카이' },
+    { id: 'peach', label: '피치' },
+    { id: 'rose', label: '로즈' },
+    { id: 'slate', label: '슬레이트' }
+  ];
+  const STARTER_YT_CHANNELS = [
+    { id: 'ytch-bumg', name: '범지 Bum G', handle: '@bum_g', url: 'https://www.youtube.com/@bum_g', folderId: 'ytf-dakku', sub: '다이어리 · 다꾸', tint: 'creamrose', avatar: '📔', order: 0, verified: true },
+    { id: 'ytch-anna', name: '일어나안나', handle: '@wakeupanna329', url: 'https://www.youtube.com/@wakeupanna329', folderId: 'ytf-finance', sub: '30대 재테크 · 라이프', tint: 'amberbeige', avatar: '🏡', order: 1, verified: false },
+    { id: 'ytch-eunjiyu', name: '은지유 EUNJIYU', handle: '@은지유EUNJIYU', url: 'https://www.youtube.com/@은지유EUNJIYU', folderId: 'ytf-finance', sub: '돈 관리 · 소비 습관', tint: 'lavender', avatar: '💰', order: 2, verified: false }
+  ];
+  var editingYtChId = null;
+  var ytChDeleteConfirmId = null;
+  var editingYtVidId = null;
+  var ytVidDeleteConfirmId = null;
+  var ytPlayerVidId = null;
+  var ytPlayerDelArmed = false;
+  var ytFolderDeletingId = null;
+  var ytDetailChId = null;
+
+  // 초기 등록 채널 3개 + 카테고리 폴더 2개를 고정 id로 1회만 안전하게 시딩(기존 값은 덮어쓰지 않음)
+  function seedYoutubeV1() {
+    if (localStorage.getItem(YT_SEED_FLAG) === '1') return;
+    STARTER_YT_FOLDERS.forEach(f => {
+      if (localStorage.getItem(YT_FOLDER_PREFIX + f.id) === null && localStorage.getItem(YT_FOLDER_DEL_PREFIX + f.id) !== '1') {
+        localStorage.setItem(YT_FOLDER_PREFIX + f.id, JSON.stringify(f));
+      }
+    });
+    STARTER_YT_CHANNELS.forEach(c => {
+      if (localStorage.getItem(YT_CH_PREFIX + c.id) === null && localStorage.getItem(YT_CH_DEL_PREFIX + c.id) !== '1') {
+        localStorage.setItem(YT_CH_PREFIX + c.id, JSON.stringify(c));
+      }
+    });
+    localStorage.setItem(YT_SEED_FLAG, '1');
+  }
+
+  function getYtFolders() { return sortFolders(loadCollection(YT_FOLDER_PREFIX, YT_FOLDER_DEL_PREFIX, STARTER_YT_FOLDERS)); }
+  function getYtChannels() { return sortFolders(loadCollection(YT_CH_PREFIX, YT_CH_DEL_PREFIX, STARTER_YT_CHANNELS)); }
+  function persistYtFolderOrder(folders) {
+    folders.forEach((f, idx) => {
+      localStorage.setItem(YT_FOLDER_PREFIX + f.id, JSON.stringify({ ...f, order: idx }));
+      localStorage.removeItem(YT_FOLDER_DEL_PREFIX + f.id);
+    });
+  }
+  function saveYtChannel(rec) {
+    localStorage.setItem(YT_CH_PREFIX + rec.id, JSON.stringify(rec));
+    localStorage.removeItem(YT_CH_DEL_PREFIX + rec.id);
+  }
+  function deleteYtChannel(id) {
+    const ch = getYtChannels().find(c => c.id === id);
+    if (!ch) return;
+    // 채널을 지워도 저장한 영상은 남기고 '채널 없음'으로만 바꾼다
+    getYtVideos().forEach(v => {
+      if (v.channelId === id) localStorage.setItem(YT_VID_PREFIX + v.id, JSON.stringify({ ...v, channelId: '' }));
+    });
+    localStorage.removeItem(YT_CH_PREFIX + id);
+    if (STARTER_YT_CHANNELS.some(c => c.id === id)) localStorage.setItem(YT_CH_DEL_PREFIX + id, '1');
+  }
+  function getYtVideos() {
+    const arr = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(YT_VID_PREFIX)) {
+        try {
+          const v = JSON.parse(localStorage.getItem(k));
+          if (v && v.id && v.videoId) arr.push(v);
+        } catch (_) {}
+      }
+    }
+    return arr.sort((a, b) => String(b.savedAt || b.createdAt || '').localeCompare(String(a.savedAt || a.createdAt || '')) || String(a.id).localeCompare(String(b.id)));
+  }
+  function saveYtVideo(rec) { localStorage.setItem(YT_VID_PREFIX + rec.id, JSON.stringify(rec)); }
+  function ytEmbedUrl(id) { return `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`; }
+  function ytWatchUrl(id) { return `https://www.youtube.com/watch?v=${id}`; }
+  function ytThumbUrl(id) { return `https://img.youtube.com/vi/${id}/mqdefault.jpg`; }
+  // watch?v= / youtu.be/ / youtube.com/shorts/ / youtube.com/embed/ 에서 11자리 VIDEO_ID 추출
+  function parseYoutubeId(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    const idOk = id => /^[A-Za-z0-9_-]{11}$/.test(String(id || ''));
+    if (idOk(raw)) return raw;
+    let u = null;
+    try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (_) { return ''; }
+    const host = String(u.hostname || '').toLowerCase().replace(/^www\./, '').replace(/^m\./, '').replace(/^music\./, '');
+    const isYt = host === 'youtube.com' || host === 'youtu.be' || host === 'youtube-nocookie.com';
+    if (!isYt) return '';
+    if (host === 'youtu.be') {
+      const id = (u.pathname.split('/').filter(Boolean)[0] || '');
+      return idOk(id) ? id : '';
+    }
+    const v = u.searchParams ? u.searchParams.get('v') : null;
+    if (v && idOk(v)) return v;
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts.length >= 2 && ['shorts', 'embed', 'live', 'v'].includes(parts[0])) {
+      const id = parts[1];
+      return idOk(id) ? id : '';
+    }
+    return '';
+  }
+  function ytTintOf(tint) { return YT_TINTS.some(t => t.id === tint) ? tint : 'creamrose'; }
+  function ytFolderNameOf(folderId, folders) { const f = folders.find(x => x.id === folderId); return f ? f.name : ''; }
+  function ytChannelCardHtml(c, videos) {
+    const cnt = videos.filter(v => v.channelId === c.id).length;
+    const tint = ytTintOf(c.tint);
+    return `<div class="yt-ch-card yt-tint-${tint}" data-ytch-card="${esc(c.id)}" role="button" tabindex="0">
+        <span class="yt-ch-top">
+          <span class="yt-ch-avatar" aria-hidden="true">${esc(c.avatar || '📺')}</span>
+          <span class="yt-ch-info">
+            <span class="yt-ch-name">${esc(c.name)}${c.verified ? '<span class="yt-ch-verified" aria-hidden="true">✓</span>' : ''}</span>
+            <span class="yt-ch-handle">${esc(c.handle || '')}</span>
+            <span class="yt-ch-sub">${esc(c.sub || '')}</span>
+          </span>
+        </span>
+        <span class="yt-ch-foot">
+          <span class="yt-ch-count">저장 영상 ${cnt}개</span>
+          <span class="yt-ch-dot" aria-hidden="true">·</span>
+          <a class="yt-ch-open" href="${esc(c.url)}" target="_blank" rel="noopener">채널 열기 &gt;</a>
+        </span>
+      </div>`;
+  }
+  function ytVideoRowHtml(v, channels, folders) {
+    const ch = channels.find(c => c.id === v.channelId);
+    const folderName = ch ? ytFolderNameOf(ch.folderId, folders) : '';
+    const tags = (folderName ? [folderName] : []).concat(v.memo ? [v.memo] : [])
+      .map(t => `<span class="yt-vid-tag">${esc(t)}</span>`).join('');
+    const chName = ch ? ch.name : '채널 없음';
+    return `<div class="yt-vid-item" data-ytvid-open="${esc(v.id)}" role="button" tabindex="0">
+        <span class="yt-vid-thumb"><span class="yt-vid-thumb-fallback" aria-hidden="true">▶️</span><img class="yt-vid-thumb-img" src="${esc(ytThumbUrl(v.videoId))}" alt="" loading="lazy"></span>
+        <span class="yt-vid-main">
+          <span class="yt-vid-title">${esc(v.title || '유튜브 영상')}</span>
+          <span class="yt-vid-meta">${tags}<span class="yt-vid-ch">${esc(chName)}</span></span>
+        </span>
+      </div>`;
+  }
+  function renderYoutube() {
+    const listEl = document.getElementById('yt-ch-list');
+    if (!listEl) return;
+    const folders = getYtFolders();
+    const channels = getYtChannels();
+    const videos = getYtVideos();
+    if (state.ytCat !== '전체' && !folders.some(f => f.id === state.ytCat)) state.ytCat = '전체';
+    document.getElementById('yt-top-sub').textContent = `채널 ${channels.length}개 · 저장 영상 ${videos.length}개`;
+
+    const chipsEl = document.getElementById('yt-chips');
+    const chipHtml = `<button type="button" class="chip ${state.ytCat === '전체' ? 'active' : ''}" data-ytcat="전체">전체 ${channels.length}</button>` +
+      folders.map(f => `<button type="button" class="chip ${state.ytCat === f.id ? 'active' : ''}" data-ytcat="${esc(f.id)}" data-chip-folder="${esc(f.id)}">${esc(f.name)} ${channels.filter(c => c.folderId === f.id).length}</button>`).join('') +
+      `<button type="button" class="chip" id="yt-folder-manage-btn" style="background:var(--fill-strong);color:var(--text);">+ 폴더</button>`;
+    setChipRowHtml(chipsEl, chipHtml);
+    bindFolderChipDrag(chipsEl, getYtFolders, YT_FOLDER_PREFIX, () => renderYoutube());
+
+    const shown = state.ytCat === '전체' ? channels : channels.filter(c => c.folderId === state.ytCat);
+    document.getElementById('yt-ch-count').textContent = `${shown.length}개`;
+    listEl.innerHTML = shown.length
+      ? shown.map(c => ytChannelCardHtml(c, videos)).join('')
+      : `<div class="card yt-empty">이 폴더에 아직 채널이 없어요. 아래 + 채널 추가로 추가해 보세요.</div>`;
+
+    const shownVideos = state.ytCat === '전체' ? videos : videos.filter(v => {
+      const ch = channels.find(c => c.id === v.channelId);
+      return !!(ch && ch.folderId === state.ytCat);
+    });
+    document.getElementById('yt-vid-count').textContent = shownVideos.length ? `${shownVideos.length}개` : '';
+    const vidsEl = document.getElementById('yt-recent-videos');
+    vidsEl.innerHTML = shownVideos.length
+      ? shownVideos.map(v => ytVideoRowHtml(v, channels, folders)).join('')
+      : `<div class="card yt-empty">아직 저장한 영상이 없어요. + 버튼으로 유튜브 링크를 저장해 보세요.</div>`;
+    vidsEl.querySelectorAll('.yt-vid-thumb img').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }));
+    const detailSheet = document.getElementById('sheet-ytch-detail');
+    if (detailSheet && detailSheet.classList.contains('open')) renderYtChannelDetail();
+  }
+
+  // ----- 카테고리 폴더 관리 -----
+  function renderYtFolderManager() {
+    const wrap = document.getElementById('ytfolder-list-wrap');
+    if (!wrap) return;
+    const folders = getYtFolders();
+    const channels = getYtChannels();
+    const tip = `<p class="fm-tip">이름을 고친 뒤 저장을 누르면 폴더 이름이 바뀌어요. ▲▼ 버튼으로 순서를 바꿀 수 있어요. 폴더를 삭제하면 그 안의 채널은 첫 폴더로 안전하게 옮겨져요.</p>`;
+    if (!folders.length) {
+      wrap.innerHTML = tip + `<div class="empty-line">아직 폴더가 없어요. 위 입력창에서 추가해 보세요.</div>`;
+      return;
+    }
+    wrap.innerHTML = tip + folders.map((f, idx) => {
+      const cnt = channels.filter(c => c.folderId === f.id).length;
+      const confirming = ytFolderDeletingId === f.id;
+      const delCls = 'fm-btn del' + (confirming ? ' confirming' : '');
+      return `<div class="fm-row" data-ytf-row="${esc(f.id)}">
+        <input class="fm-name-input" type="text" value="${esc(f.name)}" data-ytf-input="${esc(f.id)}" aria-label="폴더 이름">
+        <span class="fm-cnt">${cnt}개</span>
+        <button type="button" class="fm-btn" data-ytf-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="위로 이동">▲</button>
+        <button type="button" class="fm-btn" data-ytf-down="${idx}" ${idx === folders.length - 1 ? 'disabled' : ''} aria-label="아래로 이동">▼</button>
+        <button type="button" class="fm-btn save" data-ytf-save="${esc(f.id)}">저장</button>
+        <button type="button" class="${delCls}" data-ytf-del="${esc(f.id)}">${confirming ? '정말 삭제?' : '삭제'}</button>
+      </div>`;
+    }).join('');
+  }
+  function addYtFolder() {
+    const inp = document.getElementById('ytfolder-new-input');
+    if (!inp) return;
+    const name = inp.value.trim();
+    if (!name) { inp.focus(); return; }
+    const folders = getYtFolders();
+    if (name === '전체' || folders.some(f => f.name === name)) { inp.value = ''; return; }
+    const id = uid('ytf');
+    localStorage.setItem(YT_FOLDER_PREFIX + id, JSON.stringify({ id, name, order: folders.length }));
+    localStorage.removeItem(YT_FOLDER_DEL_PREFIX + id);
+    inp.value = '';
+    renderYtFolderManager();
+    renderYoutube();
+  }
+  function saveYtFolderName(id) {
+    const wrap = document.getElementById('ytfolder-list-wrap');
+    if (!wrap) return;
+    const folders = getYtFolders();
+    const f = folders.find(x => x.id === id);
+    const inp = [...wrap.querySelectorAll('[data-ytf-input]')].find(el => el.dataset.ytfInput === id);
+    if (!f || !inp) return;
+    const newName = inp.value.trim();
+    if (!newName || newName === f.name) { inp.value = f.name; return; }
+    if (newName === '전체' || folders.some(x => x.id !== id && x.name === newName)) { inp.value = f.name; inp.focus(); return; }
+    const orderIdx = folders.findIndex(x => x.id === id);
+    localStorage.setItem(YT_FOLDER_PREFIX + id, JSON.stringify({ ...f, name: newName, order: orderIdx }));
+    localStorage.removeItem(YT_FOLDER_DEL_PREFIX + id);
+    renderYtFolderManager();
+    renderYoutube();
+  }
+  function moveYtFolder(idx, dir) {
+    const folders = getYtFolders();
+    const j = idx + dir;
+    if (idx < 0 || idx >= folders.length || j < 0 || j >= folders.length) return;
+    const arr = folders.slice();
+    [arr[idx], arr[j]] = [arr[j], arr[idx]];
+    persistYtFolderOrder(arr);
+    renderYtFolderManager();
+    renderYoutube();
+  }
+  function deleteYtFolder(id) {
+    const folders = getYtFolders();
+    if (!folders.some(f => f.id === id)) { ytFolderDeletingId = null; return; }
+    const remain = folders.filter(f => f.id !== id);
+    const fallback = remain[0] ? remain[0].id : '';
+    getYtChannels().forEach(c => {
+      if (c.folderId === id) saveYtChannel({ ...c, folderId: fallback });
+    });
+    localStorage.removeItem(YT_FOLDER_PREFIX + id);
+    if (STARTER_YT_FOLDERS.some(f => f.id === id)) localStorage.setItem(YT_FOLDER_DEL_PREFIX + id, '1');
+    if (state.ytCat === id) { state.ytCat = '전체'; sessionStorage.setItem('hn:ytCat', state.ytCat); }
+    ytFolderDeletingId = null;
+    renderYtFolderManager();
+    renderYoutube();
+  }
+
+  // ----- 채널 추가/수정/삭제 · 상세 -----
+  function openYtChannelModal(rec) {
+    editingYtChId = rec ? rec.id : null;
+    ytChDeleteConfirmId = null;
+    const folders = getYtFolders();
+    const channels = getYtChannels();
+    const sel = document.getElementById('ytch-folder');
+    sel.innerHTML = folders.length
+      ? folders.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')
+      : `<option value="">폴더 없음</option>`;
+    const tintSel = document.getElementById('ytch-tint');
+    tintSel.innerHTML = YT_TINTS.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
+    document.getElementById('sheet-ytch-title').textContent = rec ? '채널 수정' : '채널 추가';
+    document.getElementById('ytch-name').value = rec ? (rec.name || '') : '';
+    document.getElementById('ytch-handle').value = rec ? (rec.handle || '') : '';
+    document.getElementById('ytch-url').value = rec ? (rec.url || '') : '';
+    document.getElementById('ytch-sub').value = rec ? (rec.sub || '') : '';
+    sel.value = rec && folders.some(f => f.id === rec.folderId) ? rec.folderId : (folders[0] ? folders[0].id : '');
+    tintSel.value = rec ? ytTintOf(rec.tint) : YT_TINTS[channels.length % YT_TINTS.length].id;
+    document.getElementById('ytch-msg').textContent = '';
+    const del = document.getElementById('ytch-del-btn');
+    del.style.display = rec ? 'inline-flex' : 'none';
+    del.textContent = '삭제';
+    openSheet('sheet-ytch');
+  }
+  function saveYtChannelFromForm() {
+    const msg = document.getElementById('ytch-msg');
+    const name = document.getElementById('ytch-name').value.trim();
+    let handle = document.getElementById('ytch-handle').value.trim();
+    let url = document.getElementById('ytch-url').value.trim();
+    const sub = document.getElementById('ytch-sub').value.trim();
+    const folderId = document.getElementById('ytch-folder').value || '';
+    const tint = ytTintOf(document.getElementById('ytch-tint').value);
+    if (!name) { msg.textContent = '채널 이름을 입력해 주세요.'; document.getElementById('ytch-name').focus(); return; }
+    if (handle && handle.charAt(0) !== '@') handle = '@' + handle;
+    if (!url && handle) url = 'https://www.youtube.com/' + handle;
+    if (!url) { msg.textContent = '채널 주소나 @핸들을 입력해 주세요.'; document.getElementById('ytch-handle').focus(); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    if (!/youtube\.com\//i.test(url)) { msg.textContent = '유튜브 채널 주소(youtube.com/@...)를 넣어 주세요.'; return; }
+    if (!handle) {
+      const m = url.match(/youtube\.com\/(@[^/?#]+)/i);
+      if (m) { try { handle = decodeURIComponent(m[1]); } catch (_) { handle = m[1]; } }
+    }
+    const channels = getYtChannels();
+    const prev = editingYtChId ? channels.find(c => c.id === editingYtChId) : null;
+    const id = editingYtChId || uid('ytch');
+    const nowIso = new Date().toISOString();
+    const rec = { ...(prev || {}), id, name, handle, url, sub, folderId, tint, updatedAt: nowIso };
+    if (!prev) { rec.avatar = '📺'; rec.order = channels.length; rec.verified = false; rec.createdAt = nowIso; }
+    saveYtChannel(rec);
+    closeSheet('sheet-ytch');
+    renderYoutube();
+    const detailSheet = document.getElementById('sheet-ytch-detail');
+    if (detailSheet && detailSheet.classList.contains('open')) renderYtChannelDetail();
+  }
+  function openYtChannelDetail(chId) {
+    ytDetailChId = chId;
+    ytChDeleteConfirmId = null;
+    renderYtChannelDetail();
+    openSheet('sheet-ytch-detail');
+  }
+  function renderYtChannelDetail() {
+    const sheet = document.getElementById('sheet-ytch-detail');
+    const ch = getYtChannels().find(c => c.id === ytDetailChId);
+    if (!ch) {
+      if (sheet && sheet.classList.contains('open')) closeSheet('sheet-ytch-detail');
+      return;
+    }
+    const folders = getYtFolders();
+    const channels = getYtChannels();
+    const videos = getYtVideos().filter(v => v.channelId === ch.id);
+    const tint = ytTintOf(ch.tint);
+    const folderName = ytFolderNameOf(ch.folderId, folders);
+    document.getElementById('ytch-detail-title').textContent = ch.name;
+    document.getElementById('ytch-detail-head').innerHTML = `<div class="yt-ch-detail-head yt-tint-${tint}">
+        <span class="yt-ch-avatar" aria-hidden="true">${esc(ch.avatar || '📺')}</span>
+        <span class="yt-ch-info">
+          <span class="yt-ch-name">${esc(ch.name)}${ch.verified ? '<span class="yt-ch-verified" aria-hidden="true">✓</span>' : ''}</span>
+          <span class="yt-ch-handle">${esc(ch.handle || '')}</span>
+          <span class="yt-ch-sub">${esc(ch.sub || '')}${folderName ? ` · ${esc(folderName)}` : ''}</span>
+        </span>
+      </div>`;
+    document.getElementById('ytch-detail-actions').innerHTML = `<a class="btn small primary" href="${esc(ch.url)}" target="_blank" rel="noopener">채널 열기 &gt;</a>` +
+      `<button type="button" class="btn small" id="ytch-detail-edit">수정</button>` +
+      `<button type="button" class="btn small danger" id="ytch-detail-del">${ytChDeleteConfirmId === ch.id ? '정말 삭제?' : '삭제'}</button>`;
+    document.getElementById('ytch-detail-videos-title').textContent = `저장한 영상 ${videos.length}개`;
+    const list = document.getElementById('ytch-detail-videos');
+    list.innerHTML = videos.length
+      ? videos.map(v => ytVideoRowHtml(v, channels, folders)).join('')
+      : `<div class="card yt-empty">이 채널에 저장한 영상이 아직 없어요.</div>`;
+    list.querySelectorAll('.yt-vid-thumb img').forEach(img => img.addEventListener('error', () => { img.style.display = 'none'; }));
+  }
+
+  // ----- 영상 저장/수정/삭제 + 인앱 재생 -----
+  function openYtVideoModal(rec, presetChannelId) {
+    editingYtVidId = rec ? rec.id : null;
+    ytVidDeleteConfirmId = null;
+    const channels = getYtChannels();
+    const sel = document.getElementById('ytvid-ch');
+    sel.innerHTML = `<option value="">채널 없음</option>` + channels.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    document.getElementById('sheet-ytvid-title').textContent = rec ? '영상 수정' : '영상 저장';
+    document.getElementById('ytvid-url').value = rec ? (rec.url || (rec.videoId ? ytWatchUrl(rec.videoId) : '')) : '';
+    document.getElementById('ytvid-title').value = rec ? (rec.title || '') : '';
+    document.getElementById('ytvid-memo').value = rec ? (rec.memo || '') : '';
+    sel.value = rec ? (rec.channelId || '') : (presetChannelId || '');
+    document.getElementById('ytvid-msg').textContent = '';
+    const del = document.getElementById('ytvid-del-btn');
+    del.style.display = rec ? 'inline-flex' : 'none';
+    del.textContent = '삭제';
+    openSheet('sheet-ytvid');
+  }
+  function saveYtVideoFromForm() {
+    const msg = document.getElementById('ytvid-msg');
+    const urlRaw = document.getElementById('ytvid-url').value.trim();
+    const videoId = parseYoutubeId(urlRaw);
+    if (!videoId) { msg.textContent = '유튜브 링크(watch?v=, youtu.be/, shorts/, embed/)를 넣어 주세요.'; document.getElementById('ytvid-url').focus(); return; }
+    const title = document.getElementById('ytvid-title').value.trim() || '유튜브 영상';
+    const channelId = document.getElementById('ytvid-ch').value || '';
+    const memo = document.getElementById('ytvid-memo').value.trim();
+    const prev = editingYtVidId ? getYtVideos().find(v => v.id === editingYtVidId) : null;
+    const id = editingYtVidId || uid('ytvid');
+    const nowIso = new Date().toISOString();
+    const rec = { ...(prev || {}), id, videoId, url: /^https?:\/\//i.test(urlRaw) ? urlRaw : ytWatchUrl(videoId), title, channelId, memo, savedAt: (prev && prev.savedAt) || nowIso, updatedAt: nowIso };
+    if (!prev) rec.createdAt = nowIso;
+    saveYtVideo(rec);
+    closeSheet('sheet-ytvid');
+    renderYoutube();
+  }
+  function openYtPlayer(vidId) {
+    const v = getYtVideos().find(x => x.id === vidId);
+    if (!v) return;
+    ytPlayerVidId = v.id;
+    ytPlayerDelArmed = false;
+    const channels = getYtChannels();
+    const ch = channels.find(c => c.id === v.channelId);
+    document.getElementById('yt-player-title').textContent = v.title || '유튜브 영상';
+    document.getElementById('yt-player-ch').textContent = ch ? ch.name + (ch.handle ? ' · ' + ch.handle : '') : '채널 없음';
+    document.getElementById('yt-player-memo').textContent = v.memo ? '메모 · ' + v.memo : '';
+    const frame = document.getElementById('yt-player-frame');
+    frame.src = ytEmbedUrl(v.videoId);
+    document.getElementById('yt-player-open').setAttribute('href', ytWatchUrl(v.videoId));
+    const del = document.getElementById('yt-player-del');
+    del.textContent = '삭제';
+    openSheet('sheet-yt-player');
+  }
+  function closeYtPlayer() {
+    // 모달을 닫으면 iframe src를 비워 소리가 백그라운드에서 새지 않게 즉시 정지
+    const frame = document.getElementById('yt-player-frame');
+    if (frame) frame.src = '';
+    ytPlayerVidId = null;
+    ytPlayerDelArmed = false;
+    closeSheet('sheet-yt-player');
+  }
+
+  (function bindYoutubeTab() {
+    const view = document.getElementById('view-youtube');
+    if (view) {
+      view.addEventListener('click', e => {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#yt-fab-add')) { openSheet('sheet-yt-actions'); return; }
+        if (t.closest('#yt-add-channel-btn')) { openYtChannelModal(null); return; }
+        if (t.closest('#yt-folder-manage-btn')) { ytFolderDeletingId = null; renderYtFolderManager(); openSheet('sheet-yt-folders'); return; }
+        const catBtn = t.closest('[data-ytcat]');
+        if (catBtn) {
+          state.ytCat = catBtn.dataset.ytcat || '전체';
+          sessionStorage.setItem('hn:ytCat', state.ytCat);
+          renderYoutube();
+          return;
+        }
+        if (t.closest('.yt-ch-open')) return; // 채널 열기 링크는 새 창/외부 앱 기본 동작
+        const card = t.closest('[data-ytch-card]');
+        if (card) { openYtChannelDetail(card.dataset.ytchCard); return; }
+        const vidRow = t.closest('[data-ytvid-open]');
+        if (vidRow) { openYtPlayer(vidRow.dataset.ytvidOpen); return; }
+      });
+      view.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const t = e.target;
+        if (!t || !t.closest) return;
+        const card = t.closest('[data-ytch-card]');
+        if (card) { e.preventDefault(); openYtChannelDetail(card.dataset.ytchCard); return; }
+        const vidRow = t.closest('[data-ytvid-open]');
+        if (vidRow) { e.preventDefault(); openYtPlayer(vidRow.dataset.ytvidOpen); }
+      });
+    }
+
+    const act = document.getElementById('sheet-yt-actions');
+    if (act) act.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#yt-act-video')) { closeSheet('sheet-yt-actions'); openYtVideoModal(null); return; }
+      if (t.closest('#yt-act-channel')) { closeSheet('sheet-yt-actions'); openYtChannelModal(null); return; }
+    });
+
+    const fsheet = document.getElementById('sheet-yt-folders');
+    if (fsheet) {
+      fsheet.addEventListener('click', e => {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#ytfolder-add-btn')) { addYtFolder(); return; }
+        const up = t.closest('[data-ytf-up]');
+        if (up) { moveYtFolder(Number(up.dataset.ytfUp), -1); return; }
+        const down = t.closest('[data-ytf-down]');
+        if (down) { moveYtFolder(Number(down.dataset.ytfDown), 1); return; }
+        const sv = t.closest('[data-ytf-save]');
+        if (sv) { saveYtFolderName(sv.dataset.ytfSave); return; }
+        const del = t.closest('[data-ytf-del]');
+        if (del) {
+          const id = del.dataset.ytfDel;
+          if (ytFolderDeletingId !== id) { ytFolderDeletingId = id; renderYtFolderManager(); return; }
+          deleteYtFolder(id);
+          return;
+        }
+      });
+      const nf = document.getElementById('ytfolder-new-input');
+      if (nf) nf.addEventListener('keydown', e => { if (e.key === 'Enter') addYtFolder(); });
+    }
+
+    const chsheet = document.getElementById('sheet-ytch');
+    if (chsheet) chsheet.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#ytch-save-btn')) { saveYtChannelFromForm(); return; }
+      const del = t.closest('#ytch-del-btn');
+      if (del && editingYtChId) {
+        if (ytChDeleteConfirmId !== editingYtChId) {
+          ytChDeleteConfirmId = editingYtChId;
+          del.textContent = '정말 삭제?';
+          return;
+        }
+        const id = editingYtChId;
+        deleteYtChannel(id);
+        if (ytDetailChId === id) ytDetailChId = null;
+        closeSheet('sheet-ytch');
+        renderYoutube();
+        renderYtChannelDetail();
+      }
+    });
+
+    const dsheet = document.getElementById('sheet-ytch-detail');
+    if (dsheet) dsheet.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#ytch-detail-edit')) {
+        const ch = getYtChannels().find(c => c.id === ytDetailChId);
+        if (ch) openYtChannelModal(ch);
+        return;
+      }
+      if (t.closest('#ytch-detail-del')) {
+        const ch = getYtChannels().find(c => c.id === ytDetailChId);
+        if (!ch) return;
+        if (ytChDeleteConfirmId !== ch.id) { ytChDeleteConfirmId = ch.id; renderYtChannelDetail(); return; }
+        deleteYtChannel(ch.id);
+        ytDetailChId = null;
+        closeSheet('sheet-ytch-detail');
+        renderYoutube();
+        return;
+      }
+      if (t.closest('#ytch-detail-add-video')) { openYtVideoModal(null, ytDetailChId || ''); return; }
+      if (t.closest('.yt-ch-detail-actions a')) return;
+      const vidRow = t.closest('[data-ytvid-open]');
+      if (vidRow) { openYtPlayer(vidRow.dataset.ytvidOpen); return; }
+    });
+
+    const vsheet = document.getElementById('sheet-ytvid');
+    if (vsheet) vsheet.addEventListener('click', e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#ytvid-save-btn')) { saveYtVideoFromForm(); return; }
+      const del = t.closest('#ytvid-del-btn');
+      if (del && editingYtVidId) {
+        if (ytVidDeleteConfirmId !== editingYtVidId) {
+          ytVidDeleteConfirmId = editingYtVidId;
+          del.textContent = '정말 삭제?';
+          return;
+        }
+        localStorage.removeItem(YT_VID_PREFIX + editingYtVidId);
+        closeSheet('sheet-ytvid');
+        renderYoutube();
+        return;
+      }
+    });
+
+    const player = document.getElementById('sheet-yt-player');
+    if (player) player.addEventListener('click', e => {
+      if (e.target === player) { closeYtPlayer(); return; }
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#yt-player-close')) { closeYtPlayer(); return; }
+      if (t.closest('#yt-player-edit')) {
+        const v = getYtVideos().find(x => x.id === ytPlayerVidId);
+        closeYtPlayer();
+        if (v) openYtVideoModal(v);
+        return;
+      }
+      if (t.closest('#yt-player-del')) {
+        if (!ytPlayerVidId) return;
+        const btn = document.getElementById('yt-player-del');
+        if (!ytPlayerDelArmed) { ytPlayerDelArmed = true; btn.textContent = '정말 삭제?'; return; }
+        const id = ytPlayerVidId;
+        localStorage.removeItem(YT_VID_PREFIX + id);
+        closeYtPlayer();
+        renderYoutube();
+      }
+    });
+  })();
+
   function renderAll() {
     if (window.hmReady) renderHome();
     renderCalendar();
@@ -9677,6 +10579,7 @@ html, body { font-family: var(--app-font); }
     renderSalary();
     renderDdays();
     renderMeal();
+    renderYoutube();
     renderCustomTab();
     syncAndroidWidget();
   }
@@ -9695,7 +10598,8 @@ html, body { font-family: var(--app-font); }
     { id: 'meal', label: '식단', icon: 'star', emoji: '🍽️' },
     { id: 'salary', label: '월급', icon: 'wallet', emoji: '💵' },
     { id: 'dday', label: '기념일', icon: 'calendar', emoji: '🎂' },
-    { id: 'games', label: '게임', icon: 'star', emoji: '🎮' }
+    { id: 'games', label: '게임', icon: 'star', emoji: '🎮' },
+    { id: 'youtube', label: '유튜브', icon: '▶️', emoji: '▶️' }
   ];
   const BUILTIN_TAB_IDS = BUILTIN_TABS.map(t => t.id);
   const TAB_EMOJI_CHOICES = ['📁', '✈️', '🍳', '💡', '💪', '🎵', '🛍️', '📚'];
@@ -10742,9 +11646,10 @@ html, body { font-family: var(--app-font); }
   seedNestedV1();
   seedDdayFoldersV1();
   migratePaydayMonthlyV1();
+  seedYoutubeV1();
   applyStoredFont();
   renderTabBar();
-    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday };
+    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
   switchTab(state.tab);
 })();
 
