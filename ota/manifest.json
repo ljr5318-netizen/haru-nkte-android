@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.8",
-  "note": "전체 메뉴·설정 정리 · 팝업 날씨 · 백업·복원 ✨🌤️💾",
+  "version": "2027.01.02.9",
+  "note": "건강 기록 · 강라이 산책 · 모임·경조사 결제 🏥🐾💸",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "574d27bad3568766371aa13139044009d15e2ad4496d87e8ce365a07f159b29f"
+      "sha256": "6a5a641f305312b138e618a67a991e8e87116ab440133bf9c755f43f88bff994"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
