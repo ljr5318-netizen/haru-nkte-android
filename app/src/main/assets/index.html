@@ -2945,6 +2945,24 @@ html, body { font-family: var(--app-font); }
 .yt-player-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .yt-player-actions .btn, .yt-player-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .yt-player-open { background: #FF6FA3; color: #FFFFFF; }
+.yt-vid-watched-btn {
+  flex-shrink: 0; align-self: center; min-height: 44px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--fill-strong);
+  background: var(--fill); color: var(--text);
+  font-size: 12px; font-weight: 800; font-family: inherit; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.yt-vid-watched-btn:active { transform: scale(.96); }
+.yt-player-watched { background: var(--fill-strong); color: var(--text); }
+.hn-toast {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px); z-index: 400;
+  max-width: calc(100vw - 40px); padding: 11px 16px; border-radius: 999px;
+  background: var(--text); color: var(--card); font-size: 13px; font-weight: 800;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .18); text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+}
+.hn-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ===== 2027-01-02: 식단 사진 카드 글자 잘림 해소 + 💊 약 먹기 슬롯 단순화 ===== */
 #view-meal { padding-bottom: 104px; }
@@ -4619,10 +4637,12 @@ html, body { font-family: var(--app-font); }
       <a class="btn small yt-player-open" id="yt-player-open" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
       <button type="button" class="btn small" id="yt-player-edit">메모·채널 수정</button>
       <button type="button" class="btn small danger" id="yt-player-del">삭제</button>
+      <button type="button" class="btn small yt-player-watched" id="yt-player-watched">다 봤어요 ✓ 삭제</button>
     </div>
   </div>
 </div>
 
+<div class="hn-toast" id="hn-toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -9997,6 +10017,8 @@ html, body { font-family: var(--app-font); }
   const YT_CH_PREFIX = 'ytch:';
   const YT_CH_DEL_PREFIX = 'ytch_del:';
   const YT_VID_PREFIX = 'ytvid:';
+  const YT_WATCHED_PREFIX = 'ytvid_watched:';
+  const YT_LATEST_SEED_FLAG = 'hn:seed:yt_latest_v1';
   const YT_FOLDER_PREFIX = 'ytfolder:';
   const YT_FOLDER_DEL_PREFIX = 'ytfolder_del:';
   const STARTER_YT_FOLDERS = [
@@ -10017,6 +10039,18 @@ html, body { font-family: var(--app-font); }
     { id: 'ytch-bumg', name: '범지 Bum G', handle: '@bum_g', url: 'https://www.youtube.com/@bum_g', folderId: 'ytf-dakku', sub: '다이어리 · 다꾸', tint: 'creamrose', avatar: '📔', order: 0, verified: true },
     { id: 'ytch-anna', name: '일어나안나', handle: '@wakeupanna329', url: 'https://www.youtube.com/@wakeupanna329', folderId: 'ytf-finance', sub: '30대 재테크 · 라이프', tint: 'amberbeige', avatar: '🏡', order: 1, verified: false },
     { id: 'ytch-eunjiyu', name: '은지유 EUNJIYU', handle: '@은지유EUNJIYU', url: 'https://www.youtube.com/@은지유EUNJIYU', folderId: 'ytf-finance', sub: '돈 관리 · 소비 습관', tint: 'lavender', avatar: '💰', order: 2, verified: false }
+  ];
+  // 2027-01-02 메인에서 web_fetch로 확인한 3개 채널 실제 최신 영상 9개 (1회 시딩 · ytvid_watched:<videoId> 기록이 있으면 재추가 금지)
+  const STARTER_YT_LATEST_VIDEOS = [
+    { videoId: '63egCE_C98U', channelId: 'ytch-bumg', memo: '다꾸 · 최신', savedAt: '2027-01-01T15:59:00.000Z', title: '추워도 서일페는 가야지...❄️ 여전히 예쁘고 귀여운 게 많은 곳! 구경하고 쇼핑하기🛍️' },
+    { videoId: '01IHFN_9_9Y', channelId: 'ytch-bumg', memo: '다꾸 · 최신', savedAt: '2027-01-01T15:58:00.000Z', title: '크리스마스 다꾸해요🎅🎄 언제봐도 예쁜 크리스마스 스티커들로 투머치 다꾸하기💗' },
+    { videoId: 'unifp7lm6iY', channelId: 'ytch-bumg', memo: '다꾸 · 최신', savedAt: '2027-01-01T15:57:00.000Z', title: '일상 기록 모음✍🏻 소품샵 돌고 카페에서 다이어리 꾸미기☕' },
+    { videoId: 'VCaNuOYASOs', channelId: 'ytch-anna', memo: '재테크 · 최신', savedAt: '2027-01-01T15:56:00.000Z', title: '혼자 사는 30대는 이렇게 새해를 준비합니다 | AI 시대에 책 다 정리한 이유, 트레이더스 장보고 겨울 간식 추천' },
+    { videoId: 'HZ9AOg6V90M', channelId: 'ytch-anna', memo: 'VLOG · 최신', savedAt: '2027-01-01T15:55:00.000Z', title: '지금 서울이 이렇게 예쁘다고? 지출 스트레스 없이 연말 즐기는 30대 VLOG🎄 | 광화문·종로 하루 코스 추천' },
+    { videoId: 'aSfBab5ruQI', channelId: 'ytch-anna', memo: '여행 · 최신', savedAt: '2027-01-01T15:54:00.000Z', title: '역대급 엔저에 지출 걱정 없이 연말 기분 내는 30대의 도쿄여행🎄｜야경 명소 4곳, 해리포터 스튜디오, 야외 스케이트' },
+    { videoId: 'NWVhsWTeiJs', channelId: 'ytch-eunjiyu', memo: '절약 · 최신', savedAt: '2027-01-01T15:53:00.000Z', title: '생활비 아끼려다 오히려 돈 더 새는 습관 4가지 | 과소비보다 더 위험해요' },
+    { videoId: 'u1hygr6UVMQ', channelId: 'ytch-eunjiyu', memo: '소비습관 · 최신', savedAt: '2027-01-01T15:52:00.000Z', title: '[38분 몰아보기] 구질구질하지 않게 돈 모으는 소비 기준 연말 결산 | 2027 생활비 줄이는 습관 총정리 (연속재생)' },
+    { videoId: 'WNtgkvPGW7M', channelId: 'ytch-eunjiyu', memo: '자기관리 · 최신', savedAt: '2027-01-01T15:51:00.000Z', title: '2027 인생 리셋하는 법 | 자존감 바닥이던 내가 180도 바뀐 딱 2가지 방법' }
   ];
   var editingYtChId = null;
   var ytChDeleteConfirmId = null;
@@ -10041,6 +10075,43 @@ html, body { font-family: var(--app-font); }
       }
     });
     localStorage.setItem(YT_SEED_FLAG, '1');
+  }
+
+  // 실제 최신 영상 9개 1회 시딩 — '다 봤어요' 기록(ytvid_watched:<videoId>)이 있으면 절대 다시 추가하지 않음
+  function seedYoutubeLatestV1() {
+    if (localStorage.getItem(YT_LATEST_SEED_FLAG) === '1') return;
+    STARTER_YT_LATEST_VIDEOS.forEach(v => {
+      if (localStorage.getItem(YT_WATCHED_PREFIX + v.videoId) === '1') return;
+      const id = 'ytvid-seed-' + v.videoId;
+      if (localStorage.getItem(YT_VID_PREFIX + id) !== null) return;
+      localStorage.setItem(YT_VID_PREFIX + id, JSON.stringify({
+        id, videoId: v.videoId, url: ytWatchUrl(v.videoId), title: v.title,
+        channelId: v.channelId, memo: v.memo, savedAt: v.savedAt, createdAt: v.savedAt
+      }));
+    });
+    localStorage.setItem(YT_LATEST_SEED_FLAG, '1');
+  }
+
+  var hnToastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('hn-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (hnToastTimer) clearTimeout(hnToastTimer);
+    hnToastTimer = setTimeout(() => { el.classList.remove('show'); }, 2400);
+  }
+  // 다 봤어요 ✓ — 재생 즉시 정지 → ytvid:<id> 삭제 → ytvid_watched:<videoId> 기록 → 목록·카운트·부제 즉시 재렌더 → 토스트
+  function markYtVideoWatched(vidId) {
+    const v = getYtVideos().find(x => x.id === vidId);
+    if (!v) return false;
+    const frame = document.getElementById('yt-player-frame');
+    if (frame) frame.src = '';
+    localStorage.removeItem(YT_VID_PREFIX + v.id);
+    localStorage.setItem(YT_WATCHED_PREFIX + v.videoId, '1');
+    renderYoutube();
+    showToast('다 봤어요! 목록에서 지웠어요 ✓');
+    return true;
   }
 
   function getYtFolders() { return sortFolders(loadCollection(YT_FOLDER_PREFIX, YT_FOLDER_DEL_PREFIX, STARTER_YT_FOLDERS)); }
@@ -10130,7 +10201,9 @@ html, body { font-family: var(--app-font); }
   function ytVideoRowHtml(v, channels, folders) {
     const ch = channels.find(c => c.id === v.channelId);
     const folderName = ch ? ytFolderNameOf(ch.folderId, folders) : '';
-    const tags = (folderName ? [folderName] : []).concat(v.memo ? [v.memo] : [])
+    const memoTag = v.memo ? String(v.memo) : '';
+    const memoHasFolder = !!(folderName && memoTag && (memoTag === folderName || memoTag.indexOf(folderName + ' ·') === 0));
+    const tags = (folderName && !memoHasFolder ? [folderName] : []).concat(memoTag ? [memoTag] : [])
       .map(t => `<span class="yt-vid-tag">${esc(t)}</span>`).join('');
     const chName = ch ? ch.name : '채널 없음';
     return `<div class="yt-vid-item" data-ytvid-open="${esc(v.id)}" role="button" tabindex="0">
@@ -10139,6 +10212,7 @@ html, body { font-family: var(--app-font); }
           <span class="yt-vid-title">${esc(v.title || '유튜브 영상')}</span>
           <span class="yt-vid-meta">${tags}<span class="yt-vid-ch">${esc(chName)}</span></span>
         </span>
+        <button type="button" class="yt-vid-watched-btn" data-ytvid-watched="${esc(v.id)}" aria-label="다 봤어요 — 목록에서 삭제">다 봤어요 ✓</button>
       </div>`;
   }
   function renderYoutube() {
@@ -10429,6 +10503,8 @@ html, body { font-family: var(--app-font); }
           return;
         }
         if (t.closest('.yt-ch-open')) return; // 채널 열기 링크는 새 창/외부 앱 기본 동작
+        const watchedBtn = t.closest('[data-ytvid-watched]');
+        if (watchedBtn) { markYtVideoWatched(watchedBtn.dataset.ytvidWatched); return; }
         const card = t.closest('[data-ytch-card]');
         if (card) { openYtChannelDetail(card.dataset.ytchCard); return; }
         const vidRow = t.closest('[data-ytvid-open]');
@@ -10438,6 +10514,7 @@ html, body { font-family: var(--app-font); }
         if (e.key !== 'Enter' && e.key !== ' ') return;
         const t = e.target;
         if (!t || !t.closest) return;
+        if (t.closest('[data-ytvid-watched]')) return;
         const card = t.closest('[data-ytch-card]');
         if (card) { e.preventDefault(); openYtChannelDetail(card.dataset.ytchCard); return; }
         const vidRow = t.closest('[data-ytvid-open]');
@@ -10519,6 +10596,8 @@ html, body { font-family: var(--app-font); }
       }
       if (t.closest('#ytch-detail-add-video')) { openYtVideoModal(null, ytDetailChId || ''); return; }
       if (t.closest('.yt-ch-detail-actions a')) return;
+      const watchedBtn = t.closest('[data-ytvid-watched]');
+      if (watchedBtn) { markYtVideoWatched(watchedBtn.dataset.ytvidWatched); return; }
       const vidRow = t.closest('[data-ytvid-open]');
       if (vidRow) { openYtPlayer(vidRow.dataset.ytvidOpen); return; }
     });
@@ -10552,6 +10631,13 @@ html, body { font-family: var(--app-font); }
         const v = getYtVideos().find(x => x.id === ytPlayerVidId);
         closeYtPlayer();
         if (v) openYtVideoModal(v);
+        return;
+      }
+      if (t.closest('#yt-player-watched')) {
+        if (!ytPlayerVidId) return;
+        const id = ytPlayerVidId;
+        closeYtPlayer();
+        markYtVideoWatched(id);
         return;
       }
       if (t.closest('#yt-player-del')) {
@@ -11647,9 +11733,10 @@ html, body { font-family: var(--app-font); }
   seedDdayFoldersV1();
   migratePaydayMonthlyV1();
   seedYoutubeV1();
+  seedYoutubeLatestV1();
   applyStoredFont();
   renderTabBar();
-    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
+    window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, markYtVideoWatched, showToast, seedYoutubeLatestV1, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
   switchTab(state.tab);
 })();
 
