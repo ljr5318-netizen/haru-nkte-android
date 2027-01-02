@@ -7,14 +7,19 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
@@ -26,6 +31,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -34,6 +40,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import java.io.File
 
@@ -42,6 +50,30 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraImageUri: Uri? = null
+
+    // 유튜브 플레이어 Dialog 상태 (회전·전체화면 복구용)
+    private var ytDialog: Dialog? = null
+    private var ytOnConfigChanged: (() -> Unit)? = null
+    private var ytExitFullscreen: (() -> Unit)? = null
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // 회전해도 Dialog 창이 화면 전체를 다시 채우고, 회전 버튼 라벨이 현재 방향을 따르게 한다
+        ytDialog?.let { d ->
+            if (d.isShowing) {
+                d.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            }
+        }
+        try { ytOnConfigChanged?.invoke() } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        try { ytExitFullscreen?.invoke() } catch (_: Exception) {}
+        ytExitFullscreen = null
+        ytOnConfigChanged = null
+        ytDialog = null
+        super.onDestroy()
+    }
 
     // WebView 기본 비디오 포스터(초록 안드로이드 로봇 아이콘) 제거용 1x1 투명 비트맵
     private fun transparentVideoPoster(): Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
@@ -209,20 +241,48 @@ class MainActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val density = resources.displayMetrics.density
         fun dp(v: Int): Int = (v * density).toInt()
+        fun roundedBg(color: Int, radiusPx: Int): GradientDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx.toFloat()
+            setColor(color)
+        }
+
+        // Dialog가 닫히거나 전체화면이 끝날 때 되돌릴 원래 화면 방향
+        val originalOrientation = requestedOrientation
+        var orientationBeforeFullscreen = originalOrientation
+        var customView: View? = null
+        var customCallback: WebChromeClient.CustomViewCallback? = null
 
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        ytDialog = dialog
 
-        val root = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.BLACK)
         }
+        root.addView(
+            content,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+
+        // YouTube 플레이어의 전체화면 [ ] 전환 시 영상 뷰가 올라가는 레이어
+        val fullscreenLayer = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+        root.addView(
+            fullscreenLayer,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
 
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(0xFF16121D.toInt())
-            setPadding(dp(12), dp(8), dp(8), dp(8))
+            setPadding(dp(12), dp(6), dp(8), dp(6))
         }
         val titleView = TextView(this).apply {
             text = "▶ " + (title.ifBlank { "유튜브 영상" })
@@ -232,25 +292,84 @@ class MainActivity : AppCompatActivity() {
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val openAppBtn = Button(this).apply {
-            text = "유튜브 앱에서 열기"
-            textSize = 11f
+        fun barButton(label: String, sizeSp: Float): Button = Button(this).apply {
+            text = label
+            textSize = sizeSp
             isAllCaps = false
             setTextColor(Color.WHITE)
-            setBackgroundColor(0xFF2F2740.toInt())
+            background = roundedBg(0xFF2F2740.toInt(), dp(20))
+            backgroundTintList = ColorStateList.valueOf(0xFF2F2740.toInt())
+            stateListAnimator = null
+            minimumHeight = dp(44)
+            minimumWidth = dp(44)
+            setPadding(dp(12), 0, dp(12), 0)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)).apply {
+                marginStart = dp(6)
+            }
+        }
+        val openAppBtn = barButton("유튜브 앱", 11f).apply {
             setOnClickListener { openYoutubeApp(videoId) }
         }
-        val closeBtn = Button(this).apply {
-            text = "닫기"
-            textSize = 11f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setBackgroundColor(0xFF2F2740.toInt())
+        val rotateBtn = barButton("⟳ 회전", 12f)
+        val closeBtn = barButton("닫기", 12f).apply {
             setOnClickListener { dialog.dismiss() }
         }
         bar.addView(titleView)
         bar.addView(openAppBtn)
+        bar.addView(rotateBtn)
         bar.addView(closeBtn)
+        content.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        // 현재 화면 방향에 맞춰 "다음에 눌러 바뀔 방향"을 라벨로 보여 준다
+        fun updateRotateLabel() {
+            val landscapeNow = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            rotateBtn.text = if (landscapeNow) "⟳ 세로로" else "⟳ 가로로"
+        }
+        updateRotateLabel()
+        rotateBtn.setOnClickListener {
+            val landscapeNow = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            requestedOrientation = if (landscapeNow) {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+        }
+
+        fun setDialogSystemBarsHidden(hidden: Boolean) {
+            try {
+                val w = dialog.window ?: return
+                val controller = WindowCompat.getInsetsController(w, w.decorView)
+                if (hidden) {
+                    controller.systemBarsBehavior =
+                        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    controller.hide(WindowInsetsCompat.Type.systemBars())
+                } else {
+                    controller.show(WindowInsetsCompat.Type.systemBars())
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        fun exitFullscreen(notifyPlayer: Boolean) {
+            val cv = customView ?: return
+            customView = null
+            try {
+                fullscreenLayer.removeView(cv)
+            } catch (_: Exception) {
+            }
+            fullscreenLayer.visibility = View.GONE
+            setDialogSystemBarsHidden(false)
+            // 전체화면 직전 방향(회전 버튼으로 고른 방향 포함)으로 복구
+            requestedOrientation = orientationBeforeFullscreen
+            val cb = customCallback
+            customCallback = null
+            if (notifyPlayer) {
+                try {
+                    cb?.onCustomViewHidden()
+                } catch (_: Exception) {
+                }
+            }
+        }
 
         val playerWeb = WebView(this)
         playerWeb.setBackgroundColor(Color.BLACK)
@@ -266,6 +385,34 @@ class MainActivity : AppCompatActivity() {
         }
         playerWeb.webChromeClient = object : WebChromeClient() {
             override fun getDefaultVideoPoster(): Bitmap = transparentVideoPoster()
+
+            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                if (view == null) return
+                if (customView != null) {
+                    try {
+                        callback?.onCustomViewHidden()
+                    } catch (_: Exception) {
+                    }
+                    return
+                }
+                orientationBeforeFullscreen = requestedOrientation
+                customView = view
+                customCallback = callback
+                (view.parent as? ViewGroup)?.removeView(view)
+                fullscreenLayer.removeAllViews()
+                fullscreenLayer.addView(
+                    view,
+                    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                )
+                fullscreenLayer.visibility = View.VISIBLE
+                // 유튜브 전체화면: 가로 고정 + 상태바/내비게이션바 숨김
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                setDialogSystemBarsHidden(true)
+            }
+
+            override fun onHideCustomView() {
+                exitFullscreen(true)
+            }
         }
         playerWeb.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -293,11 +440,40 @@ class MainActivity : AppCompatActivity() {
         playerWeb.loadDataWithBaseURL("https://www.youtube-nocookie.com", embedHtml, "text/html", "utf-8", null)
         playerWeb.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
 
-        root.addView(bar)
-        root.addView(playerWeb)
-
+        content.addView(playerWeb)
         dialog.setContentView(root)
+
+        ytOnConfigChanged = { updateRotateLabel() }
+        ytExitFullscreen = {
+            exitFullscreen(false)
+            requestedOrientation = originalOrientation
+        }
+
+        // 전체화면 중 뒤로가기: Dialog를 닫지 않고 전체화면만 해제
+        dialog.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && customView != null) {
+                if (event.action == KeyEvent.ACTION_UP) exitFullscreen(true)
+                true
+            } else {
+                false
+            }
+        }
+
         dialog.setOnDismissListener {
+            // 전체화면·가로 회전 중에 닫혀도 방향과 시스템 바를 반드시 원상 복구
+            try {
+                exitFullscreen(false)
+            } catch (_: Exception) {
+            }
+            requestedOrientation = originalOrientation
+            try {
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .show(WindowInsetsCompat.Type.systemBars())
+            } catch (_: Exception) {
+            }
+            if (ytOnConfigChanged != null) ytOnConfigChanged = null
+            ytExitFullscreen = null
+            if (ytDialog === dialog) ytDialog = null
             try {
                 playerWeb.stopLoading()
                 playerWeb.loadUrl("about:blank")

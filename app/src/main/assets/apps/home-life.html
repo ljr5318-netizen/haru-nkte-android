@@ -437,10 +437,21 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
 }
 .hist-list { display: flex; flex-direction: column; gap: 8px; max-height: 44dvh; overflow-y: auto; }
 .hist-item {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05);
   border: 1px solid rgba(255, 255, 255, .08); font-size: 14px; color: #fff;
 }
+.hist-item-main { flex: 1; min-width: 0; }
+.hist-memo-txt {
+  margin: 4px 0 0; font-size: 12.5px; line-height: 1.45;
+  color: rgba(255, 224, 236, .9); word-break: break-word;
+}
+.hist-memo-input {
+  width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06); color: #fff; font-size: 14px;
+}
+.hist-memo-input::placeholder { color: rgba(255, 255, 255, .42); }
 .hist-del {
   border: 0; background: rgba(255, 122, 122, .16); color: #ff9c9c;
   width: 28px; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
@@ -822,6 +833,7 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
       <input type="date" id="hist-date-input" aria-label="구매 날짜 선택">
       <button type="button" class="hist-add-btn" data-act="hist-add">+ 추가</button>
     </div>
+    <input type="text" class="hist-memo-input" id="hist-memo-input" maxlength="80" placeholder="메모 (예: 닭가슴살 져키 · 12,000원 · 쿠팡)" aria-label="구매 메모" autocomplete="off">
     <div class="hist-list" id="hist-list"></div>
     <div class="sheet-actions">
       <button type="button" class="btn-save" data-act="sheet-close">닫기</button>
@@ -1909,6 +1921,11 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
   });
 
   var histState = { id: null };
+  function ITEM_MEMOS(id) { return 'hl:item:' + id + ':memos'; }
+  function getMemos(id) {
+    var v = loadJSON(ITEM_MEMOS(id));
+    return Array.isArray(v) ? v : [];
+  }
   function openHist(id) {
     var it = findItem(id);
     if (!it) return;
@@ -1916,6 +1933,13 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
     $('#hist-title').textContent = '📅 ' + it.name + ' 구매 기록';
     var inp = $('#hist-date-input');
     if (inp) inp.value = ymd(nowDate());
+    var minp = $('#hist-memo-input');
+    if (minp) {
+      minp.value = '';
+      minp.placeholder = it.id === 'snack'
+        ? '메모 (예: 닭가슴살 져키 · 12,000원 · 쿠팡)'
+        : '메모 (예: 브랜드 · 가격 · 구매처)';
+    }
     renderHist();
     openSheet('#sheet-hist');
   }
@@ -1928,11 +1952,12 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
       var last = getLS(ITEM_LAST(it.id));
       if (last) raw = [last];
     }
-    var paired = raw.map(function (d, idx) { return { d: d, idx: idx }; })
+    var memos = getMemos(it.id);
+    var paired = raw.map(function (d, idx) { return { d: d, idx: idx, m: (typeof memos[idx] === 'string' ? memos[idx] : '') }; })
       .sort(function (a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : b.idx - a.idx); });
-    $('#hist-desc').textContent = '총 ' + paired.length + '회 기록 · 추가/삭제하면 마지막·다음 날짜가 바로 바뀌어요.';
+    $('#hist-desc').textContent = '총 ' + paired.length + '회 기록 · 날짜와 메모를 같이 저장해요.';
     if (!paired.length) {
-      box.innerHTML = '<div class="empty" style="margin:8px 0;"><b>아직 기록이 없어요</b>위에서 구매한 날짜를 추가해 보세요!</div>';
+      box.innerHTML = '<div class="empty" style="margin:8px 0;"><b>아직 기록이 없어요</b>위에서 구매한 날짜와 메모를 추가해 보세요!</div>';
       return;
     }
     box.innerHTML = paired.map(function (row) {
@@ -1942,7 +1967,8 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
         var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
         wd = ' (' + WEEKDAYS[dt.getDay()] + ')';
       }
-      return '<div class="hist-item"><span>🛒 ' + esc(row.d) + wd + '</span>' +
+      var memoLine = row.m ? '<p class="hist-memo-txt">📝 ' + esc(row.m) + '</p>' : '';
+      return '<div class="hist-item"><div class="hist-item-main"><span>🛒 ' + esc(row.d) + wd + '</span>' + memoLine + '</div>' +
         '<button type="button" class="hist-del" data-act="hist-del" data-idx="' + row.idx + '" aria-label="기록 삭제">✕</button></div>';
     }).join('');
   }
@@ -1957,31 +1983,42 @@ button { -webkit-appearance: none; appearance: none; margin: 0; }
   function addHistDate() {
     var it = findItem(histState.id);
     var inp = $('#hist-date-input');
+    var minp = $('#hist-memo-input');
     if (!it || !inp || !inp.value) return;
+    var memoTxt = minp ? minp.value.trim() : '';
     var log = getLog(it.id);
+    var memos = getMemos(it.id);
     if (!log.length) {
       var last = getLS(ITEM_LAST(it.id));
-      if (last) log = [last];
+      if (last) { log = [last]; memos = ['']; }
     }
+    while (memos.length < log.length) memos.push('');
     log.push(inp.value);
+    memos.push(memoTxt);
     setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    setLS(ITEM_MEMOS(it.id), JSON.stringify(memos));
     syncLastFromLog(it.id, log);
     rmLS(ITEM_STATUS(it.id));
+    if (minp) minp.value = '';
     renderHist();
     renderAll();
-    toast('✓ ' + inp.value + ' 기록 추가했어요!');
+    toast('✓ ' + inp.value + (memoTxt ? ' 메모와 함께 기록했어요!' : ' 기록 추가했어요!'));
   }
   function delHistIdx(idx) {
     var it = findItem(histState.id);
     if (!it || !isFinite(idx)) return;
     var log = getLog(it.id);
+    var memos = getMemos(it.id);
     if (!log.length) {
       var last = getLS(ITEM_LAST(it.id));
-      if (last) log = [last];
+      if (last) { log = [last]; memos = ['']; }
     }
+    while (memos.length < log.length) memos.push('');
     if (idx < 0 || idx >= log.length) return;
     log.splice(idx, 1);
+    memos.splice(idx, 1);
     setLS(ITEM_LOG(it.id), JSON.stringify(log));
+    setLS(ITEM_MEMOS(it.id), JSON.stringify(memos));
     syncLastFromLog(it.id, log);
     renderHist();
     renderAll();
