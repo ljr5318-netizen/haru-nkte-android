@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>마법학교 루미나</title>
+  <style>
+    :root {
+      --bg: #1d1a33;
+      --surface: #282445;
+      --surface-soft: #332e57;
+      --line: #494178;
+      --text: #f7f3ff;
+      --muted: #b9b0d9;
+      --accent: #a78bfa;
+      --gold: #fbbf24;
+      --hp: #f43f5e;
+      --mp: #38bdf8;
+      --good: #34d399;
+      --fire: #fb923c;
+      --ice: #60a5fa;
+      --earth: #4ade80;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { min-height: 100dvh; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    button, input { font-family: inherit; color: inherit; }
+
+    .app { max-width: 500px; margin: 0 auto; padding: 12px 14px 18px; }
+
+    /* Top bar */
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; }
+    .top-chips { display: flex; align-items: center; gap: 6px; }
+    .chip {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer;
+    }
+
+    /* Status card */
+    .hud {
+      background: linear-gradient(135deg, #2e2954, #252042);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 11px;
+    }
+    .hud-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hero-badge { display: flex; align-items: center; gap: 8px; }
+    .hero-av {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: rgba(167, 139, 250, .18);
+      border: 1.5px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .hero-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; line-height: 1.1; }
+    .hero-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .bar-lb { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
+    .bar-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .28s ease; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .card-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px; }
+    .card-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    /* Quest banner */
+    .quest-box {
+      background: linear-gradient(135deg, rgba(167,139,250,.18), rgba(56,189,248,.12));
+      border: 1.5px solid rgba(167,139,250,.48);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+    }
+    .quest-tag { font-size: 11px; font-weight: 800; color: var(--gold); margin-bottom: 2px; }
+    .quest-title { font-size: 14px; font-weight: 800; line-height: 1.35; }
+    .quest-prog { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Map grid (portrait friendly!) */
+    .loc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .loc-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 12px 10px;
+      min-height: 76px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      cursor: pointer; text-align: left;
+    }
+    .loc-btn:active { transform: scale(.97); }
+    .loc-btn.highlight {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251,191,36,.35);
+    }
+    .loc-em { font-size: 22px; }
+    .loc-nm { font-size: 13.5px; font-weight: 800; }
+    .loc-ds { font-size: 11px; color: var(--muted); line-height: 1.25; }
+
+    /* Scene */
+    .scene-box {
+      border-radius: 18px;
+      padding: 16px 14px;
+      background: linear-gradient(180deg, #3c346e, #28234a);
+      border: 1.5px solid var(--line);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .scene-em { font-size: 46px; line-height: 1.1; margin-bottom: 6px; }
+    .scene-nm { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 19px; }
+    .scene-txt { font-size: 13px; color: var(--muted); line-height: 1.48; margin-top: 6px; }
+
+    /* Battle */
+    .enemy-card {
+      border-radius: 20px;
+      padding: 18px 14px;
+      background: linear-gradient(180deg, #4b2548, #281b3b);
+      border: 1.5px solid #8a4c84;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .enemy-em { font-size: 58px; display: inline-block; animation: float 2.2s ease-in-out infinite; }
+    .enemy-em.sleep { opacity: .65; filter: saturate(.4); }
+    .enemy-em.hit { animation: shake .28s ease; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+    .battle-log {
+      background: rgba(0,0,0,.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      min-height: 76px;
+      max-height: 132px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .battle-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .b-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 11px 8px;
+      min-height: 52px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .b-btn:active { transform: scale(.97); }
+    .b-btn.primary { background: linear-gradient(135deg, #8b5cf6, #6366f1); border-color: transparent; color: #fff; }
+    .b-btn.pet { background: linear-gradient(135deg, #ec4899, #f43f5e); border-color: transparent; color: #fff; }
+    .b-btn:disabled { opacity: .45; }
+
+    /* List rows */
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .row-main { min-width: 0; }
+    .row-title { font-size: 13.5px; font-weight: 800; }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .pill-btn {
+      border: 0; border-radius: 11px;
+      background: var(--accent); color: #1b1530;
+      font-size: 12.5px; font-weight: 800;
+      padding: 8px 12px; cursor: pointer; flex-shrink: 0;
+    }
+    .pill-btn.active { background: var(--good); }
+    .pill-btn:disabled { opacity: .4; }
+
+    /* Nav */
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: #211d3a;
+      border-top: 1.5px solid var(--line);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-inner { max-width: 500px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .nav-btn {
+      border: 0; background: transparent; border-radius: 13px;
+      padding: 6px 4px; min-height: 48px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .nav-btn .ni { font-size: 19px; line-height: 1; }
+    .nav-btn.active { background: var(--surface-soft); color: #fff; font-weight: 800; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(14, 11, 26, .75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 390px; background: var(--surface);
+      border: 2px solid var(--line); border-radius: 24px; padding: 20px 16px;
+      max-height: 88dvh; overflow-y: auto;
+    }
+    .modal h2 { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; text-align: center; margin: 0 0 6px; }
+    .modal p { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.45; margin: 0 0 14px; }
+    .el-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .el-btn {
+      border: 2px solid var(--line); background: var(--surface-soft);
+      border-radius: 16px; padding: 12px 6px; text-align: center; cursor: pointer;
+    }
+    .el-btn.picked { border-color: var(--gold); background: rgba(251,191,36,.15); }
+    .text-input {
+      width: 100%; padding: 11px 12px; border-radius: 13px;
+      border: 1.5px solid var(--line); background: var(--surface-soft);
+      font-size: 15px; font-weight: 700; margin-bottom: 12px;
+    }
+    .primary-btn {
+      width: 100%; border: 0; border-radius: 14px; padding: 13px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff;
+      font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; cursor: pointer;
+    }
+    .ghost-btn {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px;
+      background: transparent; font-size: 13px; font-weight: 700; margin-top: 8px; cursor: pointer;
+    }
+  </style>
+
+<style>/* APK 오프라인 번들 폰트 */
+@font-face{font-family:'Jua';src:url('../fonts/Jua.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Pretendard';src:url('../fonts/Pretendard.woff2') format('woff2');font-display:swap;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title">🔮 마법학교 루미나</div>
+    <div class="top-chips">
+      <span class="chip">💰 <span id="pin-val">150</span>핀</span>
+      <span class="chip">✨ <span id="good-val">0</span></span>
+      <button type="button" class="icon-btn" id="btn-sound" aria-label="소리">🔊</button>
+    </div>
+  </header>
+
+  <section class="hud">
+    <div class="hud-row">
+      <div class="hero-badge">
+        <div class="hero-av" id="hero-av">🔥</div>
+        <div>
+          <div class="hero-name" id="hero-name">루미나 학생</div>
+          <div class="hero-sub" id="hero-sub">Lv.1 · 불꽃 반 · EXP 0/50</div>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:11.5px;color:var(--muted);font-weight:700;" id="pet-mini">펫: ☁️ 구름양이</div>
+    </div>
+    <div class="bars">
+      <div class="bar-wrap">
+        <div class="bar-lb"><span>❤️ HP</span><span id="hp-txt">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill" id="hp-bar" style="width:100%;background:var(--hp);"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lb"><span>💧 MP</span><span id="mp-txt">60/60</span></div>
+        <div class="bar-track"><div class="bar-fill" id="mp-bar" style="width:100%;background:var(--mp);"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: MAP -->
+  <section class="view active" id="view-map">
+    <div class="quest-box">
+      <div class="quest-tag" id="q-tag">제1화 · 입학 시험</div>
+      <div class="quest-title" id="q-title">교장실에 가서 인사하기</div>
+      <div class="quest-prog" id="q-prog">진행도: 빛나는 표시가 있는 곳으로 이동해 보세요!</div>
+    </div>
+    <div class="loc-grid" id="loc-grid"></div>
+  </section>
+
+  <!-- VIEW: SCENE / BATTLE -->
+  <section class="view" id="view-battle">
+    <div id="scene-area"></div>
+  </section>
+
+  <!-- VIEW: BAG & SHOP -->
+  <section class="view" id="view-shop">
+    <div class="card">
+      <div class="card-head"><span class="card-title">🎒 내 가방</span><span class="card-sub">눌러서 바로 사용</span></div>
+      <div id="bag-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">🏪 학교 상점가</span><span class="card-sub">지팡이 · 물약 구매</span></div>
+      <div id="shop-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: PET & MAGIC -->
+  <section class="view" id="view-pet">
+    <div class="card">
+      <div class="card-head"><span class="card-title">🐾 동행 정령 · 펫</span><span class="card-sub">전투 중 자장가·회복 지원!</span></div>
+      <div id="pet-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">📖 배운 마법</span><span class="card-sub">선행 점수로 강화 가능</span></div>
+      <div id="magic-list"></div>
+    </div>
+    <div class="card">
+      <button type="button" class="ghost-btn" style="margin-top:0;" id="btn-reset">새 학기 처음부터 다시 시작</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="map"><span class="ni">🗺️</span>학교 지도</button>
+    <button type="button" class="nav-btn" data-tab="shop"><span class="ni">🎒</span>가방·상점</button>
+    <button type="button" class="nav-btn" data-tab="pet"><span class="ni">✨</span>펫·마법</button>
+    <button type="button" class="nav-btn" data-tab="battle" id="nav-cur"><span class="ni">⚔️</span>현재 장소</button>
+  </div>
+</nav>
+
+<!-- Intro modal -->
+<div class="backdrop" id="modal-start">
+  <div class="modal">
+    <h2>🔮 루미나 마법학교 입학</h2>
+    <p>원하는 속성 반을 고르고 입학해 보세요!<br>세로 화면에서 한 손으로 편하게 모험할 수 있어요.</p>
+    <div class="el-grid" id="el-grid"></div>
+    <input type="text" class="text-input" id="start-name" maxlength="10" placeholder="학생 이름 (예: 라니)">
+    <button type="button" class="primary-btn" id="btn-start">입학하기 ✨</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ELEMENTS = [
+    { id: 'fire', name: '불꽃', em: '🔥', weakTo: 'ice', strongTo: 'earth', spell: '파이어 볼' },
+    { id: 'ice', name: '얼음', em: '❄️', weakTo: 'earth', strongTo: 'fire', spell: '프로스트 창' },
+    { id: 'earth', name: '대지', em: '🌿', weakTo: 'fire', strongTo: 'ice', spell: '리프 스톰' }
+  ];
+
+  const PETS = [
+    { id: 'cloud', name: '구름양이', em: '☁️', skill: '자장가 (적 재우기!)', needGood: 0, type: 'sleep' },
+    { id: 'fox', name: '불꽃여우', em: '🦊', skill: '불씨 응원 (강한 추가타)', needGood: 30, type: 'atk' },
+    { id: 'bunny', name: '눈꽃토끼', em: '🐰', skill: '치유 바람 (HP+38 회복)', needGood: 60, type: 'heal' },
+    { id: 'sprout', name: '숲의요정', em: '🧚', skill: '별빛 축복 (MP+28·HP+22)', needGood: 100, type: 'mp' }
+  ];
+
+  const LOCATIONS = [
+    { id: 'principal', em: '🏛️', name: '교장실', desc: '퀘스트 받기 · 대련' },
+    { id: 'classroom', em: '📚', name: '2층 교실', desc: '마법 수업 · 퀴즈 보상' },
+    { id: 'dorm', em: '🛏️', name: '기숙사', desc: '무료로 HP·MP 100% 회복' },
+    { id: 'forest', em: '🌲', name: '서쪽 숲', desc: '몬스터 구름과 실전 전투' },
+    { id: 'cave', em: '🌙', name: '초승달 동굴', desc: '강력한 몬스터 · 많은 보상' },
+    { id: 'arena', em: '⚔️', name: '대련장', desc: '최종 시험 보스 도전' }
+  ];
+
+  const ENEMIES = {
+    forest: [
+      { name: '먹구름 슬라임', em: '👾', el: 'earth', hp: 72, atk: 12, exp: 32, pin: 42, good: 12 },
+      { name: '장난꾸러기 젤리', em: '🫧', el: 'ice', hp: 78, atk: 13, exp: 36, pin: 48, good: 14 },
+      { name: '불씨 도깨비', em: '👺', el: 'fire', hp: 82, atk: 14, exp: 38, pin: 50, good: 14 }
+    ],
+    cave: [
+      { name: '수정 전갈', em: '🦂', el: 'earth', hp: 118, atk: 20, exp: 58, pin: 78, good: 20 },
+      { name: '그림자 늑대', em: '🐺', el: 'ice', hp: 128, atk: 22, exp: 65, pin: 85, good: 22 }
+    ],
+    boss: { name: '교장선생님 정령', em: '🧙', el: 'fire', hp: 185, atk: 25, exp: 120, pin: 220, good: 50 }
+  };
+
+  const SHOP_ITEMS = [
+    { id: 'hpPot', name: '붉은 회복약', em: '🧪', desc: '전투/평소 HP +55 회복', price: 35 },
+    { id: 'mpPot', name: '푸른 마력약', em: '💧', desc: '전투/평소 MP +40 회복', price: 35 },
+    { id: 'wand', name: '별빛 지팡이 강화', em: '🪄', desc: '모든 공격력 +7 (누적 강화!)', price: 120, perm: true }
+  ];
+
+  const LS = {
+    get(k, fb) { try { const v = localStorage.getItem('lumina:' + k); return v === null ? fb : JSON.parse(v); } catch { return fb; } },
+    set(k, v) { try { localStorage.setItem('lumina:' + k, JSON.stringify(v)); } catch {} }
+  };
+
+  let st = LS.get('state', null);
+  let soundOn = LS.get('sound', true);
+  let battle = null;
+  let pickedEl = 'fire';
+
+  const firstRun = !st;
+  if (!st) {
+    st = {
+      name: '루미나 학생', el: 'fire',
+      lv: 1, exp: 0, maxExp: 50,
+      hp: 100, maxHp: 100, mp: 60, maxMp: 60,
+      pin: 150, good: 0, wandLv: 0, magicLv: 1,
+      bag: { hpPot: 2, mpPot: 2 },
+      pet: 'cloud',
+      quest: 0, forestWins: 0, caveWins: 0, quizDone: false, bossWin: false
+    };
+  }
+
+  let audioCtx = null;
+  function beep(freq = 580, dur = 0.08) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function save() { LS.set('state', st); }
+  function elInfo(id) { return ELEMENTS.find(x => x.id === id) || ELEMENTS[0]; }
+  function petInfo(id) { return PETS.find(x => x.id === id) || PETS[0]; }
+
+  function gainExp(amt) {
+    st.exp += amt;
+    let lvUp = false;
+    while (st.exp >= st.maxExp) {
+      st.exp -= st.maxExp;
+      st.lv += 1;
+      st.maxExp = Math.floor(st.maxExp * 1.35);
+      st.maxHp += 18;
+      st.maxMp += 10;
+      st.hp = st.maxHp;
+      st.mp = st.maxMp;
+      lvUp = true;
+    }
+    return lvUp;
+  }
+
+  function currentQuest() {
+    if (st.quest === 0) return { tag: '제1화 · 입학 인사', title: '교장실에 들러 첫 임무 받기', prog: '아래 지도에서 교장실을 눌러 주세요!', hl: 'principal' };
+    if (st.quest === 1) return { tag: '제2화 · 기초 수업', title: '2층 교실에서 마법 수업 듣기', prog: '퀴즈를 맞히면 선행 점수와 보상을 받아요.', hl: 'classroom' };
+    if (st.quest === 2) return { tag: '제3화 · 서쪽 숲 소동', title: `서쪽 숲 몬스터 구름 3마리 물리치기`, prog: `현재 ${Math.min(st.forestWins, 3)} / 3 완료`, hl: 'forest' };
+    if (st.quest === 3) return { tag: '제4화 · 초승달 동굴', title: `동굴 몬스터 2마리 물리치기`, prog: `현재 ${Math.min(st.caveWins, 2)} / 2 완료`, hl: 'cave' };
+    if (!st.bossWin) return { tag: '최종화 · 승급 시험', title: '대련장에서 교장선생님 정령에게 도전!', prog: '기숙사에서 회복 후 도전하세요!', hl: 'arena' };
+    return { tag: '🎉 졸업 완료!', title: '대마도사가 되었어요!', prog: '자유롭게 숲·동굴·대련장에서 계속 모험할 수 있어요.', hl: '' };
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  }
+
+  function renderHud() {
+    const el = elInfo(st.el);
+    document.getElementById('pin-val').textContent = st.pin.toLocaleString('ko-KR');
+    document.getElementById('good-val').textContent = st.good;
+    document.getElementById('hero-av').textContent = el.em;
+    document.getElementById('hero-name').textContent = `${st.name}`;
+    document.getElementById('hero-sub').textContent = `Lv.${st.lv} · ${el.name} 반 · EXP ${st.exp}/${st.maxExp}`;
+    const p = petInfo(st.pet);
+    document.getElementById('pet-mini').textContent = `펫: ${p.em} ${p.name}`;
+    document.getElementById('hp-txt').textContent = `${st.hp}/${st.maxHp}`;
+    document.getElementById('mp-txt').textContent = `${st.mp}/${st.maxMp}`;
+    document.getElementById('hp-bar').style.width = `${Math.max(0, Math.min(100, (st.hp / st.maxHp) * 100))}%`;
+    document.getElementById('mp-bar').style.width = `${Math.max(0, Math.min(100, (st.mp / st.maxMp) * 100))}%`;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+  }
+
+  function renderMap() {
+    const q = currentQuest();
+    document.getElementById('q-tag').textContent = q.tag;
+    document.getElementById('q-title').textContent = q.title;
+    document.getElementById('q-prog').textContent = q.prog;
+    document.getElementById('loc-grid').innerHTML = LOCATIONS.map(l => `
+      <button type="button" class="loc-btn ${q.hl === l.id ? 'highlight' : ''}" data-loc="${l.id}">
+        <span class="loc-em">${l.em}</span>
+        <span class="loc-nm">${l.name}</span>
+        <span class="loc-ds">${l.desc}</span>
+      </button>`).join('');
+    document.querySelectorAll('[data-loc]').forEach(b => b.onclick = () => enterLoc(b.dataset.loc));
+  }
+
+  function renderBagShop() {
+    document.getElementById('bag-list').innerHTML = SHOP_ITEMS.filter(i => !i.perm).map(i => `
+      <div class="row">
+        <div class="row-main"><div class="row-title">${i.em} ${i.name} × ${st.bag[i.id] || 0}</div><div class="row-sub">${i.desc}</div></div>
+        <button type="button" class="pill-btn" data-use="${i.id}" ${(st.bag[i.id] || 0) <= 0 ? 'disabled' : ''}>사용</button>
+      </div>`).join('');
+    document.querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+      const id = b.dataset.use;
+      if ((st.bag[id] || 0) <= 0) return;
+      st.bag[id] -= 1;
+      if (id === 'hpPot') st.hp = Math.min(st.maxHp, st.hp + 55);
+      if (id === 'mpPot') st.mp = Math.min(st.maxMp, st.mp + 40);
+      beep(680, 0.08); save(); renderAll();
+    });
+
+    document.getElementById('shop-list').innerHTML = SHOP_ITEMS.map(i => {
+      const price = i.perm ? i.price + st.wandLv * 60 : i.price;
+      const extra = i.perm ? ` (현재 +${st.wandLv * 7})` : '';
+      return `<div class="row">
+        <div class="row-main"><div class="row-title">${i.em} ${i.name}${extra}</div><div class="row-sub">${i.desc} · 💰 ${price}핀</div></div>
+        <button type="button" class="pill-btn" data-buy="${i.id}" ${st.pin < price ? 'disabled' : ''}>구매</button>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+      const i = SHOP_ITEMS.find(x => x.id === b.dataset.buy);
+      const price = i.perm ? i.price + st.wandLv * 60 : i.price;
+      if (st.pin < price) return;
+      st.pin -= price;
+      if (i.perm) st.wandLv += 1;
+      else st.bag[i.id] = (st.bag[i.id] || 0) + 1;
+      beep(740, 0.09); save(); renderAll();
+    });
+  }
+
+  function renderPetMagic() {
+    document.getElementById('pet-list').innerHTML = PETS.map(p => {
+      const unlocked = st.good >= p.needGood;
+      const eq = st.pet === p.id;
+      return `<div class="row">
+        <div class="row-main"><div class="row-title">${p.em} ${p.name}</div><div class="row-sub">${p.skill}${unlocked ? '' : ` · 선행 ${p.needGood} 필요`}</div></div>
+        <button type="button" class="pill-btn ${eq ? 'active' : ''}" data-pet="${p.id}" ${!unlocked ? 'disabled' : ''}>${eq ? '동행 중' : '데려가기'}</button>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => {
+      st.pet = b.dataset.pet; beep(640, 0.08); save(); renderAll();
+    });
+
+    const el = elInfo(st.el);
+    const upCost = 25 + (st.magicLv - 1) * 20;
+    document.getElementById('magic-list').innerHTML = `
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">${el.em} ${el.spell} Lv.${st.magicLv}</div>
+          <div class="row-sub">상성(${elInfo(el.strongTo).name})에게 1.5배 피해 · 강화 시 선행 ${upCost} 소모</div>
+        </div>
+        <button type="button" class="pill-btn" id="btn-magic-up" ${st.good < upCost ? 'disabled' : ''}>강화</button>
+      </div>`;
+    document.getElementById('btn-magic-up').onclick = () => {
+      if (st.good < upCost) return;
+      st.good -= upCost; st.magicLv += 1;
+      beep(820, 0.12); save(); renderAll();
+    };
+  }
+
+  function enterLoc(id) {
+    battle = null;
+    switchTab('battle');
+    const area = document.getElementById('scene-area');
+    if (id === 'dorm') {
+      st.hp = st.maxHp; st.mp = st.maxMp; save(); renderHud();
+      beep(520, 0.12);
+      area.innerHTML = `<div class="scene-box">
+        <div class="scene-em">🛏️</div>
+        <div class="scene-nm">포근한 기숙사</div>
+        <div class="scene-txt">푹 쉬고 일어났어요!<br><strong>HP와 MP가 100% 회복</strong>되었습니다.</div>
+      </div><button type="button" class="primary-btn" id="sc-back">지도로 돌아가기</button>`;
+      document.getElementById('sc-back').onclick = () => switchTab('map');
+      return;
+    }
+    if (id === 'principal') {
+      if (st.quest === 0) {
+        st.quest = 1; st.good += 15; st.pin += 60; save(); renderAll();
+        beep(760, 0.12);
+        area.innerHTML = `<div class="scene-box">
+          <div class="scene-em">🧙</div>
+          <div class="scene-nm">교장실</div>
+          <div class="scene-txt">“${st.name}, 루미나 마법학교 입학을 환영하네!<br>먼저 <strong>2층 교실</strong>에서 첫 수업을 듣고 오게.”<br><br>보상: 선행 +15 · 💰 +60핀</div>
+        </div><button type="button" class="primary-btn" id="sc-back">2층 교실 가러 가기</button>`;
+        document.getElementById('sc-back').onclick = () => switchTab('map');
+      } else {
+        const q = currentQuest();
+        area.innerHTML = `<div class="scene-box">
+          <div class="scene-em">🧙</div>
+          <div class="scene-nm">교장실</div>
+          <div class="scene-txt">“지금 임무는 <strong>${q.title}</strong>이라네.<br>힘들면 기숙사에서 쉬고 오게!”</div>
+        </div><button type="button" class="primary-btn" id="sc-back">지도로 돌아가기</button>`;
+        document.getElementById('sc-back').onclick = () => switchTab('map');
+      }
+      return;
+    }
+    if (id === 'classroom') {
+      area.innerHTML = `<div class="scene-box">
+        <div class="scene-em">📚</div>
+        <div class="scene-nm">2층 마법 교실</div>
+        <div class="scene-txt">오늘의 문제!<br><strong>불꽃(🔥) 마법</strong>이 가장 강한 상대 속성은 무엇일까요?</div>
+      </div>
+      <div class="battle-actions">
+        <button type="button" class="b-btn" data-qz="ice">❄️ 얼음</button>
+        <button type="button" class="b-btn" data-qz="earth">🌿 대지</button>
+      </div>`;
+      area.querySelectorAll('[data-qz]').forEach(b => b.onclick = () => {
+        const ok = b.dataset.qz === 'earth';
+        if (ok) {
+          if (st.quest === 1) st.quest = 2;
+          st.good += 20; st.pin += 50; gainExp(25); save(); renderAll(); beep(820, 0.12);
+          area.innerHTML = `<div class="scene-box"><div class="scene-em">🎉</div><div class="scene-nm">정답이에요!</div><div class="scene-txt">불꽃은 대지에 강해요!<br>보상: 선행 +20 · 💰 +50핀 · EXP +25</div></div><button type="button" class="primary-btn" id="sc-back">지도로 돌아가기</button>`;
+        } else {
+          beep(260, 0.12);
+          area.innerHTML = `<div class="scene-box"><div class="scene-em">🤔</div><div class="scene-nm">아쉬워요!</div><div class="scene-txt">힌트: 나무(대지)는 불꽃에 약하답니다. 다시 골라 볼까요?</div></div><button type="button" class="primary-btn" id="sc-retry">다시 풀기</button>`;
+          document.getElementById('sc-retry').onclick = () => enterLoc('classroom');
+          return;
+        }
+        document.getElementById('sc-back').onclick = () => switchTab('map');
+      });
+      return;
+    }
+    if (id === 'forest' || id === 'cave' || id === 'arena') {
+      const eTemplate = id === 'arena'
+        ? ENEMIES.boss
+        : ENEMIES[id][Math.floor(Math.random() * ENEMIES[id].length)];
+      battle = {
+        zone: id,
+        enemy: { ...eTemplate, curHp: eTemplate.hp, sleep: 0 },
+        petCd: 0,
+        logs: [`${eTemplate.em} <strong>${eTemplate.name}</strong>이(가) 나타났다!`]
+      };
+      renderBattle();
+    }
+  }
+
+  function renderBattle() {
+    const area = document.getElementById('scene-area');
+    if (!battle) {
+      area.innerHTML = `<div class="scene-box"><div class="scene-em">🗺️</div><div class="scene-nm">학교 지도에서 출발하세요</div><div class="scene-txt">원하는 장소를 고르면 이곳에서 대화나 전투가 열려요!</div></div><button type="button" class="primary-btn" id="sc-go">지도로 가기</button>`;
+      document.getElementById('sc-go').onclick = () => switchTab('map');
+      return;
+    }
+    const e = battle.enemy;
+    const myEl = elInfo(st.el);
+    const pet = petInfo(st.pet);
+    const hpPct = Math.max(0, Math.min(100, (e.curHp / e.hp) * 100));
+    area.innerHTML = `
+      <div class="enemy-card">
+        <div class="enemy-em ${e.sleep > 0 ? 'sleep' : ''}" id="enemy-em">${e.em}</div>
+        <div class="scene-nm">${e.name} <span style="font-size:13px;color:var(--muted);">(${elInfo(e.el).em})</span>${e.sleep > 0 ? ' 💤' : ''}</div>
+        <div class="bar-track" style="max-width:240px;margin:8px auto 4px;"><div class="bar-fill" style="width:${hpPct}%;background:var(--hp);"></div></div>
+        <div style="font-size:12px;font-weight:800;">HP ${Math.max(0, e.curHp)} / ${e.hp}</div>
+      </div>
+      <div class="battle-log" id="b-log">${battle.logs.slice(-5).map(x => `<div>${x}</div>`).join('')}</div>
+      <div class="battle-actions">
+        <button type="button" class="b-btn" data-ba="atk">⚔️ 기본 공격</button>
+        <button type="button" class="b-btn primary" data-ba="mag" ${st.mp < 12 ? 'disabled' : ''}>${myEl.em} ${myEl.spell} (MP 12)</button>
+        <button type="button" class="b-btn pet" data-ba="pet" ${battle.petCd > 0 ? 'disabled' : ''}>${pet.em} ${battle.petCd > 0 ? `대기 ${battle.petCd}턴` : '펫 스킬'}</button>
+        <button type="button" class="b-btn" data-ba="rest">🛡️ 방어·MP회복</button>
+        <button type="button" class="b-btn" data-ba="pot" ${(st.bag.hpPot || 0) <= 0 ? 'disabled' : ''}>🧪 회복약 (${st.bag.hpPot || 0})</button>
+        <button type="button" class="b-btn" data-ba="run">🏃 도망가기</button>
+      </div>`;
+    area.querySelectorAll('[data-ba]').forEach(b => b.onclick = () => battleTurn(b.dataset.ba));
+  }
+
+  function battleTurn(act) {
+    if (!battle) return;
+    const e = battle.enemy;
+    const myEl = elInfo(st.el);
+    const pet = petInfo(st.pet);
+    let guarding = false;
+    if (act === 'run') { battle = null; switchTab('map'); return; }
+
+    const baseAtk = 16 + st.lv * 4 + st.wandLv * 7;
+    if (act === 'atk') {
+      const dmg = baseAtk + Math.floor(Math.random() * 8);
+      e.curHp -= dmg;
+      battle.logs.push(`⚔️ 지팡이로 공격! <strong>${dmg}</strong> 피해!`);
+      beep(520, 0.08);
+    } else if (act === 'mag') {
+      if (st.mp < 12) return;
+      st.mp -= 12;
+      let mult = myEl.strongTo === e.el ? 1.5 : myEl.weakTo === e.el ? 0.8 : 1.0;
+      const dmg = Math.round((baseAtk * 1.45 + st.magicLv * 9) * mult);
+      e.curHp -= dmg;
+      const note = mult > 1 ? ' (상성 대성공!)' : mult < 1 ? ' (조금 약함)' : '';
+      battle.logs.push(`${myEl.em} ${myEl.spell}! <strong>${dmg}</strong> 피해${note}`);
+      beep(740, 0.1);
+    } else if (act === 'pet') {
+      battle.petCd = 2;
+      if (pet.type === 'sleep') { e.sleep = 2; battle.logs.push(`☁️ ${pet.name}의 자장가! 적이 2턴 동안 잠들었어요!`); }
+      else if (pet.type === 'atk') { const d = Math.round(baseAtk * 1.7); e.curHp -= d; battle.logs.push(`🦊 ${pet.name}의 불씨 응원! <strong>${d}</strong> 피해!`); }
+      else if (pet.type === 'heal') { st.hp = Math.min(st.maxHp, st.hp + 38); battle.logs.push(`🐰 ${pet.name}의 치유 바람! HP +38 회복!`); }
+      else if (pet.type === 'mp') { st.mp = Math.min(st.maxMp, st.mp + 28); st.hp = Math.min(st.maxHp, st.hp + 22); battle.logs.push(`🧚 ${pet.name}의 별빛 축복! HP+22 · MP+28!`); }
+      beep(860, 0.12);
+    } else if (act === 'rest') {
+      guarding = true;
+      st.mp = Math.min(st.maxMp, st.mp + 16);
+      battle.logs.push(`🛡️ 방어 자세로 MP +16 회복!`);
+      beep(460, 0.08);
+    } else if (act === 'pot') {
+      if ((st.bag.hpPot || 0) <= 0) return;
+      st.bag.hpPot -= 1;
+      st.hp = Math.min(st.maxHp, st.hp + 55);
+      battle.logs.push(`🧪 회복약으로 HP +55 회복!`);
+      beep(660, 0.08);
+    }
+
+    if (battle.petCd > 0 && act !== 'pet') battle.petCd -= 1;
+
+    if (e.curHp <= 0) {
+      st.pin += e.pin; st.good += e.good;
+      const lvUp = gainExp(e.exp);
+      if (battle.zone === 'forest') { st.forestWins += 1; if (st.quest === 2 && st.forestWins >= 3) st.quest = 3; }
+      if (battle.zone === 'cave') { st.caveWins += 1; if (st.quest === 3 && st.caveWins >= 2) st.quest = 4; }
+      if (battle.zone === 'arena') { st.bossWin = true; }
+      const z = battle.zone;
+      battle = null;
+      save(); renderAll(); beep(880, 0.15);
+      document.getElementById('scene-area').innerHTML = `<div class="scene-box">
+        <div class="scene-em">${z === 'arena' ? '👑' : '🎉'}</div>
+        <div class="scene-nm">${z === 'arena' ? '최종 시험 합격!' : '전투 승리!'}</div>
+        <div class="scene-txt">💰 +${e.pin}핀 · ✨ 선행 +${e.good} · EXP +${e.exp}${lvUp ? '<br><br><strong>🎊 레벨 업! 능력치 상승 & HP/MP 회복!</strong>' : ''}</div>
+      </div><button type="button" class="primary-btn" id="sc-back">지도로 돌아가기</button>`;
+      document.getElementById('sc-back').onclick = () => switchTab('map');
+      return;
+    }
+
+    if (e.sleep > 0) {
+      e.sleep -= 1;
+      battle.logs.push(`💤 ${e.name}이(가) 쿨쿨 자고 있어요.`);
+    } else {
+      const edmg = Math.max(4, Math.round((e.atk + Math.floor(Math.random() * 5)) * (guarding ? 0.45 : 1)));
+      st.hp = Math.max(0, st.hp - edmg);
+      battle.logs.push(`💥 ${e.name}의 공격! HP -${edmg}`);
+    }
+
+    if (st.hp <= 0) {
+      st.hp = Math.round(st.maxHp * 0.5);
+      battle = null; save(); renderAll(); beep(240, 0.2);
+      document.getElementById('scene-area').innerHTML = `<div class="scene-box">
+        <div class="scene-em">😵</div>
+        <div class="scene-nm">잠시 기절했어요</div>
+        <div class="scene-txt">양호 선생님이 기숙사로 데려다 줬어요. 회복하고 다시 도전해 보세요!</div>
+      </div><button type="button" class="primary-btn" id="sc-back">기숙사에서 회복하기</button>`;
+      document.getElementById('sc-back').onclick = () => enterLoc('dorm');
+      return;
+    }
+
+    save(); renderHud(); renderBattle();
+  }
+
+  function openStartModal() {
+    const eg = document.getElementById('el-grid');
+    eg.innerHTML = ELEMENTS.map(el => `
+      <button type="button" class="el-btn ${el.id === pickedEl ? 'picked' : ''}" data-el="${el.id}">
+        <div style="font-size:28px;">${el.em}</div>
+        <div style="font-size:13px;font-weight:800;margin-top:4px;">${el.name} 반</div>
+      </button>`).join('');
+    eg.querySelectorAll('[data-el]').forEach(b => b.onclick = () => {
+      pickedEl = b.dataset.el;
+      eg.querySelectorAll('.el-btn').forEach(x => x.classList.toggle('picked', x === b));
+    });
+    document.getElementById('modal-start').classList.add('open');
+  }
+
+  function renderAll() {
+    renderHud(); renderMap(); renderBagShop(); renderPetMagic();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
+    if (b.dataset.tab === 'battle') renderBattle();
+    switchTab(b.dataset.tab);
+  });
+  document.getElementById('btn-sound').onclick = () => { soundOn = !soundOn; LS.set('sound', soundOn); renderHud(); };
+  document.getElementById('btn-reset').onclick = () => {
+    st = {
+      name: '루미나 학생', el: 'fire', lv: 1, exp: 0, maxExp: 50,
+      hp: 100, maxHp: 100, mp: 60, maxMp: 60, pin: 150, good: 0,
+      wandLv: 0, magicLv: 1, bag: { hpPot: 2, mpPot: 2 }, pet: 'cloud',
+      quest: 0, forestWins: 0, caveWins: 0, quizDone: false, bossWin: false
+    };
+    battle = null; save(); renderAll(); openStartModal();
+  };
+  document.getElementById('btn-start').onclick = () => {
+    st.el = pickedEl;
+    st.name = document.getElementById('start-name').value.trim() || '루미나 학생';
+    save(); renderAll(); beep(760, 0.12);
+    document.getElementById('modal-start').classList.remove('open');
+  };
+
+  renderAll();
+  if (firstRun) openStartModal();
+})();
+</script>
+</body>
+</html>
