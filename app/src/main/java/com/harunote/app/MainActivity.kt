@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         // 앱에 내장된(assets) 화면 번들의 기본 버전. ota/manifest.json 의 version 과 비교한다.
-        private const val OTA_BUILTIN_VERSION = "2027.01.02.1"
+        private const val OTA_BUILTIN_VERSION = "2027.01.02.2"
         private const val OTA_MANIFEST_URL = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/ota/manifest.json"
         private const val OTA_URL_PREFIX = "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/"
         private const val OTA_PREFS = "harunote_ota"

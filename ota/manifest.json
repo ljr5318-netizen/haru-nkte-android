@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.1",
-  "note": "앱 내 자동 업데이트 첫 버전 (살림노트 메모 · 유튜브 회전 · 5종 게임)",
+  "version": "2027.01.02.2",
+  "note": "뒤로가기로 닫을 때 일정 · 메모 · 일기 자동 저장 추가 💾",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "8697ea59117cf4d776b43d91eb5101326028b4f78705ace73ac1c83c1f79f1b5"
+      "sha256": "5576e6fdd57440aa14b0626a163c57ff90f8a3b2bc9d15095b704d9fb5156226"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",

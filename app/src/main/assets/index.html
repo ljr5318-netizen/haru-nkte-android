@@ -5698,6 +5698,7 @@ html, body { font-family: var(--app-font); }
     document.getElementById('ev-time').disabled = eventAllDay;
     document.getElementById('ev-delete-btn').style.display = ev ? 'inline-flex' : 'none';
     renderColorPicker('ev-colors', eventColor, pickEventColor);
+    evOrigDraft = { title: (ev ? (ev.title || '') : '').trim(), note: (ev ? (ev.note || '') : '').trim() };
     openSheet('sheet-event');
   }
   document.getElementById('btn-add-event').addEventListener('click', () => openEventModal(null));
@@ -5707,9 +5708,9 @@ html, body { font-family: var(--app-font); }
     document.getElementById('ev-time-wrap').style.opacity = eventAllDay ? '.4' : '1';
     document.getElementById('ev-time').disabled = eventAllDay;
   });
-  document.getElementById('ev-save-btn').addEventListener('click', () => {
+  function saveEventFromSheet() {
     const title = document.getElementById('ev-title').value.trim();
-    if (!title) return document.getElementById('ev-title').focus();
+    if (!title) return false;
     const id = editingEventId || uid('ev');
     const date = document.getElementById('ev-date').value || state.selectedDate;
     const item = { id, title, date, time: eventAllDay ? '' : document.getElementById('ev-time').value, allDay: eventAllDay, color: eventColor, note: document.getElementById('ev-note').value.trim() };
@@ -5717,7 +5718,13 @@ html, body { font-family: var(--app-font); }
     localStorage.removeItem('ev_del:' + id);
     state.selectedDate = date;
     const d = parseDateStr(date); state.calYear = d.getFullYear(); state.calMonth = d.getMonth();
-    saveSession(); closeSheet('sheet-event'); renderAll();
+    saveSession();
+    return true;
+  }
+  document.getElementById('ev-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('ev-title').value.trim();
+    if (!title) return document.getElementById('ev-title').focus();
+    if (saveEventFromSheet()) { closeSheet('sheet-event'); renderAll(); }
   });
   document.getElementById('ev-delete-btn').addEventListener('click', () => {
     if (!editingEventId) return;
@@ -7193,18 +7200,25 @@ html, body { font-family: var(--app-font); }
     setSwitch(document.getElementById('memo-pin'), memoPinned);
     document.getElementById('memo-delete-btn').style.display = m ? 'inline-flex' : 'none';
     renderColorPicker('memo-colors', memoColor, pickMemoColor);
+    memoOrigDraft = { title: (m ? (m.title || '') : '').trim(), body: (m ? (m.body || '') : '').trim() };
     openSheet('sheet-memo');
   }
   document.getElementById('btn-add-memo').addEventListener('click', () => openMemoModal(null));
   document.getElementById('memo-pin').addEventListener('click', () => { memoPinned = !memoPinned; setSwitch(document.getElementById('memo-pin'), memoPinned); });
+  function saveMemoFromSheet() {
+    const title = document.getElementById('memo-title').value.trim();
+    const body = document.getElementById('memo-body').value.trim();
+    if (!title && !body) return false;
+    const id = editingMemoId || uid('memo');
+    localStorage.setItem('memo:' + id, JSON.stringify({ id, title: title || body.split('\n')[0].slice(0, 18), body, category: document.getElementById('memo-cat').value, color: memoColor, pinned: memoPinned, updatedAt: today }));
+    localStorage.removeItem('memo_del:' + id);
+    return true;
+  }
   document.getElementById('memo-save-btn').addEventListener('click', () => {
     const title = document.getElementById('memo-title').value.trim();
     const body = document.getElementById('memo-body').value.trim();
     if (!title && !body) return document.getElementById('memo-title').focus();
-    const id = editingMemoId || uid('memo');
-    localStorage.setItem('memo:' + id, JSON.stringify({ id, title: title || body.split('\n')[0].slice(0, 18), body, category: document.getElementById('memo-cat').value, color: memoColor, pinned: memoPinned, updatedAt: today }));
-    localStorage.removeItem('memo_del:' + id);
-    closeSheet('sheet-memo'); renderAll();
+    if (saveMemoFromSheet()) { closeSheet('sheet-memo'); renderAll(); }
   });
   document.getElementById('memo-delete-btn').addEventListener('click', () => {
     if (!editingMemoId) return;
@@ -7376,6 +7390,7 @@ html, body { font-family: var(--app-font); }
     document.getElementById('diary-title').value = entry ? (entry.title || '') : '';
     document.getElementById('diary-body').value = entry ? (entry.body || '') : '';
     document.getElementById('diary-saved-msg').textContent = entry ? '저장된 일기' : '';
+    diaryOrigDraft = { title: entry ? (entry.title || '') : '', body: entry ? (entry.body || '') : '', mood: diaryMood, folder: (document.getElementById('diary-folder') || {}).value || '' };
 
     const moodEl = document.getElementById('diary-moods');
     moodEl.innerHTML = MOODS.map(m => `<button type="button" class="mood-btn ${diaryMood === m ? 'active' : ''}" data-mood="${m}">${m}</button>`).join('');
@@ -7440,17 +7455,24 @@ html, body { font-family: var(--app-font); }
   document.getElementById('diary-prev').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, -1); saveSession(); renderDiary(); });
   document.getElementById('diary-next').addEventListener('click', () => { state.diaryDate = addDays(state.diaryDate, 1); saveSession(); renderDiary(); });
   document.getElementById('diary-go-today').addEventListener('click', () => { state.diaryDate = today; saveSession(); renderDiary(); });
-  document.getElementById('diary-save-btn').addEventListener('click', () => {
+  function saveDiaryFromView() {
     const title = document.getElementById('diary-title').value.trim();
     const body = document.getElementById('diary-body').value.trim();
-    if (!title && !body) return document.getElementById('diary-body').focus();
+    if (!title && !body) return false;
     const folder = document.getElementById('diary-folder').value;
     const diaryPrev = getDiary(state.diaryDate);
     const diaryNext = { date: state.diaryDate, mood: diaryMood, folder, title, body, updatedAt: today };
     if (diaryPrev && typeof diaryPrev.order === 'number') diaryNext.order = diaryPrev.order;
     localStorage.setItem('diary:' + state.diaryDate, JSON.stringify(diaryNext));
     document.getElementById('diary-saved-msg').textContent = '저장했어요!';
-    renderDiary(); renderCalendar();
+    diaryOrigDraft = { title, body, mood: diaryMood, folder };
+    return true;
+  }
+  document.getElementById('diary-save-btn').addEventListener('click', () => {
+    const title = document.getElementById('diary-title').value.trim();
+    const body = document.getElementById('diary-body').value.trim();
+    if (!title && !body) return document.getElementById('diary-body').focus();
+    if (saveDiaryFromView()) { renderDiary(); renderCalendar(); }
   });
 
 
@@ -12513,31 +12535,93 @@ html, body { font-family: var(--app-font); }
     });
     return best ? best.id : null;
   }
+  // ===== 2027-01-02: 뒤로가기로 시트를 닫을 때 작성 중인 내용 자동 저장 =====
+  var evOrigDraft = { title: '', note: '' };
+  var memoOrigDraft = { title: '', body: '' };
+  var diaryOrigDraft = { title: '', body: '', mood: '', folder: '' };
+  var BACK_AUTOSAVE_TOAST = '자동 저장했어요 💾';
+  function autoSaveEventDraft() {
+    const titleEl = document.getElementById('ev-title');
+    const noteEl = document.getElementById('ev-note');
+    if (!titleEl) return false;
+    const title = String(titleEl.value || '').trim();
+    const note = String(noteEl ? noteEl.value : '').trim();
+    if (!title && !note) return false;
+    if (title === evOrigDraft.title && note === evOrigDraft.note) return false;
+    if (!title) return false; // 기존 저장 버튼과 동일: 제목이 있어야 저장
+    return saveEventFromSheet();
+  }
+  function autoSaveMemoDraft() {
+    const titleEl = document.getElementById('memo-title');
+    const bodyEl = document.getElementById('memo-body');
+    if (!titleEl || !bodyEl) return false;
+    const title = String(titleEl.value || '').trim();
+    const body = String(bodyEl.value || '').trim();
+    if (!title && !body) return false;
+    if (title === memoOrigDraft.title && body === memoOrigDraft.body) return false;
+    return saveMemoFromSheet();
+  }
+  function autoSaveDiaryDraft() {
+    const titleEl = document.getElementById('diary-title');
+    const bodyEl = document.getElementById('diary-body');
+    if (!titleEl || !bodyEl) return false;
+    const title = String(titleEl.value || '').trim();
+    const body = String(bodyEl.value || '').trim();
+    if (!title && !body) return false;
+    const folderEl = document.getElementById('diary-folder');
+    const folder = folderEl ? String(folderEl.value || '') : '';
+    const orig = diaryOrigDraft || { title: '', body: '', mood: '', folder: '' };
+    const dirty = title !== orig.title || body !== orig.body || diaryMood !== orig.mood || folder !== orig.folder;
+    if (!dirty) return false;
+    return saveDiaryFromView();
+  }
+  function autoSaveSheetBeforeClose(id) {
+    if (id === 'sheet-event') return autoSaveEventDraft();
+    if (id === 'sheet-memo') return autoSaveMemoDraft();
+    if (id === 'sheet-diary') return autoSaveDiaryDraft();
+    return false;
+  }
+  function autoSaveDiaryBeforeLeaving() {
+    if (state.tab !== 'diary') return false;
+    return autoSaveDiaryDraft();
+  }
   function hnHandleBack() {
     // 1) 게임 플레이어/오버레이
     const gp = document.getElementById('sheet-game-player');
     if (gp && gp.classList.contains('open')) { closeGamePlayer(); return true; }
-    // 2) 열려 있는 모달/시트 중 최상단
+    // 2) 열려 있는 모달/시트 중 최상단 — 작성 중 내용이 있으면 먼저 자동 저장
     const topId = topOpenBackdropId();
     if (topId) {
       if (topId === 'sheet-game-player') { closeGamePlayer(); return true; }
+      let autoSaved = false;
+      try { autoSaved = autoSaveSheetBeforeClose(topId); } catch (_) { autoSaved = false; }
       closeSheet(topId);
+      if (autoSaved) {
+        try { renderAll(); } catch (_) {}
+        showToast(BACK_AUTOSAVE_TOAST);
+      }
       return true;
     }
     // 3) 체크 중첩 폴더 등 내부 하위 경로
     if (state.tab === 'checklist' && chkInDetail) { chkGoBack(); return true; }
-    // 4) 이전 탭 기록
+    // 4) 이전 탭 기록 — 일기 탭을 떠나기 전에 쓰던 일기가 있으면 자동 저장
     if (tabHistory.length) {
       const prev = tabHistory.pop();
+      let diarySaved = false;
+      try { diarySaved = autoSaveDiaryBeforeLeaving(); } catch (_) { diarySaved = false; }
       tabNavFromBack = true;
       switchTab(prev);
+      if (diarySaved) showToast(BACK_AUTOSAVE_TOAST);
       return true;
     }
     // 5) 홈(첫 표시 탭)이 아니면 홈으로
     const homeTab = resolveValidTab('home');
     if (state.tab !== homeTab) {
+      let diarySaved = false;
+      try { diarySaved = autoSaveDiaryBeforeLeaving(); } catch (_) { diarySaved = false; }
       tabNavFromBack = true;
       switchTab(homeTab);
+      if (diarySaved) showToast(BACK_AUTOSAVE_TOAST);
       return true;
     }
     return false;
