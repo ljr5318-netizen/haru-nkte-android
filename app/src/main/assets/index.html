@@ -1157,8 +1157,11 @@ button, input, textarea, select {
 .dday-count.is-past { color: var(--quiet); }
 
 /* D-Day folder chips & badges (2027-01-02) */
-.dday-folder-bar { display: flex; align-items: flex-start; gap: 8px; }
-.dday-folder-bar .chip-row { flex: 1; min-width: 0; margin-bottom: 12px; }
+/* 2027-01-02 v2027.01.02.6: 폴더 칩 줄(전체 폭 · 가로 스크롤)과 슬림 액션 바(아래 줄 우측 정렬) 분리 — 어떤 칩도 버튼에 가려지지 않음 */
+.dday-folder-bar { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 12px; }
+.dday-folder-bar .chip-row { flex: 0 0 auto; width: 100%; min-width: 0; margin-bottom: 0; padding-bottom: 6px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dday-folder-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; padding: 1px 0 0; }
+.dday-folder-actions .chip { height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; flex-shrink: 0; white-space: nowrap; background: var(--fill-strong); color: var(--text); }
 .dd-folder-manage { background: var(--fill-strong); color: var(--text); white-space: nowrap; flex-shrink: 0; }
 .dd-chip-cnt { font-size: 11px; opacity: .72; font-weight: 700; margin-left: 2px; }
 .dd-folder-badge { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--fill-strong); color: var(--text); margin-right: 6px; vertical-align: 1px; }
@@ -1356,6 +1359,9 @@ button, input, textarea, select {
 .dd-reorder-mode .dday-open-btn { pointer-events: none; }
 .dd-reorder-mode .dday-row { cursor: grab; }
 .dd-reorder-mode .ord-pair-wrap { display: none; }
+/* 기념일 카드 ▲/▼: 평소 숨김 · ↕ 순서 편집 모드에서만 표시 (인라인 flex 를 덮어쓰려면 !important) */
+#dday-list .dday-row > .ord-pair-wrap { display: none !important; }
+#dday-list.dd-reorder-mode .dday-row > .ord-pair-wrap { display: flex !important; }
 .dd-drag-handle { width: 30px; height: 40px; }
 .hb-drag-handle { display: none; width: 28px; height: 28px; font-size: 17px; border-radius: 8px; letter-spacing: -1px; }
 #habit-list.order-edit .hb-drag-handle { display: inline-flex; }
@@ -3348,6 +3354,28 @@ html, body { font-family: var(--app-font); }
 @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .cal-exp-guide { background: rgb(var(--accent-rgb) / .18); } }
 :root[data-mode="dark"] .cal-exp-guide { background: rgb(var(--accent-rgb) / .18); }
 
+/* ===== 2027-01-02 v2027.01.02.6: 부산 날씨 (달력 칸 이모지 · 선택일 배지) ===== */
+.day-cell { position: relative; }
+.day-weather { position: absolute; top: 5px; right: 3px; font-size: 10px; line-height: 1; pointer-events: none; }
+.cal-selected-weather { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: -2px 0 10px; padding: 5px 11px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+.cal-selected-weather[hidden] { display: none !important; }
+
+/* ===== 2027-01-02 v2027.01.02.6: 캘린더 월별 교훈(헤더 알약) · 목표(달력 위 배너) + 편집 시트 ===== */
+.cal-lesson-pill { flex: 0 1 auto; min-width: 0; max-width: 40%; height: 32px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--fill-strong); background: var(--fill); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; overflow: hidden; }
+.cal-lesson-pill.has, .cal-goal-banner.has { border-color: var(--accent); background: var(--hr-accent-soft); }
+.cal-lesson-ic { flex-shrink: 0; font-size: 13px; line-height: 1; }
+.cal-lesson-pill-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.cal-goal-banner { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; height: 34px; padding: 0 12px; margin-bottom: 9px; border-radius: 999px; border: 1.5px solid var(--fill-strong); background: var(--fill); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden; }
+.cal-goal-banner-ic { flex-shrink: 0; font-size: 14px; line-height: 1; }
+.cal-goal-banner-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-note-row { margin-bottom: 14px; }
+.cal-note-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.cal-note-label { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+.cal-note-status { font-size: 11.5px; font-weight: 800; color: var(--accent-ink); opacity: 0; transition: opacity .18s ease; }
+.cal-note-status.show { opacity: 1; }
+.cal-note-input { display: block; min-height: 58px; max-height: 220px; height: 58px; resize: none; overflow-y: auto; font-size: 14px; line-height: 1.5; background: var(--fill); color: var(--text); border-radius: var(--radius-part); }
+.cal-note-input::placeholder { color: var(--faint); }
+
 /* ===== 2027-01-02: 식단 👯 F · 경조사 — 누구랑 / 누가 결제 / 누구 경조사 · 종류 ===== */
 .meal-friend-panel, .meal-event-panel, .meal-meeting-panel { display: grid; grid-template-rows: 0fr; opacity: 0; margin-bottom: 0; overflow: hidden; pointer-events: none; transition: grid-template-rows .24s ease, opacity .18s ease, margin-bottom .24s ease; }
 .meal-friend-panel.open, .meal-event-panel.open, .meal-meeting-panel.open { grid-template-rows: 1fr; opacity: 1; margin-bottom: 14px; pointer-events: auto; }
@@ -3359,6 +3387,11 @@ html, body { font-family: var(--app-font); }
 .meal-paid-pills { display: flex; flex-wrap: wrap; gap: 7px; }
 .meal-paid-pill { height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--fill-strong); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
 .meal-paid-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.meal-paid-input { margin-top: 7px; }
+.meal-paid-amount { display: grid; grid-template-rows: 0fr; opacity: 0; overflow: hidden; pointer-events: none; transition: grid-template-rows .2s ease, opacity .16s ease; }
+.meal-paid-amount.open { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; }
+.meal-paid-amount-inner { min-height: 0; overflow: hidden; padding: 1px 1px 2px; }
+.meal-paid-amount .input { margin-top: 6px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) .meal-friend-chip.active,
   :root:not([data-mode="light"]) .meal-paid-pill.active { background: rgb(var(--accent-rgb) / .24); color: var(--accent-ink); }
@@ -3516,7 +3549,9 @@ html, body { font-family: var(--app-font); }
           <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
         </button>
         <button class="btn small cal-export-btn" id="btn-cal-export" type="button" aria-label="캘린더 .ics 내보내기">📤 .ics</button>
+        <button class="cal-lesson-pill" id="cal-lesson-pill" type="button" aria-label="이번 달 교훈 적기"><span class="cal-lesson-ic" aria-hidden="true">💡</span><span class="cal-lesson-pill-text" id="cal-lesson-pill-text">교훈 적기</span></button>
       </div>
+      <button type="button" class="cal-goal-banner" id="cal-goal-banner" aria-label="이번 달 목표 적기"><span class="cal-goal-banner-ic" aria-hidden="true">🎯</span><span class="cal-goal-banner-text" id="cal-goal-banner-text">이번 달 목표: 이번 달 목표 적기</span></button>
       <div class="weekdays">
         <div class="weekday sun">일</div>
         <div class="weekday">월</div>
@@ -3549,6 +3584,7 @@ html, body { font-family: var(--app-font); }
         <h2 class="section-title" id="selected-date-title">선택한 날 일정</h2>
         <span class="section-count" id="selected-date-count"></span>
       </div>
+      <div class="cal-selected-weather" id="selected-date-weather" hidden></div>
       <div id="selected-events-list"></div>
     </div>
   </section>
@@ -4090,8 +4126,10 @@ html, body { font-family: var(--app-font); }
     </div>
     <div class="dday-folder-bar">
       <div class="chip-row" id="dday-chips"></div>
-      <button type="button" class="chip dd-folder-manage" id="dday-folder-manage-btn">📁 관리</button>
-      <button type="button" class="chip dd-order-btn" id="dday-order-btn" aria-pressed="false">↕ 순서 편집</button>
+      <div class="dday-folder-actions">
+        <button type="button" class="chip dd-folder-manage" id="dday-folder-manage-btn">📁 관리</button>
+        <button type="button" class="chip dd-order-btn" id="dday-order-btn" aria-pressed="false">↕ 순서 편집</button>
+      </div>
     </div>
     <div class="dday-list" id="dday-list"></div>
   </section>
@@ -4725,6 +4763,33 @@ html, body { font-family: var(--app-font); }
   </div>
 </div>
 
+<!-- CALENDAR MONTHLY GOAL · LESSON SHEET (2027-01-02 v2027.01.02.6) -->
+<div class="backdrop" id="sheet-cal-monthly-note" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="이번 달 목표 · 교훈">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-cal-monthly-note-title">🎯💡 이번 달 목표 · 교훈</h2>
+      <button class="icon-btn" data-close="sheet-cal-monthly-note" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="cal-note-row">
+      <div class="cal-note-label-row">
+        <label class="cal-note-label" for="cal-goal-input">🎯 이번 달 목표</label>
+        <span class="cal-note-status" id="cal-goal-status" aria-live="polite"></span>
+      </div>
+      <textarea class="textarea cal-note-input" id="cal-goal-input" rows="3" placeholder="이번 달에 이루고 싶은 목표를 적어 보세요 🎯"></textarea>
+    </div>
+    <div class="cal-note-row">
+      <div class="cal-note-label-row">
+        <label class="cal-note-label" for="cal-lesson-input">💡 이번 달 교훈</label>
+        <span class="cal-note-status" id="cal-lesson-status" aria-live="polite"></span>
+      </div>
+      <textarea class="textarea cal-note-input" id="cal-lesson-input" rows="3" placeholder="이번 달을 돌아보며 남기고 싶은 교훈을 적어 보세요 ✨"></textarea>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn primary" id="cal-note-done-btn" type="button" style="flex:1;">완료</button>
+    </div>
+  </div>
+</div>
+
 <!-- GLOBAL SEARCH SHEET -->
 <div class="backdrop" id="sheet-global-search" aria-hidden="true">
   <div class="sheet gs-sheet" role="dialog" aria-modal="true" aria-label="통합 검색">
@@ -5009,6 +5074,13 @@ html, body { font-family: var(--app-font); }
         <div class="meal-friend-chips" id="meal-friend-chips" role="group" aria-label="빠른 선택 — 누구랑"></div>
         <span class="field-label meal-paid-label">누가 결제했어요?</span>
         <div class="meal-paid-pills" id="meal-paid-pills" role="group" aria-label="결제한 사람"></div>
+        <input class="input meal-paid-input" id="meal-paid-by-input" type="text" placeholder="직접 입력 (예: 민수, 엄마)" maxlength="24" autocomplete="off">
+        <div class="meal-paid-amount" id="meal-paid-amount-wrap" aria-hidden="true">
+          <div class="meal-paid-amount-inner">
+            <label class="field-label meal-paid-label" for="meal-paid-amount">결제 금액</label>
+            <input class="input" id="meal-paid-amount" type="text" inputmode="numeric" placeholder="예: 35000 (원)" maxlength="11" autocomplete="off">
+          </div>
+        </div>
       </div>
     </div>
     <div class="field meal-event-panel" id="meal-event-panel" aria-hidden="true">
@@ -5761,10 +5833,165 @@ html, body { font-family: var(--app-font); }
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(b.dataset.color)));
   }
 
+  // ===== 2027-01-02 v2027.01.02.6: 부산 날씨 (Open-Meteo 무료 · 3시간 캐시 · 실패 시 조용히 숨김) =====
+  const BUSAN_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.1796&longitude=129.0756&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&past_days=30&forecast_days=16';
+  const BUSAN_WEATHER_CACHE_KEY = 'hn:busan_weather_cache';
+  const BUSAN_WEATHER_TTL_MS = 3 * 60 * 60 * 1000;
+  var busanWeatherDays = null;
+  var busanWeatherFetchedAt = 0;
+  function busanWeatherInfo(code) {
+    const c = Number(code);
+    if (!Number.isFinite(c)) return null;
+    if (c === 0) return { emoji: '☀️', label: '맑음' };
+    if (c === 1 || c === 2) return { emoji: '🌤️', label: '대체로 맑음' };
+    if (c === 3) return { emoji: '☁️', label: '흐림' };
+    if (c === 45 || c === 48) return { emoji: '🌫️', label: '안개' };
+    if (c >= 51 && c <= 57) return { emoji: '🌦️', label: '이슬비' };
+    if (c >= 61 && c <= 67) return { emoji: '🌧️', label: '비' };
+    if (c >= 71 && c <= 77) return { emoji: '🌨️', label: '눈' };
+    if (c >= 80 && c <= 82) return { emoji: '🌦️', label: '소나기' };
+    if (c === 85 || c === 86) return { emoji: '🌨️', label: '눈' };
+    if (c >= 95 && c <= 99) return { emoji: '⛈️', label: '뇌우' };
+    return null;
+  }
+  function loadBusanWeatherFromCache() {
+    try {
+      const raw = localStorage.getItem(BUSAN_WEATHER_CACHE_KEY);
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object' && obj.days && typeof obj.days === 'object') {
+        busanWeatherDays = obj.days;
+        busanWeatherFetchedAt = Number(obj.fetchedAt) || 0;
+      }
+    } catch (_) {}
+  }
+  function getBusanWeatherDay(ds) {
+    if (busanWeatherDays === null) loadBusanWeatherFromCache();
+    if (!busanWeatherDays || !ds) return null;
+    const w = busanWeatherDays[ds];
+    if (!w || !w.emoji) return null;
+    return w;
+  }
+  function formatBusanWeatherBadge(w) {
+    if (!w) return '';
+    const parts = [`${w.emoji} 부산 ${w.label || ''}`.trim()];
+    if (w.tmax !== null && w.tmax !== undefined && w.tmin !== null && w.tmin !== undefined) parts.push(`${w.tmax}°/${w.tmin}°`);
+    else if (w.tmax !== null && w.tmax !== undefined) parts.push(`${w.tmax}°`);
+    if (w.pop !== null && w.pop !== undefined) parts.push(`강수 ${w.pop}%`);
+    return parts.join(' · ');
+  }
+  function buildBusanWeatherDays(data) {
+    const days = {};
+    const d = data && data.daily;
+    if (!d || !Array.isArray(d.time)) return days;
+    for (let i = 0; i < d.time.length; i++) {
+      const ds = String(d.time[i] || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) continue;
+      const codeVal = Array.isArray(d.weather_code) ? d.weather_code[i] : null;
+      const info = busanWeatherInfo(codeVal);
+      if (!info) continue;
+      const tmax = Array.isArray(d.temperature_2m_max) ? Number(d.temperature_2m_max[i]) : NaN;
+      const tmin = Array.isArray(d.temperature_2m_min) ? Number(d.temperature_2m_min[i]) : NaN;
+      const pop = Array.isArray(d.precipitation_probability_max) ? Number(d.precipitation_probability_max[i]) : NaN;
+      days[ds] = {
+        code: Number(codeVal),
+        emoji: info.emoji,
+        label: info.label,
+        tmax: Number.isFinite(tmax) ? Math.round(tmax) : null,
+        tmin: Number.isFinite(tmin) ? Math.round(tmin) : null,
+        pop: Number.isFinite(pop) ? Math.round(pop) : null
+      };
+    }
+    return days;
+  }
+  function saveBusanWeatherDays(days) {
+    try {
+      busanWeatherDays = days;
+      busanWeatherFetchedAt = Date.now();
+      localStorage.setItem(BUSAN_WEATHER_CACHE_KEY, JSON.stringify({ fetchedAt: busanWeatherFetchedAt, days }));
+    } catch (_) {}
+  }
+  function fetchBusanWeather(force) {
+    try {
+      const now = Date.now();
+      if (!force && busanWeatherDays && busanWeatherFetchedAt && (now - busanWeatherFetchedAt) < BUSAN_WEATHER_TTL_MS) return Promise.resolve(false);
+      if (typeof fetch !== 'function') return Promise.resolve(false);
+      return fetch(BUSAN_WEATHER_URL).then(r => (r && typeof r.json === 'function') ? r.json() : null).then(data => {
+        const days = buildBusanWeatherDays(data);
+        if (!days || !Object.keys(days).length) return false;
+        saveBusanWeatherDays(days);
+        try { if (state.tab === 'calendar') renderCalendar(); } catch (_) {}
+        return true;
+      }).catch(() => false);
+    } catch (_) { return Promise.resolve(false); }
+  }
+
+  // ===== 2027-01-02 v2027.01.02.6: 캘린더 월별 목표(hn:cal_goal:YYYY-MM) · 교훈(hn:cal_lesson:YYYY-MM) =====
+  function calNoteMonthKey() { return `${state.calYear}-${pad(state.calMonth + 1)}`; }
+  function calNoteKey(kind, ym) { return `hn:cal_${kind}:${ym}`; }
+  function getCalNote(kind, ym) { try { return localStorage.getItem(calNoteKey(kind, ym)) || ''; } catch (_) { return ''; } }
+  function saveCalNote(kind, ym, val) {
+    try {
+      if (String(val || '').trim()) localStorage.setItem(calNoteKey(kind, ym), val);
+      else localStorage.removeItem(calNoteKey(kind, ym));
+    } catch (_) {}
+  }
+  function autoSizeCalNote(inp) {
+    if (!inp) return;
+    try {
+      inp.style.height = 'auto';
+      const h = Math.min(Math.max(Number(inp.scrollHeight) || 0, 58), 220);
+      inp.style.height = h + 'px';
+    } catch (_) {}
+  }
+  function calNotePreview(text) { return String(text || '').replace(/\s+/g, ' ').trim(); }
+  function renderCalNotes(force) {
+    const ym = calNoteMonthKey();
+    const label = `${state.calYear}년 ${state.calMonth + 1}월`;
+    const goalText = calNotePreview(getCalNote('goal', ym));
+    const lessonText = calNotePreview(getCalNote('lesson', ym));
+    const pill = document.getElementById('cal-lesson-pill');
+    const pillTxt = document.getElementById('cal-lesson-pill-text');
+    if (pillTxt) pillTxt.textContent = lessonText || '교훈 적기';
+    if (pill) {
+      pill.classList.toggle('has', !!lessonText);
+      pill.setAttribute('aria-label', `${label} 교훈 ${lessonText ? '수정' : '적기'}`);
+    }
+    const banner = document.getElementById('cal-goal-banner');
+    const bannerTxt = document.getElementById('cal-goal-banner-text');
+    if (bannerTxt) bannerTxt.textContent = `이번 달 목표: ${goalText || '이번 달 목표 적기'}`;
+    if (banner) {
+      banner.classList.toggle('has', !!goalText);
+      banner.setAttribute('aria-label', `${label} 목표 ${goalText ? '수정' : '적기'}`);
+    }
+    const sheetTitle = document.getElementById('sheet-cal-monthly-note-title');
+    if (sheetTitle) sheetTitle.textContent = `🎯💡 ${label} 목표 · 교훈`;
+    [['goal', 'cal-goal-input', 'cal-goal-status'], ['lesson', 'cal-lesson-input', 'cal-lesson-status']].forEach(([kind, inpId, stId]) => {
+      const inp = document.getElementById(inpId);
+      if (inp && (inp.dataset.ym !== ym || force)) {
+        inp.value = getCalNote(kind, ym);
+        inp.dataset.ym = ym;
+        autoSizeCalNote(inp);
+      }
+      const st = document.getElementById(stId);
+      if (st && st.dataset.ym !== ym) {
+        st.textContent = '';
+        st.classList.remove('show');
+        st.dataset.ym = ym;
+      }
+    });
+  }
+  function openCalMonthlyNote() {
+    renderCalNotes(true);
+    openSheet('sheet-cal-monthly-note');
+    const gi = document.getElementById('cal-goal-input');
+    if (gi) { try { gi.focus(); } catch (_) {} }
+  }
   // CALENDAR
   function renderCalendar() {
     document.getElementById('cal-today-sub').textContent = `오늘 ${formatDateKo(today)}`;
     document.getElementById('cal-month-label').textContent = `${state.calYear}년 ${state.calMonth + 1}월`;
+    renderCalNotes();
 
     const events = getEvents();
     const byDate = {};
@@ -5791,9 +6018,12 @@ html, body { font-family: var(--app-font); }
       const dayEvs = [...dayDds, ...(byDate[ds] || [])];
       let bars = dayEvs.slice(0, 4).map(ev => `<div class="day-pill c-${esc(ev.color || 'blue')}">${esc(ev.title)}</div>`).join('');
       if (dayEvs.length > 4) bars += `<div class="day-more">+${dayEvs.length - 4}</div>`;
+      const dayWeather = getBusanWeatherDay(ds);
+      const weatherHtml = dayWeather ? `<span class="day-weather" data-weather-code="${esc(String(dayWeather.code))}" aria-label="부산 ${esc(dayWeather.label)}" title="부산 ${esc(dayWeather.label)}">${esc(dayWeather.emoji)}</span>` : '';
       cells.push(`
         <button type="button" class="day-cell ${d.getMonth() !== state.calMonth ? 'outside' : ''} ${dow===0?'sun':''} ${dow===6?'sat':''} ${ds===today?'today':''} ${ds===state.selectedDate?'selected':''}" data-date="${ds}">
           <span class="day-num">${d.getDate()}</span>
+          ${weatherHtml}
           <div class="day-bars">${bars}</div>
         </button>
       `);
@@ -5823,6 +6053,14 @@ html, body { font-family: var(--app-font); }
     document.getElementById('qt-rt').textContent = rts.length ? `${Math.round(rDone / rts.length * 100)}%` : '-';
     const dEntry = getDiary(today);
     document.getElementById('qt-diary').textContent = dEntry ? (dEntry.mood || '작성됨') : '미작성';
+
+    // Selected date weather badge (2027-01-02 v2027.01.02.6)
+    const selWeatherEl = document.getElementById('selected-date-weather');
+    if (selWeatherEl) {
+      const selWeatherTxt = formatBusanWeatherBadge(getBusanWeatherDay(state.selectedDate));
+      selWeatherEl.textContent = selWeatherTxt;
+      selWeatherEl.hidden = !selWeatherTxt;
+    }
 
     // Selected date events + anniversaries
     const selDds = getDdaysForDate(state.selectedDate);
@@ -5869,6 +6107,31 @@ html, body { font-family: var(--app-font); }
   document.getElementById('btn-prev-month').addEventListener('click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
   document.getElementById('btn-next-month').addEventListener('click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
   document.getElementById('btn-go-today').addEventListener('click', () => { const d = parseDateStr(today); state.calYear = d.getFullYear(); state.calMonth = d.getMonth(); state.selectedDate = today; saveSession(); renderCalendar(); });
+  [['goal', 'cal-goal-input', 'cal-goal-status'], ['lesson', 'cal-lesson-input', 'cal-lesson-status']].forEach(([kind, inpId, stId]) => {
+    const inp = document.getElementById(inpId);
+    if (!inp) return;
+    const onEdit = () => {
+      const ym = inp.dataset.ym || calNoteMonthKey();
+      saveCalNote(kind, ym, inp.value);
+      autoSizeCalNote(inp);
+      renderCalNotes();
+      const st = document.getElementById(stId);
+      if (st) {
+        st.textContent = '저장됨';
+        st.classList.add('show');
+        clearTimeout(st._saveT);
+        st._saveT = setTimeout(() => { st.textContent = ''; st.classList.remove('show'); }, 1600);
+      }
+    };
+    inp.addEventListener('input', onEdit);
+    inp.addEventListener('change', onEdit);
+  });
+  const calLessonPillBtn = document.getElementById('cal-lesson-pill');
+  if (calLessonPillBtn) calLessonPillBtn.addEventListener('click', openCalMonthlyNote);
+  const calGoalBannerBtn = document.getElementById('cal-goal-banner');
+  if (calGoalBannerBtn) calGoalBannerBtn.addEventListener('click', openCalMonthlyNote);
+  const calNoteDoneBtn = document.getElementById('cal-note-done-btn');
+  if (calNoteDoneBtn) calNoteDoneBtn.addEventListener('click', () => closeSheet('sheet-cal-monthly-note'));
 
   function pickEventColor(c) { eventColor = c; renderColorPicker('ev-colors', eventColor, pickEventColor); }
   function openEventModal(ev) {
@@ -10336,28 +10599,49 @@ html, body { font-family: var(--app-font); }
   var mealEditWho = 'together';
   var mealEditPhoto = '';
   // ===== 2027-01-02: 식단 👯 F — 누구랑 먹었는지(friendName) · 누가 결제(paidBy) / 경조사 — 누구 경조사(eventPerson) · 종류(eventType) / 모임 — meetingGroup =====
-  const MEAL_PAID_LIST = [
-    { key: 'r', label: 'R' },
-    { key: 'k', label: 'K' },
-    { key: 'friend', label: '친구' },
-    { key: 'dutch', label: '더치페이' }
-  ];
+  // 2027-01-02 v2027.01.02.6: 결제자 기본 칩 8개 + 직접 입력 · 이력 자동 칩 · R/K/R컾 결제 금액(paidAmount)
+  const MEAL_PAID_DEFAULT_CHIPS = ['R컾', 'K컾', 'J컾', '최오빠', 'R', 'K', '친구', '더치페이'];
+  const MEAL_PAID_LEGACY_MAP = { r: 'R', k: 'K', friend: '친구', dutch: '더치페이' };
+  const MEAL_PAID_AMOUNT_KEYS = ['R', 'K', 'R컾'];
   const MEAL_EVENT_TYPES = ['결혼', '장례', '돌잔치', '생일', '기타'];
   const MEAL_PERSON_DEFAULT_CHIPS = ['R컾', 'K컾', 'J컾', '최오빠'];
   const MEAL_MEETING_DEFAULT_CHIPS = ['R컾', 'K컾', 'J컾', '최오빠', '친구', '직장', '가족'];
   var mealEditFriendName = '';
   var mealEditPaidBy = '';
+  var mealEditPaidAmount = '';
   var mealEditEventPerson = '';
   var mealEditEventType = '';
   var mealEditMeetingGroup = '';
+  // 기존 저장 키(r/k/friend/dutch)와 새 라벨 문자열 모두 라벨로 정규화 · 직접 입력한 이름은 그대로 유지
   function mealPaidOf(m) {
-    const v = m && m.paidBy;
-    return MEAL_PAID_LIST.some(p => p.key === v) ? v : '';
+    const raw = String((m && m.paidBy) || '').trim();
+    if (!raw) return '';
+    const low = raw.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(MEAL_PAID_LEGACY_MAP, low)) return MEAL_PAID_LEGACY_MAP[low];
+    return raw;
   }
   function mealPaidText(key) {
-    const def = MEAL_PAID_LIST.find(p => p.key === key);
-    if (!def) return '';
-    return def.key === 'dutch' ? '더치페이' : (def.label + ' 결제');
+    const v = mealPaidOf({ paidBy: key });
+    if (!v) return '';
+    return v === '더치페이' ? '더치페이' : (v + ' 결제');
+  }
+  // 결제 금액 입력칸: R · K · R컾 일 때만 표시
+  function mealPaidShowsAmount(key) {
+    return MEAL_PAID_AMOUNT_KEYS.indexOf(mealPaidOf({ paidBy: key })) >= 0;
+  }
+  function mealPaidAmountParse(v) {
+    if (typeof v === 'number') return (Number.isFinite(v) && v > 0) ? Math.floor(v) : '';
+    const digits = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    const n = parseInt(digits, 10);
+    return n > 0 ? n : '';
+  }
+  function mealPaidAmountOf(m) {
+    const v = mealPaidAmountParse(m && m.paidAmount);
+    return v === '' ? 0 : v;
+  }
+  function formatMealPaidAmount(n) {
+    return String(Math.floor(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
   function mealEventTypeOf(m) {
     const v = m && m.eventType;
@@ -10366,16 +10650,17 @@ html, body { font-family: var(--app-font); }
   function mealEventPersonOf(m) { return String((m && m.eventPerson) || '').trim(); }
   function mealMeetingGroupOf(m) { return String((m && m.meetingGroup) || '').trim(); }
   // 기본 칩 + 이전에 입력했던 이름(최근순 · 중복 제거 · 최대 8명 추가)
-  function getMealPersonChips(field, defaults) {
+  function getMealPersonChips(field, defaults, mapFn) {
     const base = Array.isArray(defaults) ? defaults : MEAL_PERSON_DEFAULT_CHIPS;
+    const pick = mapFn || (m => String((m && m[field]) || '').trim());
     const seen = new Set();
     const out = [];
     base.forEach(n => { const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(n); } });
-    const list = getMeals().filter(m => m && String(m[field] || '').trim())
+    const list = getMeals().filter(m => m && pick(m))
       .sort((a, b) => (String(b.updatedAt || b.date || '') + '|' + String(b.time || '')).localeCompare(String(a.updatedAt || a.date || '') + '|' + String(a.time || '')));
     let extra = 0;
     for (const m of list) {
-      const n = String(m[field] || '').trim();
+      const n = pick(m);
       const k = n.toLowerCase();
       if (!n || seen.has(k)) continue;
       seen.add(k); out.push(n); extra++;
@@ -10386,6 +10671,7 @@ html, body { font-family: var(--app-font); }
   function getMealFriendNames() { return getMealPersonChips('friendName'); }
   function getMealEventPersons() { return getMealPersonChips('eventPerson'); }
   function getMealMeetingGroups() { return getMealPersonChips('meetingGroup', MEAL_MEETING_DEFAULT_CHIPS); }
+  function getMealPaidNames() { return getMealPersonChips('paidBy', MEAL_PAID_DEFAULT_CHIPS, mealPaidOf); }
   function renderMealFriendPanel() {
     const panel = document.getElementById('meal-friend-panel');
     if (!panel) return;
@@ -10394,12 +10680,28 @@ html, body { font-family: var(--app-font); }
     panel.setAttribute('aria-hidden', show ? 'false' : 'true');
     const pills = document.getElementById('meal-paid-pills');
     if (pills) {
-      pills.innerHTML = MEAL_PAID_LIST.map(p => `<button type="button" class="meal-paid-pill${mealEditPaidBy === p.key ? ' active' : ''}" data-meal-paid="${p.key}" aria-pressed="${mealEditPaidBy === p.key ? 'true' : 'false'}">${p.label}</button>`).join('');
+      const paidNames = getMealPaidNames();
+      const curPaid = String(mealEditPaidBy || '').trim().toLowerCase();
+      pills.innerHTML = paidNames.map(n => {
+        const on = !!curPaid && curPaid === n.toLowerCase();
+        return `<button type="button" class="meal-paid-pill${on ? ' active' : ''}" data-meal-paid="${esc(n)}" aria-pressed="${on ? 'true' : 'false'}">${esc(n)}</button>`;
+      }).join('');
       pills.querySelectorAll('[data-meal-paid]').forEach(b => b.addEventListener('click', () => {
-        mealEditPaidBy = mealEditPaidBy === b.dataset.mealPaid ? '' : b.dataset.mealPaid;
+        const val = b.dataset.mealPaid;
+        mealEditPaidBy = String(mealEditPaidBy || '').trim().toLowerCase() === val.toLowerCase() ? '' : val;
         renderMealFriendPanel();
       }));
     }
+    const paidInp = document.getElementById('meal-paid-by-input');
+    if (paidInp) paidInp.value = mealEditPaidBy || '';
+    const amtWrap = document.getElementById('meal-paid-amount-wrap');
+    const showAmt = mealPaidShowsAmount(mealEditPaidBy);
+    if (amtWrap) {
+      amtWrap.classList.toggle('open', showAmt);
+      amtWrap.setAttribute('aria-hidden', showAmt ? 'false' : 'true');
+    }
+    const amtInp = document.getElementById('meal-paid-amount');
+    if (amtInp) amtInp.value = Number(mealEditPaidAmount) > 0 ? formatMealPaidAmount(mealEditPaidAmount) : '';
     const chips = document.getElementById('meal-friend-chips');
     if (chips) {
       const names = getMealFriendNames();
@@ -10482,7 +10784,11 @@ html, body { font-family: var(--app-font); }
       const fn = String(m.friendName || '').trim();
       if (fn) tags.push(`<span class="meal-rec-tag meal-friend-tag">👯 F · ${esc(fn)}</span>`);
       const pb = mealPaidOf(m);
-      if (pb) tags.push(`<span class="meal-rec-tag meal-paid-tag">💳 ${esc(mealPaidText(pb))}</span>`);
+      if (pb) {
+        const amt = mealPaidAmountOf(m);
+        const paidTxt = mealPaidText(pb) + (amt > 0 ? ` · ${formatMealPaidAmount(amt)}원` : '');
+        tags.push(`<span class="meal-rec-tag meal-paid-tag">💳 ${esc(paidTxt)}</span>`);
+      }
     }
     if (slotKey === 'gathering') {
       const mg = mealMeetingGroupOf(m);
@@ -10606,6 +10912,7 @@ html, body { font-family: var(--app-font); }
     mealEditWho = rec ? mealWhoOf(rec) : 'together';
     mealEditFriendName = (rec && mealWhoOf(rec) === 'friend') ? String(rec.friendName || '') : '';
     mealEditPaidBy = (rec && mealWhoOf(rec) === 'friend') ? mealPaidOf(rec) : '';
+    mealEditPaidAmount = (rec && mealWhoOf(rec) === 'friend' && mealPaidShowsAmount(mealEditPaidBy)) ? mealPaidAmountOf(rec) : '';
     mealEditEventPerson = (rec && mealSlotKey(rec.slot) === 'event') ? mealEventPersonOf(rec) : '';
     mealEditEventType = (rec && mealSlotKey(rec.slot) === 'event') ? mealEventTypeOf(rec) : '';
     mealEditMeetingGroup = (rec && mealSlotKey(rec.slot) === 'gathering') ? mealMeetingGroupOf(rec) : '';
@@ -10805,6 +11112,31 @@ html, body { font-family: var(--app-font); }
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   });
+  const mealPaidInput = document.getElementById('meal-paid-by-input');
+  if (mealPaidInput) mealPaidInput.addEventListener('input', () => {
+    mealEditPaidBy = mealPaidInput.value;
+    const cur = String(mealEditPaidBy || '').trim().toLowerCase();
+    const pills = document.getElementById('meal-paid-pills');
+    if (pills) pills.querySelectorAll('[data-meal-paid]').forEach(b => {
+      const on = !!cur && cur === String(b.dataset.mealPaid || '').toLowerCase();
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const amtWrap = document.getElementById('meal-paid-amount-wrap');
+    const showAmt = mealPaidShowsAmount(mealEditPaidBy);
+    if (amtWrap) {
+      amtWrap.classList.toggle('open', showAmt);
+      amtWrap.setAttribute('aria-hidden', showAmt ? 'false' : 'true');
+    }
+  });
+  const mealPaidAmountInput = document.getElementById('meal-paid-amount');
+  if (mealPaidAmountInput) mealPaidAmountInput.addEventListener('input', () => {
+    const digits = String(mealPaidAmountInput.value || '').replace(/[^0-9]/g, '').slice(0, 9);
+    const n = digits ? parseInt(digits, 10) : '';
+    mealEditPaidAmount = n === '' ? '' : n;
+    const formatted = n === '' ? '' : formatMealPaidAmount(n);
+    if (mealPaidAmountInput.value !== formatted) mealPaidAmountInput.value = formatted;
+  });
   const mealEventPersonInput = document.getElementById('meal-event-person');
   if (mealEventPersonInput) mealEventPersonInput.addEventListener('input', () => {
     mealEditEventPerson = mealEventPersonInput.value;
@@ -10840,10 +11172,15 @@ html, body { font-family: var(--app-font); }
     const mfEl = document.getElementById('meal-friend-name');
     const meEl = document.getElementById('meal-event-person');
     const mmEl = document.getElementById('meal-meeting-group');
+    const mpEl = document.getElementById('meal-paid-by-input');
+    const maEl = document.getElementById('meal-paid-amount');
+    const paidByNow = isFriendNow ? mealPaidOf({ paidBy: mpEl ? mpEl.value : mealEditPaidBy }) : '';
+    const paidAmountNow = (isFriendNow && mealPaidShowsAmount(paidByNow)) ? mealPaidAmountParse(maEl ? maEl.value : mealEditPaidAmount) : '';
     const rec = {
       id, date, slot: mealEditSlot, who: mealEditSlot === 'meds' ? 'r' : mealEditWho, time, title, memo, photo: mealEditPhoto || '',
       friendName: isFriendNow ? String((mfEl ? mfEl.value : mealEditFriendName) || '').trim() : '',
-      paidBy: isFriendNow ? mealPaidOf({ paidBy: mealEditPaidBy }) : '',
+      paidBy: paidByNow,
+      paidAmount: paidAmountNow,
       eventPerson: isEventNow ? String((meEl ? meEl.value : mealEditEventPerson) || '').trim() : '',
       eventType: isEventNow ? mealEventTypeOf({ eventType: mealEditEventType }) : '',
       meetingGroup: isMeetingNow ? String((mmEl ? mmEl.value : mealEditMeetingGroup) || '').trim() : '',
@@ -13651,7 +13988,9 @@ html, body { font-family: var(--app-font); }
   renderThemeSettings();
   renderTabBar();
     window.hnHandleBack = hnHandleBack;
-  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, getMealCoffee, setMealCoffee, MEAL_COFFEE_MAX, hnHandleBack, getTabHistory: () => tabHistory.slice(), refreshOtaUi, requestOtaUpdate, requestOtaReset, handleOtaEvent, applyTheme, applyStoredTheme, setThemeMode, setColorTheme, setDarkBgStyle, getStoredThemeMode, getStoredColorTheme, getStoredDarkBg, COLOR_THEMES, THEME_MODES, DARK_BG_STYLES, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, markYtVideoWatched, showToast, seedYoutubeLatestV1, seedYoutubeSubsV2, buildCalendarIcs, buildCalExport, openCalExportSheet, refreshCalExportSheet, runCalExport, copyCalIcsText, deliverCalIcsFile, getMealFriendNames, getMealEventPersons, getMealMeetingGroups, MEAL_PAID_LIST, MEAL_EVENT_TYPES, MEAL_PERSON_DEFAULT_CHIPS, MEAL_MEETING_DEFAULT_CHIPS, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty };
+  window.HN = { switchTab, openSheet, closeSheet, esc, today, getTodos, getAllDiaries, getRoutines, isRoutineDone, openAllMenu, openGamePlayer, closeGamePlayer, openFontSettings, selectFont, applyStoredFont, addCustomFontFile, deleteCustomFont, FONT_OPTIONS, GAMES, getPinnedTabs: getStoredPinnedTabs, resolvePinnedNavTabs, togglePinnedTab, enableDragReorder, applyDragOrderToItems, getMeals, getMealCoffee, setMealCoffee, MEAL_COFFEE_MAX, hnHandleBack, getTabHistory: () => tabHistory.slice(), refreshOtaUi, requestOtaUpdate, requestOtaReset, handleOtaEvent, applyTheme, applyStoredTheme, setThemeMode, setColorTheme, setDarkBgStyle, getStoredThemeMode, getStoredColorTheme, getStoredDarkBg, COLOR_THEMES, THEME_MODES, DARK_BG_STYLES, calcDdayInfo, ddayShowsOnDate, ddayMonthlyNext, isMonthlyDday, isMonthEndDday, isTenAndEndDday, parseYoutubeId, getYtChannels, getYtVideos, getYtFolders, openYtPlayer, closeYtPlayer, renderYoutube, markYtVideoWatched, showToast, seedYoutubeLatestV1, seedYoutubeSubsV2, buildCalendarIcs, buildCalExport, openCalExportSheet, refreshCalExportSheet, runCalExport, copyCalIcsText, deliverCalIcsFile, getMealFriendNames, getMealEventPersons, getMealMeetingGroups, getMealPaidNames, MEAL_PAID_DEFAULT_CHIPS, MEAL_PAID_AMOUNT_KEYS, MEAL_EVENT_TYPES, MEAL_PERSON_DEFAULT_CHIPS, MEAL_MEETING_DEFAULT_CHIPS, findRMedHabit, autoSyncRMedHabit, releaseMedAutoHabitIfEmpty, busanWeatherInfo, getBusanWeatherDay, fetchBusanWeather, formatBusanWeatherBadge, BUSAN_WEATHER_CACHE_KEY, BUSAN_WEATHER_URL };
+  loadBusanWeatherFromCache();
+  fetchBusanWeather();
   switchTab(state.tab);
 })();
 

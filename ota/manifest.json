@@ -1,10 +1,10 @@
 {
-  "version": "2027.01.02.5",
-  "note": "캘린더 .ics · 유튜브 19채널 · 식단 F/모임/경조사 📺💳",
+  "version": "2027.01.02.6",
+  "note": "식단 결제자·금액 · 기념일 폴더 수정 · 목표·교훈 · 부산 날씨 💳🎯🌤️",
   "files": {
     "index.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/index.html",
-      "sha256": "1f119bfa4bd2644c5d557f8d0cd9204a71bb90c63fab71c2d9e1e02c7038cf7f"
+      "sha256": "b47f15ada0f6c6fa72c22bd9abd307f0d9184e6927f8adf6353d576a3599836f"
     },
     "apps/home-life.html": {
       "url": "https://raw.githubusercontent.com/ljr5318-netizen/haru-nkte-android/main/app/src/main/assets/apps/home-life.html",
